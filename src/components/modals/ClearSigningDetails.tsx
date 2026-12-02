@@ -38,8 +38,9 @@ export function ClearSigningDetails({
   const { display } = presentation;
   const sentence = display.interpolatedIntent;
   const subtitle = [display.contractName, display.owner]
-    .filter((part, index, parts): part is string =>
-      Boolean(part) && parts.indexOf(part) === index,
+    .filter(
+      (part, index, parts): part is string =>
+        Boolean(part) && parts.indexOf(part) === index,
     )
     .join(" · ");
   const primary = display.fields.filter((field) => !field.optional);
@@ -48,7 +49,7 @@ export function ClearSigningDetails({
   return (
     <div className="border-border rounded-md border px-3 py-2.5">
       {sentence ? (
-        <p className="text-foreground m-0 mb-1 text-sm leading-snug font-medium text-pretty">
+        <p className="text-foreground m-0 mb-1 text-sm leading-snug font-medium text-pretty [overflow-wrap:anywhere]">
           {sentence}
         </p>
       ) : null}
@@ -106,13 +107,46 @@ export function ClearSigningDetails({
   );
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+const MAX_INLINE_LABEL_LENGTH = 22;
+const MAX_INLINE_VALUE_LENGTH = 24;
+const UNBREAKABLE_VALUE = /^\S{16,}$/;
+
+/** Long labels or long / unbreakable values get a full-width line instead of sharing a row. */
+function shouldStack(label: string, value: string | null): boolean {
+  if (label.length > MAX_INLINE_LABEL_LENGTH) return true;
+  if (value === null) return false;
+  return (
+    value.length > MAX_INLINE_VALUE_LENGTH || UNBREAKABLE_VALUE.test(value)
+  );
+}
+
+function Row({
+  label,
+  stacked = false,
+  children,
+}: {
+  label: string;
+  stacked?: boolean;
+  children: ReactNode;
+}) {
+  if (stacked) {
+    return (
+      <div className="flex min-w-0 flex-col gap-1">
+        <dt className="text-muted-foreground text-xs font-medium tracking-wide uppercase [overflow-wrap:anywhere]">
+          {label}
+        </dt>
+        <dd className="m-0 flex min-w-0 flex-col items-start gap-0.5 text-left">
+          {children}
+        </dd>
+      </div>
+    );
+  }
   return (
     <div className="flex items-start justify-between gap-3">
-      <dt className="text-muted-foreground shrink-0 pt-0.5 text-xs font-medium tracking-wide uppercase">
+      <dt className="text-muted-foreground max-w-[55%] pt-0.5 text-xs font-medium tracking-wide uppercase [overflow-wrap:anywhere]">
         {label}
       </dt>
-      <dd className="m-0 flex min-w-0 flex-col items-end gap-0.5 text-right">
+      <dd className="m-0 flex min-w-[40%] flex-1 flex-col items-end gap-0.5 text-right">
         {children}
       </dd>
     </div>
@@ -126,8 +160,9 @@ function FieldRow({
   field: IClearSigningDisplayField;
   chainId: EVMChainId | null;
 }) {
+  const stacked = shouldStack(field.label, field.address ? null : field.value);
   return (
-    <Row label={field.label}>
+    <Row label={field.label} stacked={stacked}>
       <FieldValue field={field} chainId={chainId} />
       {field.warning ? (
         <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
@@ -159,7 +194,7 @@ function FieldValue({
             className="size-4 shrink-0 rounded-full object-cover"
           />
         ) : null}
-        <span className="break-words">{field.value}</span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">{field.value}</span>
       </span>
     );
   }
@@ -172,13 +207,16 @@ function FieldValue({
         <CopyableText
           text={address}
           truncate
-          className="max-w-[14rem] font-mono text-sm"
+          className="max-w-full font-mono text-sm"
         />
       );
     }
     return (
-      <span className="text-sm font-medium" title={address}>
-        {field.value}{" "}
+      <span
+        className="flex max-w-full flex-wrap items-baseline gap-x-1 text-sm font-medium [overflow-wrap:anywhere]"
+        title={address}
+      >
+        <span className="min-w-0">{field.value}</span>{" "}
         <span className="text-muted-foreground font-mono text-xs">
           {truncateAddress(address)}
         </span>
@@ -187,7 +225,7 @@ function FieldValue({
   }
 
   return (
-    <span className="text-sm font-medium break-words whitespace-pre-wrap">
+    <span className="max-w-full text-sm font-medium [overflow-wrap:anywhere]">
       {field.value}
     </span>
   );
