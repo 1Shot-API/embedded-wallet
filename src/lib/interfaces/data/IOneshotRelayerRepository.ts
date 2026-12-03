@@ -1,11 +1,21 @@
 import type {
+  Base64String,
   EVMAccountAddress,
   EVMChainId,
   EVMContractAddress,
   EVMTransactionHash,
   HexString,
   RelayerTransactionId,
+  SolanaAccountAddress,
+  SolanaATAAddress,
+  SolanaChainId,
+  SolanaMintAddress,
+  SolanaProgramAddress,
+  SolanaTransactionHash,
+  UriString,
 } from "@1shotapi/ows-types";
+
+import type { SolanaLamports } from "../../types/primitives/SolanaLamports";
 
 export interface ISendTransactionResult {
   relayerTransactionId: RelayerTransactionId;
@@ -97,6 +107,60 @@ export interface IRelayerStatusResult {
   memo?: string;
 }
 
+/** A token the relayer accepts as payment for sponsoring a Solana transaction. */
+export interface ISolanaRelayerPaymentToken {
+  mint: SolanaMintAddress;
+  symbol: string;
+  decimals: number;
+  tokenProgram: SolanaProgramAddress;
+  /** Destination of the payment transfer for this token. */
+  feeReceiverTokenAccount: SolanaATAAddress;
+}
+
+/** Caps a sponsored Solana transaction must stay within. */
+export interface ISolanaRelayerLimits {
+  maxComputeUnitLimit: number;
+  /** Micro-lamports per compute unit (legacy and v0 messages). */
+  maxComputeUnitPrice: bigint;
+  /** Fee payer included. */
+  maxSignatures: number;
+}
+
+export interface ISolanaRelayerCapabilities {
+  /** Must be the fee payer of every sponsored transaction. */
+  feePayer: SolanaAccountAddress;
+  tokens: ISolanaRelayerPaymentToken[];
+  limits: ISolanaRelayerLimits;
+}
+
+export interface ISolanaRelayerEstimateResult {
+  /** False when the relayer's simulation failed; see `error`. */
+  success: boolean;
+  feeLamports: SolanaLamports;
+  paymentToken: SolanaMintAddress;
+  /** Payment the transaction must carry, in token atoms. */
+  requiredPaymentAmount: bigint;
+  /** Signed quote to pass to send. Valid for about 30 seconds. */
+  context: string;
+  error: string | null;
+}
+
+export interface ISolanaRelayerSendParams {
+  chainId: SolanaChainId;
+  /** Base64 wire transaction signed by everyone except the fee payer. */
+  transaction: Base64String;
+  context?: string;
+  memo?: string;
+  destinationUrl?: string;
+}
+
+export interface ISolanaRelayerStatusResult {
+  status: ERelayerTaskStatus;
+  /** Transaction id (the fee payer's signature). Present from Submitted on. */
+  signature?: SolanaTransactionHash;
+  message?: string;
+}
+
 /**
  * Data client for the public 1Shot relayer JSON-RPC.
  * Orchestration lives in business {@link import("../business/utils/ITransactionUtils").ITransactionUtils}
@@ -105,40 +169,71 @@ export interface IRelayerStatusResult {
  */
 export interface IOneshotRelayerRepository {
   getCapabilities(
-    relayerUrl: string,
+    relayerUrl: UriString,
     chainId: EVMChainId,
   ): Promise<IRelayerCapabilities>;
 
   getFeeData(
-    relayerUrl: string,
+    relayerUrl: UriString,
     chainId: EVMChainId,
     token: EVMContractAddress,
   ): Promise<IRelayerFeeData>;
 
   estimate7710Transaction(
-    relayerUrl: string,
+    relayerUrl: UriString,
     params: IRelayer7710Params,
   ): Promise<IRelayerEstimateResult>;
 
   estimate7710TransactionMultichain(
-    relayerUrl: string,
+    relayerUrl: UriString,
     params: IRelayer7710Params[],
   ): Promise<IRelayerEstimateResult>;
 
   send7710Transaction(
-    relayerUrl: string,
+    relayerUrl: UriString,
     params: IRelayer7710Params,
   ): Promise<RelayerTransactionId>;
 
   send7710TransactionMultichain(
-    relayerUrl: string,
+    relayerUrl: UriString,
     params: IRelayer7710Params[],
   ): Promise<RelayerTransactionId[]>;
 
   getStatus(
-    relayerUrl: string,
+    relayerUrl: UriString,
     taskId: RelayerTransactionId,
   ): Promise<IRelayerStatusResult>;
+
+  /**
+   * Solana sponsoring capabilities, or null when this relayer does not
+   * sponsor `chainId`. A null answer is not cached.
+   */
+  getSolanaCapabilities(
+    relayerUrl: UriString,
+    chainId: SolanaChainId,
+  ): Promise<ISolanaRelayerCapabilities | null>;
+
+  /**
+   * Price a Solana wire transaction (signatures may be missing; the payment
+   * amount may be a placeholder). `token` is only needed when the transaction
+   * carries no payment transfer yet.
+   */
+  estimateSolanaTransaction(
+    relayerUrl: UriString,
+    chainId: SolanaChainId,
+    transaction: Base64String,
+    token?: SolanaMintAddress,
+  ): Promise<ISolanaRelayerEstimateResult>;
+
+  sendSolanaTransaction(
+    relayerUrl: UriString,
+    params: ISolanaRelayerSendParams,
+  ): Promise<RelayerTransactionId>;
+
+  getSolanaStatus(
+    relayerUrl: UriString,
+    taskId: RelayerTransactionId,
+  ): Promise<ISolanaRelayerStatusResult>;
 }
 
 export const IOneshotRelayerRepositoryType = Symbol.for(

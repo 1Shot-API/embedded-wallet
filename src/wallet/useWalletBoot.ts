@@ -432,7 +432,10 @@ export function useWalletBoot({
                   const kitGrantKind =
                     grantKindForPermissionType(permissionType);
                   const chain = resolveChain(request.chainId);
-                  if (!chain?.useRelayer) {
+                  if (
+                    !chain?.useRelayer ||
+                    !ChainUtils.isEVMChainId(chain.chainId)
+                  ) {
                     throw new OwsInvalidParamsError(
                       `Chain ${request.chainId} does not support execution permissions`,
                     );

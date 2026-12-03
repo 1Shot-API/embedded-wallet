@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { SolanaChainId } from "@1shotapi/ows-types";
+import { Base64String, SolanaChainId } from "@1shotapi/ows-types";
 
 import { AlchemySolanaRpc } from "@/lib/implementations/data/AlchemySolanaRpc.ts";
 import type { IChainRepository } from "@/lib/interfaces/data/IChainRepository.ts";
@@ -43,7 +43,7 @@ describe("AlchemySolanaRpc errors", () => {
       },
       async () => {
         await assert.rejects(
-          rpc().sendRawTransaction(chainId, "AA=="),
+          rpc().sendRawTransaction(chainId, Base64String("AA==")),
           (error: Error) => {
             assert.match(error.message, /Transaction simulation failed/);
             assert.match(error.message, /InsufficientFundsForRent/);

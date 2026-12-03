@@ -150,7 +150,7 @@ export function registerSolanaProvider(
 
     for (const bytes of messageBytesList) {
       try {
-        const unsignedWire = txUtils.buildWireBase64(bytes, address, null);
+        const unsignedWire = txUtils.buildWireTransaction(bytes, address, null);
         const sim = await options.solanaRpc.simulateTransaction(
           chainId,
           unsignedWire,
@@ -248,7 +248,7 @@ export function registerSolanaProvider(
         const address = await resolveAccountAddress();
         const chainId = resolveSolanaCluster(undefined);
         const messageBytesList = params.transactions.map((encoded) =>
-          txUtils.messageBytesFromBase64(encoded),
+          ConversionUtils.base64ToBytes(encoded),
         );
         const { summaries, warnings } = await buildConsentPayload(
           messageBytesList,
@@ -323,7 +323,7 @@ export function registerSolanaProvider(
         const started = performance.now();
         const address = await resolveAccountAddress();
         const chainId = resolveSolanaCluster(params.chainId);
-        const messageBytes = txUtils.messageBytesFromBase64(params.transaction);
+        const messageBytes = ConversionUtils.base64ToBytes(params.transaction);
         const { summaries, warnings } = await buildConsentPayload(
           [messageBytes],
           address,
@@ -347,7 +347,7 @@ export function registerSolanaProvider(
                 messageBytesList: [messageBytes],
                 warnings,
                 submit: async (bytes, signatureBytes) => {
-                  const wire = txUtils.buildWireBase64(
+                  const wire = txUtils.buildWireTransaction(
                     bytes,
                     address,
                     signatureBytes,

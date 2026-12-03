@@ -45,6 +45,7 @@ import {
   LiFiUtils,
   PaymentTokenUtils,
   SolanaBridgeService,
+  SolanaRelayService,
   SolanaService,
   TransactionService,
 } from "../lib/implementations/business";
@@ -73,6 +74,8 @@ import {
   HostOriginProvider,
   AnalyticsBridge,
   runWithAnalytics,
+  SolanaRelayTxBuilder,
+  SolanaTxUtils,
 } from "../lib/implementations/utils";
 import type {
   IBridgeService,
@@ -80,6 +83,7 @@ import type {
   IClearSigningService,
   IDelegationService,
   ISolanaBridgeService,
+  ISolanaRelayService,
   ISolanaService,
   ITransactionService,
 } from "../lib/interfaces/business";
@@ -203,6 +207,15 @@ const assetActivityRepository: IAssetActivityRepository =
   );
 const oneshotRelayerRepository: IOneshotRelayerRepository =
   new OneshotRelayerRepository();
+const solanaRelayService: ISolanaRelayService = new SolanaRelayService(
+  chainRepository,
+  oneshotRelayerRepository,
+  solanaRpc,
+  owsProvider,
+  new SolanaRelayTxBuilder(),
+  new SolanaTxUtils(),
+  transactionUtils,
+);
 const evmRepository: IEVMRepository = new EVMRepository(
   blockchainProvider,
   owsProvider,
@@ -321,6 +334,7 @@ export type WalletContextValue = {
   solanaBridgeService: ISolanaBridgeService;
   bitcoinService: IBitcoinService;
   solanaService: ISolanaService;
+  solanaRelayService: ISolanaRelayService;
   delegationService: IDelegationService;
   liFiUtils: ILiFiUtils;
   eventBus: IEventBus;
@@ -1078,6 +1092,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       solanaBridgeService,
       bitcoinService,
       solanaService,
+      solanaRelayService,
       delegationService,
       liFiUtils,
       eventBus,

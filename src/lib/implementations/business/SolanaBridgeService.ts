@@ -1,5 +1,6 @@
 import { toKitPartialSigner } from "@1shotapi/ows-signer-utils";
 import {
+  Base64String,
   ConversionUtils,
   type EVMChainId,
   type SolanaAccountAddress,
@@ -165,7 +166,7 @@ export class SolanaBridgeService implements ISolanaBridgeService {
     void messageSentSigner;
 
     const signed = await signTransactionMessageWithSigners(message);
-    const wire = getBase64EncodedWireTransaction(signed);
+    const wire = Base64String(getBase64EncodedWireTransaction(signed));
     const burnTxHash = await this.solanaRpc.sendRawTransaction(
       quote.sourceChainId,
       wire,

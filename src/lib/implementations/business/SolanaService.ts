@@ -1,5 +1,6 @@
 import { toKitPartialSigner } from "@1shotapi/ows-signer-utils";
 import {
+  Base64String,
   SolanaAddressUtils,
   type SolanaAccountAddress,
   type SolanaATAAddress,
@@ -42,11 +43,11 @@ import type { ISolanaRpc } from "../../interfaces/data/ISolanaRpc";
 import type { IOWSProvider } from "../../interfaces/utils/IOWSProvider";
 import type { ISolanaSendRequirements } from "../../interfaces/utils/ISolanaSendRequirements";
 import { ESolanaSendAmountIssue } from "../../types/enum/ESolanaSendAmountIssue";
+import { SolanaSendAmountError } from "../../types/error";
 import {
   makeSolanaLamports,
   type SolanaLamports,
 } from "../../types/primitives/SolanaLamports";
-import { SolanaSendAmountError } from "../utils/SolanaSendAmountError";
 import { SolanaSendRequirements } from "../utils/SolanaSendRequirements";
 
 /**
@@ -143,7 +144,7 @@ export class SolanaService implements ISolanaService {
     );
 
     const signed = await signTransactionMessageWithSigners(message);
-    const wire = getBase64EncodedWireTransaction(signed);
+    const wire = Base64String(getBase64EncodedWireTransaction(signed));
 
     const signature = await this.solanaRpc.sendRawTransaction(
       params.chainId,
@@ -280,7 +281,7 @@ export class SolanaService implements ISolanaService {
     );
 
     const signed = await signTransactionMessageWithSigners(message);
-    const wire = getBase64EncodedWireTransaction(signed);
+    const wire = Base64String(getBase64EncodedWireTransaction(signed));
     const signature = await this.solanaRpc.sendRawTransaction(
       params.chainId,
       wire,
@@ -387,7 +388,7 @@ export class SolanaService implements ISolanaService {
     );
 
     const signed = await signTransactionMessageWithSigners(message);
-    const wire = getBase64EncodedWireTransaction(signed);
+    const wire = Base64String(getBase64EncodedWireTransaction(signed));
     const signature = await this.solanaRpc.sendRawTransaction(
       params.chainId,
       wire,
@@ -473,7 +474,7 @@ export class SolanaService implements ISolanaService {
     );
 
     const signed = await signTransactionMessageWithSigners(message);
-    const wire = getBase64EncodedWireTransaction(signed);
+    const wire = Base64String(getBase64EncodedWireTransaction(signed));
     const signature = await this.solanaRpc.sendRawTransaction(
       params.chainId,
       wire,

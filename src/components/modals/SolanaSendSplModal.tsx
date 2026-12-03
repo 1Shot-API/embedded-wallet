@@ -8,9 +8,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatUnits, parseUnits } from "viem";
 
-import { SolanaSendAmountError } from "../../lib/implementations/utils/SolanaSendAmountError";
 import type { TrackedAsset } from "../../lib/types/domain";
 import { ESolanaSendAmountIssue } from "../../lib/types/enum/ESolanaSendAmountIssue";
+import { SolanaSendAmountError } from "../../lib/types/error";
 import { useStyle } from "../../style/StyleProvider";
 import { useWallet } from "../../wallet/WalletProvider";
 import { AddressInput, type AddressInputValue } from "../AddressInput";

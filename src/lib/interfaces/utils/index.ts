@@ -15,4 +15,9 @@ export type { IHostOriginProvider } from "./IHostOriginProvider";
 export { IHostOriginProviderType } from "./IHostOriginProvider";
 export type { ISIWEUtils } from "./ISIWEUtils";
 export type { ISolanaSendRequirements } from "./ISolanaSendRequirements";
+export type {
+  ISolanaRelayCompileParams,
+  ISolanaRelayDraft,
+  ISolanaRelayTxBuilder,
+} from "./ISolanaRelayTxBuilder";
 export { ISIWEUtilsType } from "./ISIWEUtils";

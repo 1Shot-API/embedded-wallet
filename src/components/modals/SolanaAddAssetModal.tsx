@@ -9,8 +9,8 @@ import { formatUnits } from "viem";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { SolanaSendAmountError } from "../../lib/implementations/utils/SolanaSendAmountError";
 import { ESolanaSendAmountIssue } from "../../lib/types/enum/ESolanaSendAmountIssue";
+import { SolanaSendAmountError } from "../../lib/types/error";
 import { useStyle } from "../../style/StyleProvider";
 import { useWallet } from "../../wallet/WalletProvider";
 import { Modal } from "../Modal";
