@@ -33,4 +33,10 @@ export interface ISolanaSendRequirements {
 
   /** Largest sendable amount: the whole balance minus the fee (empties the sender). */
   maxSendLamports(balanceLamports: SolanaLamports): SolanaLamports;
+
+  /**
+   * The same rules with no SOL fee, for a transaction whose network fee the
+   * relayer pays.
+   */
+  sponsored(): ISolanaSendRequirements;
 }

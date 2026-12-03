@@ -36,6 +36,7 @@ export type {
   ISolanaSendResult,
   ISolanaSendSplParams,
   ISolanaSendSplResult,
+  ISolanaSplSendPlan,
   ISolanaService,
 } from "./ISolanaService";
 export { ISolanaServiceType } from "./ISolanaService";

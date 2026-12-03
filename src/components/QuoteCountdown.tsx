@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "../lib/utils";
+import { useStyle } from "../style/StyleProvider";
 
 export interface IQuoteCountdownProps {
   /** Fetch/format the display value. Called on mount and when the TTL elapses. */
@@ -24,6 +25,12 @@ export function QuoteCountdown({
   paused = false,
   className,
 }: IQuoteCountdownProps) {
+  const copy = useStyle().style.copy.paymentFee;
+  const quoteFailedErrorRef = useRef(copy.quoteFailedError);
+  useEffect(() => {
+    quoteFailedErrorRef.current = copy.quoteFailedError;
+  }, [copy.quoteFailedError]);
+
   const [value, setValue] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(ttlSeconds);
   const [updating, setUpdating] = useState(false);
@@ -56,7 +63,9 @@ export function QuoteCountdown({
       }
     } catch (err: unknown) {
       if (generation !== generationRef.current) return;
-      setError(err instanceof Error ? err.message : "Failed to refresh quote");
+      setError(
+        err instanceof Error ? err.message : quoteFailedErrorRef.current,
+      );
       if (resetTimer) {
         setSecondsLeft(ttlSeconds);
       }
@@ -107,8 +116,11 @@ export function QuoteCountdown({
       {value ? (
         <span className="text-muted-foreground text-xs font-normal">
           {updating && !error
-            ? "Updating…"
-            : `Quote good for ${Math.max(secondsLeft, 0)}s`}
+            ? copy.quoteUpdatingLabel
+            : copy.quoteValidLabel.replace(
+                "{seconds}",
+                String(Math.max(secondsLeft, 0)),
+              )}
         </span>
       ) : null}
       {error ? (

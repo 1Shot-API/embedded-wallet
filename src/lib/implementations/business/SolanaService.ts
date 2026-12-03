@@ -1,23 +1,31 @@
 import { toKitPartialSigner } from "@1shotapi/ows-signer-utils";
 import {
   Base64String,
+  ConversionUtils,
   SolanaAddressUtils,
   type SolanaAccountAddress,
   type SolanaATAAddress,
   type SolanaMintAddress,
+  type SolanaTransactionHash,
 } from "@1shotapi/ows-types";
 import {
   address,
   appendTransactionMessageInstructions,
+  compileTransactionMessage,
+  createNoopSigner,
   createTransactionMessage,
   getBase64EncodedWireTransaction,
+  getCompiledTransactionMessageEncoder,
   pipe,
+  setTransactionMessageFeePayer,
   setTransactionMessageFeePayerSigner,
   setTransactionMessageLifetimeUsingBlockhash,
   signTransactionMessageWithSigners,
   type Address,
   type Blockhash,
   type Instruction,
+  type TransactionPartialSigner,
+  type TransactionSigner,
 } from "@solana/kit";
 import { getTransferSolInstruction } from "@solana-program/system";
 import {
@@ -38,6 +46,7 @@ import type {
   ISolanaSendSplParams,
   ISolanaSendSplResult,
   ISolanaService,
+  ISolanaSplSendPlan,
 } from "../../interfaces/business/ISolanaService";
 import type { ISolanaRpc } from "../../interfaces/data/ISolanaRpc";
 import type { IOWSProvider } from "../../interfaces/utils/IOWSProvider";
@@ -66,6 +75,15 @@ const ATA_RENT_EXEMPT_LAMPORTS = 2_039_280n;
 const TOKEN_2022_PROGRAM_ADDRESS =
   "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" as Address;
 
+interface ISolanaSplRoute {
+  tokenProgram: Address;
+  sourceAta: SolanaATAAddress;
+  destAta: SolanaATAAddress;
+  destExists: boolean;
+  /** Rent the sender pays to create the recipient's token account, or 0. */
+  rentLamports: SolanaLamports;
+}
+
 /**
  * In-wallet Solana balance + native SOL / SPL send via Alchemy JSON-RPC and
  * Kit instructions, signed by the Signing Layer.
@@ -87,16 +105,33 @@ export class SolanaService implements ISolanaService {
     return makeSolanaLamports(ATA_RENT_EXEMPT_LAMPORTS);
   }
 
+  estimateTransferFeeLamports(): SolanaLamports {
+    return makeSolanaLamports(ESTIMATED_TRANSFER_FEE_LAMPORTS);
+  }
+
   async getSendRequirements(
     chainId: ISolanaSendParams["chainId"],
+    from: SolanaAccountAddress,
     to: SolanaAccountAddress,
   ): Promise<ISolanaSendRequirements> {
-    const [rentExemptMinimum, recipientBalance] = await Promise.all([
-      this.solanaRpc.getMinimumBalanceForRentExemption(chainId, 0),
-      this.solanaRpc.getBalance(chainId, to),
-    ]);
+    const [feeLamports, rentExemptMinimum, recipientBalance] =
+      await Promise.all([
+        // The fee does not depend on the amount sent.
+        this.networkFee(
+          chainId,
+          from,
+          this.buildSendInstructions({
+            chainId,
+            from,
+            to,
+            amountLamports: makeSolanaLamports(1n),
+          }),
+        ),
+        this.solanaRpc.getMinimumBalanceForRentExemption(chainId, 0),
+        this.solanaRpc.getBalance(chainId, to),
+      ]);
     return new SolanaSendRequirements(
-      makeSolanaLamports(ESTIMATED_TRANSFER_FEE_LAMPORTS),
+      feeLamports,
       rentExemptMinimum,
       recipientBalance,
     );
@@ -105,6 +140,7 @@ export class SolanaService implements ISolanaService {
   async send(params: ISolanaSendParams): Promise<ISolanaSendResult> {
     const requirements = await this.getSendRequirements(
       params.chainId,
+      params.from,
       params.to,
     );
     await this.assertCanSpend(
@@ -113,25 +149,69 @@ export class SolanaService implements ISolanaService {
       requirements,
       params.amountLamports,
     );
-    const feeLamports = requirements.feeLamports;
 
+    const kitSigner = await this.kitSigner(params.from);
+    const signature = await this.sendNatively(
+      params.chainId,
+      kitSigner,
+      this.transferInstructions(params, kitSigner),
+    );
+    return { signature, feeLamports: requirements.feeLamports };
+  }
+
+  buildSendInstructions(params: ISolanaSendParams): readonly Instruction[] {
+    return this.transferInstructions(
+      params,
+      createNoopSigner(address(params.from)),
+    );
+  }
+
+  async assertSponsoredSpend(
+    chainId: ISolanaSendParams["chainId"],
+    owner: SolanaAccountAddress,
+    amountLamports: SolanaLamports,
+  ): Promise<void> {
+    const requirements = await this.getSpendRequirements(chainId);
+    await this.assertCanSpend(
+      chainId,
+      owner,
+      requirements.sponsored(),
+      amountLamports,
+    );
+  }
+
+  protected transferInstructions(
+    params: ISolanaSendParams,
+    source: TransactionSigner,
+  ): Instruction[] {
+    return [
+      getTransferSolInstruction({
+        source,
+        destination: address(params.to),
+        amount: params.amountLamports,
+      }),
+    ];
+  }
+
+  /** The Signing Layer as a Kit signer for `owner`. */
+  protected async kitSigner(
+    owner: SolanaAccountAddress,
+  ): Promise<TransactionPartialSigner> {
     const signer = await this.owsProvider.getSigner();
-    const kitSigner = await toKitPartialSigner(signer, {
-      accountAddress: params.from,
-    });
+    return toKitPartialSigner(signer, { accountAddress: owner });
+  }
 
+  /** Sign and send with `feePayer` paying the SOL network fee (no relayer). */
+  protected async sendNatively(
+    chainId: ISolanaSendParams["chainId"],
+    feePayer: TransactionPartialSigner,
+    instructions: readonly Instruction[],
+  ): Promise<SolanaTransactionHash> {
     const { blockhash, lastValidBlockHeight } =
-      await this.solanaRpc.getLatestBlockhash(params.chainId);
-
-    const transfer = getTransferSolInstruction({
-      source: kitSigner,
-      destination: address(params.to),
-      amount: params.amountLamports,
-    });
-
+      await this.solanaRpc.getLatestBlockhash(chainId);
     const message = pipe(
       createTransactionMessage({ version: 0 }),
-      (m) => setTransactionMessageFeePayerSigner(kitSigner, m),
+      (m) => setTransactionMessageFeePayerSigner(feePayer, m),
       (m) =>
         setTransactionMessageLifetimeUsingBlockhash(
           {
@@ -140,18 +220,53 @@ export class SolanaService implements ISolanaService {
           },
           m,
         ),
-      (m) => appendTransactionMessageInstructions([transfer], m),
+      (m) => appendTransactionMessageInstructions(instructions, m),
     );
-
     const signed = await signTransactionMessageWithSigners(message);
-    const wire = Base64String(getBase64EncodedWireTransaction(signed));
-
-    const signature = await this.solanaRpc.sendRawTransaction(
-      params.chainId,
-      wire,
+    return this.solanaRpc.sendRawTransaction(
+      chainId,
+      Base64String(getBase64EncodedWireTransaction(signed)),
     );
+  }
 
-    return { signature, feeLamports };
+  /**
+   * Fee the network charges `feePayer` for `instructions`; the base fee of a
+   * plain transfer when the RPC cannot say.
+   */
+  protected async networkFee(
+    chainId: ISolanaSendParams["chainId"],
+    feePayer: SolanaAccountAddress,
+    instructions: readonly Instruction[],
+  ): Promise<SolanaLamports> {
+    try {
+      const { blockhash, lastValidBlockHeight } =
+        await this.solanaRpc.getLatestBlockhash(chainId);
+      const compiled = compileTransactionMessage(
+        pipe(
+          createTransactionMessage({ version: 0 }),
+          (m) => setTransactionMessageFeePayer(address(feePayer), m),
+          (m) =>
+            setTransactionMessageLifetimeUsingBlockhash(
+              {
+                blockhash: blockhash as Blockhash,
+                lastValidBlockHeight,
+              },
+              m,
+            ),
+          (m) => appendTransactionMessageInstructions(instructions, m),
+        ),
+      );
+      const fee = await this.solanaRpc.getFeeForMessage(
+        chainId,
+        ConversionUtils.bytesToBase64(
+          new Uint8Array(getCompiledTransactionMessageEncoder().encode(compiled)),
+        ),
+      );
+      if (fee !== null) return fee;
+    } catch {
+      // Fall back to the base fee below.
+    }
+    return this.estimateTransferFeeLamports();
   }
 
   /** Requirements for a transaction that sends no SOL to another wallet account. */
@@ -246,46 +361,16 @@ export class SolanaService implements ISolanaService {
       rentLamports,
     );
 
-    const signer = await this.owsProvider.getSigner();
-    const kitSigner = await toKitPartialSigner(signer, {
-      accountAddress: params.owner,
-    });
-
-    const { blockhash, lastValidBlockHeight } =
-      await this.solanaRpc.getLatestBlockhash(params.chainId);
-
-    const createIx = getCreateAssociatedTokenIdempotentInstruction({
-      payer: kitSigner,
-      ata: address(ataAddress),
-      owner: address(params.owner),
-      mint: address(params.mint),
-      tokenProgram: tokenProgram,
-    });
-
-    const message = pipe(
-      createTransactionMessage({ version: 0 }),
-      (m) => setTransactionMessageFeePayerSigner(kitSigner, m),
-      (m) =>
-        setTransactionMessageLifetimeUsingBlockhash(
-          {
-            blockhash: blockhash as Blockhash,
-            lastValidBlockHeight,
-          },
-          m,
-        ),
-      (m) =>
-        appendTransactionMessageInstructions(
-          [createIx as Instruction],
-          m,
-        ),
-    );
-
-    const signed = await signTransactionMessageWithSigners(message);
-    const wire = Base64String(getBase64EncodedWireTransaction(signed));
-    const signature = await this.solanaRpc.sendRawTransaction(
-      params.chainId,
-      wire,
-    );
+    const kitSigner = await this.kitSigner(params.owner);
+    const signature = await this.sendNatively(params.chainId, kitSigner, [
+      getCreateAssociatedTokenIdempotentInstruction({
+        payer: kitSigner,
+        ata: address(ataAddress),
+        owner: address(params.owner),
+        mint: address(params.mint),
+        tokenProgram: tokenProgram,
+      }) as Instruction,
+    ]);
 
     return {
       ataAddress,
@@ -296,110 +381,126 @@ export class SolanaService implements ISolanaService {
   }
 
   async sendSpl(params: ISolanaSendSplParams): Promise<ISolanaSendSplResult> {
-    const tokenProgram = await this.resolveTokenProgram(
-      params.chainId,
-      params.mint,
-    );
-    const sourceAta = await this.deriveAta(
-      params.from,
-      params.mint,
-      tokenProgram,
-    );
-    const destAta = await this.deriveAta(params.to, params.mint, tokenProgram);
-    const destExists = await this.solanaRpc.accountExists(
-      params.chainId,
-      destAta,
-    );
-
-    const rentLamports = destExists
-      ? makeSolanaLamports(0n)
-      : this.estimateAtaRentLamports();
+    const route = await this.resolveSplRoute(params);
     const requirements = await this.getSpendRequirements(params.chainId);
     await this.assertCanSpend(
       params.chainId,
       params.from,
       requirements,
-      rentLamports,
+      route.rentLamports,
     );
-    const feeLamports = requirements.feeLamports;
+    await this.assertSplSendable(params, route);
 
+    const kitSigner = await this.kitSigner(params.from);
+    const signature = await this.sendNatively(
+      params.chainId,
+      kitSigner,
+      this.splInstructions(params, route, kitSigner),
+    );
+
+    return {
+      signature,
+      feeLamports: requirements.feeLamports,
+      createdRecipientAta: !route.destExists,
+      rentLamports: route.rentLamports,
+    };
+  }
+
+  async buildSendSplInstructions(
+    params: ISolanaSendSplParams,
+  ): Promise<ISolanaSplSendPlan> {
+    const route = await this.resolveSplRoute(params);
+    await this.assertSplSendable(params, route);
+    return {
+      instructions: this.splInstructions(
+        params,
+        route,
+        createNoopSigner(address(params.from)),
+      ),
+      createdRecipientAta: !route.destExists,
+      rentLamports: route.rentLamports,
+    };
+  }
+
+  /** Token accounts an SPL send moves between, and the rent it must pay. */
+  protected async resolveSplRoute(
+    params: ISolanaSendSplParams,
+  ): Promise<ISolanaSplRoute> {
+    const tokenProgram = await this.resolveTokenProgram(
+      params.chainId,
+      params.mint,
+    );
+    const [sourceAta, destAta] = await Promise.all([
+      this.deriveAta(params.from, params.mint, tokenProgram),
+      this.deriveAta(params.to, params.mint, tokenProgram),
+    ]);
+    const destExists = await this.solanaRpc.accountExists(
+      params.chainId,
+      destAta,
+    );
+    return {
+      tokenProgram,
+      sourceAta,
+      destAta,
+      destExists,
+      rentLamports: destExists
+        ? makeSolanaLamports(0n)
+        : this.estimateAtaRentLamports(),
+    };
+  }
+
+  protected async assertSplSendable(
+    params: ISolanaSendSplParams,
+    route: ISolanaSplRoute,
+  ): Promise<void> {
     const sourceExists = await this.solanaRpc.accountExists(
       params.chainId,
-      sourceAta,
+      route.sourceAta,
     );
     if (!sourceExists) {
       throw new Error("Sender token account does not exist — add the asset first");
     }
-
     const { amount: tokenBalance } = await this.solanaRpc.getTokenAccountBalance(
       params.chainId,
-      sourceAta,
+      route.sourceAta,
     );
     if (tokenBalance < params.amount) {
       throw new Error("Insufficient token balance");
     }
+  }
 
-    const signer = await this.owsProvider.getSigner();
-    const kitSigner = await toKitPartialSigner(signer, {
-      accountAddress: params.from,
-    });
-
-    const { blockhash, lastValidBlockHeight } =
-      await this.solanaRpc.getLatestBlockhash(params.chainId);
-
+  /** `sender` is the transfer authority and pays rent for a new recipient account. */
+  protected splInstructions(
+    params: ISolanaSendSplParams,
+    route: ISolanaSplRoute,
+    sender: TransactionSigner,
+  ): Instruction[] {
     const instructions: Instruction[] = [];
-    if (!destExists) {
+    if (!route.destExists) {
       instructions.push(
         getCreateAssociatedTokenIdempotentInstruction({
-          payer: kitSigner,
-          ata: address(destAta),
+          payer: sender,
+          ata: address(route.destAta),
           owner: address(params.to),
           mint: address(params.mint),
-          tokenProgram: tokenProgram,
+          tokenProgram: route.tokenProgram,
         }) as Instruction,
       );
     }
     instructions.push(
       getTransferCheckedInstruction(
         {
-          source: address(sourceAta),
+          source: address(route.sourceAta),
           mint: address(params.mint),
-          destination: address(destAta),
-          authority: kitSigner,
+          destination: address(route.destAta),
+          authority: sender,
           amount: params.amount,
           decimals: params.decimals,
         },
-        { programAddress: tokenProgram },
+        { programAddress: route.tokenProgram },
       ) as Instruction,
     );
-
-    const message = pipe(
-      createTransactionMessage({ version: 0 }),
-      (m) => setTransactionMessageFeePayerSigner(kitSigner, m),
-      (m) =>
-        setTransactionMessageLifetimeUsingBlockhash(
-          {
-            blockhash: blockhash as Blockhash,
-            lastValidBlockHeight,
-          },
-          m,
-        ),
-      (m) => appendTransactionMessageInstructions(instructions, m),
-    );
-
-    const signed = await signTransactionMessageWithSigners(message);
-    const wire = Base64String(getBase64EncodedWireTransaction(signed));
-    const signature = await this.solanaRpc.sendRawTransaction(
-      params.chainId,
-      wire,
-    );
-
-    return {
-      signature,
-      feeLamports,
-      createdRecipientAta: !destExists,
-      rentLamports,
-    };
+    return instructions;
   }
 
   async closeAta(
@@ -441,44 +542,17 @@ export class SolanaService implements ISolanaService {
       throw new Error("Insufficient SOL for network fee");
     }
 
-    const signer = await this.owsProvider.getSigner();
-    const kitSigner = await toKitPartialSigner(signer, {
-      accountAddress: params.owner,
-    });
-
-    const { blockhash, lastValidBlockHeight } =
-      await this.solanaRpc.getLatestBlockhash(params.chainId);
-
-    const closeIx = getCloseAccountInstruction(
-      {
-        account: address(ataAddress),
-        destination: address(params.owner),
-        owner: kitSigner,
-      },
-      { programAddress: tokenProgram },
-    );
-
-    const message = pipe(
-      createTransactionMessage({ version: 0 }),
-      (m) => setTransactionMessageFeePayerSigner(kitSigner, m),
-      (m) =>
-        setTransactionMessageLifetimeUsingBlockhash(
-          {
-            blockhash: blockhash as Blockhash,
-            lastValidBlockHeight,
-          },
-          m,
-        ),
-      (m) =>
-        appendTransactionMessageInstructions([closeIx as Instruction], m),
-    );
-
-    const signed = await signTransactionMessageWithSigners(message);
-    const wire = Base64String(getBase64EncodedWireTransaction(signed));
-    const signature = await this.solanaRpc.sendRawTransaction(
-      params.chainId,
-      wire,
-    );
+    const kitSigner = await this.kitSigner(params.owner);
+    const signature = await this.sendNatively(params.chainId, kitSigner, [
+      getCloseAccountInstruction(
+        {
+          account: address(ataAddress),
+          destination: address(params.owner),
+          owner: kitSigner,
+        },
+        { programAddress: tokenProgram },
+      ) as Instruction,
+    ]);
 
     return {
       signature,

@@ -513,6 +513,35 @@ export const styleCopyActivateOfflinePermissionsSchema = z.strictObject({
 });
 
 /** Shared relayer TX confirm phases (estimate → sign → final fee → submit). */
+/** Network fee section: fee estimate and the "Pay with" choice. */
+export const styleCopyPaymentFeeSchema = z.strictObject({
+  /** Heading when the 1Shot Relayer is paid in a token. */
+  title: z.string(),
+  /** Heading when the network fee is paid in the chain's native asset. */
+  nativeTitle: z.string(),
+  estimatedFeeLabel: z.string(),
+  finalFeeLabel: z.string(),
+  payWithLabel: z.string(),
+  selectTokenPlaceholder: z.string(),
+  /** `{chainLabel}` = chain the fee is paid on, when not the transaction's chain. */
+  paidOnNotice: z.string(),
+  /** Suffix after a token symbol. `{chainLabel}` = the token's chain. */
+  tokenChainLabel: z.string(),
+  /** `{symbol}` = payment token, `{chainLabel}` = its chain. */
+  payWithSummary: z.string(),
+  quoteFailedError: z.string(),
+  quoteUpdatingLabel: z.string(),
+  /** `{seconds}` = seconds until the quote refreshes. */
+  quoteValidLabel: z.string(),
+  /** `{symbol}` = payment token the balance cannot cover the fee in. */
+  insufficientTokenError: z.string(),
+  /**
+   * Sending the token the fee is paid in. `{fee}` = fee amount,
+   * `{symbol}` = token.
+   */
+  amountPlusFeeError: z.string(),
+});
+
 export const styleCopyRelayerSubmitSchema = z.strictObject({
   finalFeeNotice: z.string(),
   signingMessage: z.string(),
@@ -770,6 +799,7 @@ export const styleCopyResolvedSchema = z.strictObject({
   cancelDelegation: styleCopyCancelDelegationSchema,
   activateOfflinePermissions: styleCopyActivateOfflinePermissionsSchema,
   relayerSubmit: styleCopyRelayerSubmitSchema,
+  paymentFee: styleCopyPaymentFeeSchema,
   passkeyPrompt: styleCopyPasskeyPromptSchema,
   credentialOffer: styleCopyCredentialOfferSchema,
   credentialPresentation: styleCopyCredentialPresentationSchema,
@@ -874,6 +904,7 @@ export const styleCopyPatchSchema = z.strictObject({
   activateOfflinePermissions:
     styleCopyActivateOfflinePermissionsSchema.partial().optional(),
   relayerSubmit: styleCopyRelayerSubmitSchema.partial().optional(),
+  paymentFee: styleCopyPaymentFeeSchema.partial().optional(),
   passkeyPrompt: passkeyPromptPatchSchema.optional(),
   credentialOffer: styleCopyCredentialOfferSchema.partial().optional(),
   credentialPresentation:
@@ -983,6 +1014,7 @@ export type IStyleCopyActivateOfflinePermissions = z.infer<
 export type IStyleCopyRelayerSubmit = z.infer<
   typeof styleCopyRelayerSubmitSchema
 >;
+export type IStyleCopyPaymentFee = z.infer<typeof styleCopyPaymentFeeSchema>;
 export type IStyleCopyPasskeyPromptEntry = z.infer<
   typeof styleCopyPasskeyPromptEntrySchema
 >;

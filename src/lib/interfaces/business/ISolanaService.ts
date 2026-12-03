@@ -5,6 +5,7 @@
   SolanaMintAddress,
   SolanaTransactionHash,
 } from "@1shotapi/ows-types";
+import type { Instruction } from "@solana/kit";
 
 import type { SolanaLamports } from "../../types/primitives/SolanaLamports";
 import type { ISolanaSendRequirements } from "../utils/ISolanaSendRequirements";
@@ -56,6 +57,14 @@ export interface ISolanaSendSplResult {
   rentLamports: SolanaLamports;
 }
 
+/** Instructions for an SPL send, for a transaction the relayer sponsors. */
+export interface ISolanaSplSendPlan {
+  instructions: readonly Instruction[];
+  /** True when the recipient's token account is created (the sender pays its rent). */
+  createdRecipientAta: boolean;
+  rentLamports: SolanaLamports;
+}
+
 export interface ISolanaCloseAtaResult {
   signature: SolanaTransactionHash;
   feeLamports: SolanaLamports;
@@ -71,12 +80,42 @@ export interface ISolanaService {
 
   /**
    * Fee, rent-exempt minimum and recipient balance for validating a native
-   * SOL send to `to` (see {@link ISolanaSendRequirements.check}).
+   * SOL send from `from` to `to` (see {@link ISolanaSendRequirements.check}).
    */
   getSendRequirements(
     chainId: SolanaChainId,
+    from: SolanaAccountAddress,
     to: SolanaAccountAddress,
   ): Promise<ISolanaSendRequirements>;
+
+  /** Network fee of a plain transfer, for display before a recipient is known. */
+  estimateTransferFeeLamports(): SolanaLamports;
+
+  /**
+   * Instructions of a native SOL send, for a transaction the relayer
+   * sponsors. Nothing is checked or signed.
+   */
+  buildSendInstructions(params: ISolanaSendParams): readonly Instruction[];
+
+  /**
+   * Instructions of an SPL send, for a transaction the relayer sponsors.
+   * Throws when the sender has no token account or too few tokens. Nothing
+   * is signed.
+   */
+  buildSendSplInstructions(
+    params: ISolanaSendSplParams,
+  ): Promise<ISolanaSplSendPlan>;
+
+  /**
+   * For a transaction the relayer sponsors: throws `SolanaSendAmountError`
+   * when `owner` paying `amountLamports` of rent would break a SOL balance or
+   * rent rule. The relayer pays the network fee but cannot fund accounts.
+   */
+  assertSponsoredSpend(
+    chainId: SolanaChainId,
+    owner: SolanaAccountAddress,
+    amountLamports: SolanaLamports,
+  ): Promise<void>;
 
   /**
    * Throws `SolanaSendAmountError` before signing when the amount breaks a

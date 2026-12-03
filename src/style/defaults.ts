@@ -514,6 +514,24 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       submittedMessage: "Submitted to the network.",
       waitingMessage: "Waiting for on-chain confirmation…",
     },
+    paymentFee: {
+      title: "Network fee (1Shot Relayer)",
+      nativeTitle: "Network fee",
+      estimatedFeeLabel: "Est. fee:",
+      finalFeeLabel: "Final fee:",
+      payWithLabel: "Pay with",
+      selectTokenPlaceholder: "Select payment token",
+      paidOnNotice: "Paid on {chainLabel}",
+      tokenChainLabel: "on {chainLabel}",
+      payWithSummary: "Pay with {symbol} on {chainLabel}",
+      quoteFailedError: "Failed to quote fee",
+      quoteUpdatingLabel: "Updating…",
+      quoteValidLabel: "Quote good for {seconds}s",
+      insufficientTokenError:
+        "Not enough {symbol} to pay the network fee. Choose another option.",
+      amountPlusFeeError:
+        "The amount plus the {fee} {symbol} network fee is more than your balance. Lower the amount or use Max.",
+    },
     passkeyPrompt: {
       unlock: {
         title: "Unlock with passkey",
