@@ -12,6 +12,7 @@ import type {
   ISolanaRelayQuote,
   ISolanaRelayWork,
 } from "../lib/interfaces/business";
+import type { ESolanaRelayBlocker } from "../lib/types/enum/ESolanaRelayBlocker";
 import { useStyle } from "../style/StyleProvider";
 import { useWallet } from "../wallet/WalletProvider";
 
@@ -31,23 +32,33 @@ interface IPricedWork {
   quote: ISolanaRelayQuote;
 }
 
+const NO_OPTIONS: ISolanaRelayPaymentOption[] = [];
+
 /**
  * How the network fee of a Solana transaction is paid: a token through the
  * 1Shot Relayer, or SOL through the wallet's own send path. Holds the choice,
  * the latest relayer price, and the sign → final fee → submit phases.
  * `SolanaPaymentFeePicker` renders it and feeds it quotes.
+ *
+ * Pass `relayable` false for a transaction the relayer cannot sponsor: SOL is
+ * then the only payment and the relayer is not asked for its tokens.
  */
 export function useSolanaFeePayment(
   chainId: SolanaChainId,
   owner: SolanaAccountAddress,
+  relayable = true,
 ) {
   const { solanaRelayService } = useWallet();
   const { signingMessage, waitingMessage, finalFeeNotice } =
     useStyle().style.copy.relayerSubmit;
 
-  const [options, setOptions] = useState<ISolanaRelayPaymentOption[] | null>(
-    null,
-  );
+  const [loadedOptions, setOptions] = useState<
+    ISolanaRelayPaymentOption[] | null
+  >(null);
+  const [blocker, setBlocker] = useState<ESolanaRelayBlocker | null>(null);
+  // Once pricing finds the transaction cannot be sponsored, no token is offered.
+  const options =
+    blocker !== null && loadedOptions !== null ? NO_OPTIONS : loadedOptions;
   const [choice, setChoice] = useState<IFeeChoice | null>(null);
   const userChoseRef = useRef(false);
   const [fees, setFees] = useState<Record<string, bigint>>({});
@@ -61,9 +72,11 @@ export function useSolanaFeePayment(
 
   useEffect(() => {
     let cancelled = false;
-    void solanaRelayService
-      .getPaymentOptions(chainId, owner)
-      .catch((): ISolanaRelayPaymentOption[] => [])
+    void (relayable
+      ? solanaRelayService.getPaymentOptions(chainId, owner)
+      : Promise.resolve(NO_OPTIONS)
+    )
+      .catch((): ISolanaRelayPaymentOption[] => NO_OPTIONS)
       .then((loaded) => {
         if (cancelled) return;
         setOptions(loaded);
@@ -76,7 +89,7 @@ export function useSolanaFeePayment(
     return () => {
       cancelled = true;
     };
-  }, [chainId, owner, solanaRelayService]);
+  }, [chainId, owner, relayable, solanaRelayService]);
 
   useEffect(() => {
     return () => {
@@ -100,6 +113,12 @@ export function useSolanaFeePayment(
   const select = useCallback((mint: SolanaMintAddress | null) => {
     userChoseRef.current = true;
     setChoice({ mint });
+  }, []);
+
+  /** Pricing found the relayer cannot sponsor this transaction: fall back to SOL. */
+  const reportBlocked = useCallback((found: ESolanaRelayBlocker) => {
+    setBlocker(found);
+    setChoice({ mint: null });
   }, []);
 
   /**
@@ -152,13 +171,15 @@ export function useSolanaFeePayment(
 
   /**
    * Send with the chosen fee payment: `work` through the relayer, or
-   * `sendNative` when the fee is paid in SOL. Resolves with the transaction id
-   * once it is confirmed.
+   * `sendNative` when the fee is paid in SOL. A relayed send resolves with
+   * the transaction id once it is confirmed, or as soon as the id is known
+   * when `waitForConfirmation` is false.
    */
   const send = useCallback(
     async (
       work: ISolanaRelayWork | null,
       sendNative: () => Promise<SolanaTransactionHash>,
+      waitForConfirmation = true,
     ): Promise<SolanaTransactionHash> => {
       setPhase("signing");
       try {
@@ -167,15 +188,20 @@ export function useSolanaFeePayment(
         if (work === null || quote === null) {
           throw new Error("The network fee quote is not ready");
         }
-        const result = await solanaRelayService.send(work, quote, true, {
-          onAwaitingConfirmation: () => setPhase("submitting"),
-          onFinalFeeRequired: (nextFeeAtoms) =>
-            new Promise<void>((resolve, reject) => {
-              setFinalFeeAtoms(nextFeeAtoms);
-              setPhase("finalFee");
-              finalFeeGateRef.current = { resolve, reject };
-            }),
-        });
+        const result = await solanaRelayService.send(
+          work,
+          quote,
+          waitForConfirmation,
+          {
+            onAwaitingConfirmation: () => setPhase("submitting"),
+            onFinalFeeRequired: (nextFeeAtoms) =>
+              new Promise<void>((resolve, reject) => {
+                setFinalFeeAtoms(nextFeeAtoms);
+                setPhase("finalFee");
+                finalFeeGateRef.current = { resolve, reject };
+              }),
+          },
+        );
         return result.signature;
       } finally {
         finalFeeGateRef.current = null;
@@ -219,8 +245,11 @@ export function useSolanaFeePayment(
     option,
     feeAtoms,
     insufficient,
+    /** Why the relayer cannot sponsor the transaction, once pricing found out. */
+    blocker,
     select,
     reportQuote,
+    reportBlocked,
     quoteFor,
     isReady,
     phase,

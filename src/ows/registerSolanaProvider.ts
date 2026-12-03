@@ -27,9 +27,15 @@ import {
   SolanaTxUtils,
   type ISolanaTxSummary,
 } from "../lib/implementations/utils/SolanaTxUtils";
+import type {
+  ISolanaRelayService,
+  ISolanaRelayWork,
+} from "../lib/interfaces/business/ISolanaRelayService";
 import type { ISolanaRpc } from "../lib/interfaces/data/ISolanaRpc";
 import type { IConfigProvider } from "../lib/interfaces/utils/IConfigProvider";
 import type { IOWSProvider } from "../lib/interfaces/utils/IOWSProvider";
+import type { ESolanaRelayBlocker } from "../lib/types/enum/ESolanaRelayBlocker";
+import { SolanaRelayBlockedError } from "../lib/types/error";
 import {
   SolanaSignAndSendCancelledEvent,
   SolanaSignAndSendEvent,
@@ -55,6 +61,7 @@ export type RegisterSolanaProviderOptions = {
   ensureOnboardedForSigning: () => Promise<void>;
   configProvider: IConfigProvider;
   solanaRpc: ISolanaRpc;
+  solanaRelayService: ISolanaRelayService;
   emitAnalytics: (event: OWSAnalyticsEvent) => void;
   ask: <T>(
     build: (handlers: {
@@ -98,7 +105,8 @@ function resolveSolanaCluster(
 
 /**
  * Branding-side Solana wire — connect, messages, SIWS, and transaction
- * sign / sign-and-send (Alchemy submit).
+ * sign / sign-and-send (submitted through the 1Shot Relayer when the user
+ * pays the fee in a token, otherwise through Alchemy).
  */
 export function registerSolanaProvider(
   wallet: OWSWallet,
@@ -136,6 +144,7 @@ export function registerSolanaProvider(
   ): Promise<{
     summaries: ISolanaTxSummary[];
     warnings: string[];
+    simulationWarning: string | null;
   }> => {
     const summaries = messageBytesList.map((bytes) => {
       const summary = txUtils.summarize(bytes);
@@ -148,6 +157,7 @@ export function registerSolanaProvider(
       warnings.push(copy.durableNonceWarning);
     }
 
+    let simulationWarning: string | null = null;
     for (const bytes of messageBytesList) {
       try {
         const unsignedWire = txUtils.buildWireTransaction(bytes, address, null);
@@ -156,16 +166,45 @@ export function registerSolanaProvider(
           unsignedWire,
         );
         if (sim.err != null) {
-          warnings.push(copy.simulationWarning);
+          simulationWarning = copy.simulationWarning;
           break;
         }
       } catch {
-        warnings.push(copy.simulationWarning);
+        simulationWarning = copy.simulationWarning;
         break;
       }
     }
 
-    return { summaries, warnings };
+    return { summaries, warnings, simulationWarning };
+  };
+
+  /**
+   * The host's message as the 1Shot Relayer can sponsor it. `work` is null
+   * when it cannot: `blocker` says why, or is null too when the relayer does
+   * not serve this chain or cannot be reached.
+   */
+  const buildRelayContext = async (
+    chainId: SolanaChainId,
+    address: SolanaAccountAddress,
+    messageBytes: Uint8Array,
+  ): Promise<{
+    work: ISolanaRelayWork | null;
+    blocker: ESolanaRelayBlocker | null;
+  }> => {
+    try {
+      const work = await options.solanaRelayService.workFromHostMessage(
+        chainId,
+        address,
+        messageBytes,
+      );
+      return { work, blocker: null };
+    } catch (error: unknown) {
+      return {
+        work: null,
+        blocker:
+          error instanceof SolanaRelayBlockedError ? error.blocker : null,
+      };
+    }
   };
 
   const provider: IOpenWalletSolanaProvider = {
@@ -250,12 +289,8 @@ export function registerSolanaProvider(
         const messageBytesList = params.transactions.map((encoded) =>
           ConversionUtils.base64ToBytes(encoded),
         );
-        const { summaries, warnings } = await buildConsentPayload(
-          messageBytesList,
-          address,
-          chainId,
-          copy,
-        );
+        const { summaries, warnings, simulationWarning } =
+          await buildConsentPayload(messageBytesList, address, chainId, copy);
 
         const signatures = await runWithAnalytics(
           options.emitAnalytics,
@@ -269,6 +304,10 @@ export function registerSolanaProvider(
               summaries,
               messageBytesList,
               warnings,
+              simulationWarning,
+              nativeFeeLamports: null,
+              relayWork: null,
+              relayBlocker: null,
               resolve: (value) => {
                 if (typeof value === "string") {
                   reject(new Error("Unexpected transaction signature result"));
@@ -324,12 +363,14 @@ export function registerSolanaProvider(
         const address = await resolveAccountAddress();
         const chainId = resolveSolanaCluster(params.chainId);
         const messageBytes = ConversionUtils.base64ToBytes(params.transaction);
-        const { summaries, warnings } = await buildConsentPayload(
-          [messageBytes],
-          address,
-          chainId,
-          copy,
-        );
+        const [{ summaries, warnings, simulationWarning }, relay, nativeFee] =
+          await Promise.all([
+            buildConsentPayload([messageBytes], address, chainId, copy),
+            buildRelayContext(chainId, address, messageBytes),
+            options.solanaRpc
+              .getFeeForMessage(chainId, params.transaction)
+              .catch(() => null),
+          ]);
 
         let submittedSignature: SolanaTransactionHash | null = null;
 
@@ -346,22 +387,27 @@ export function registerSolanaProvider(
                 summaries,
                 messageBytesList: [messageBytes],
                 warnings,
-                submit: async (bytes, signatureBytes) => {
-                  const wire = txUtils.buildWireTransaction(
-                    bytes,
-                    address,
-                    signatureBytes,
-                  );
-                  const txSignature =
-                    await options.solanaRpc.sendRawTransaction(chainId, wire);
-                  submittedSignature = txSignature;
-                  return txSignature;
-                },
+                simulationWarning,
+                nativeFeeLamports: nativeFee,
+                relayWork: relay.work,
+                relayBlocker: relay.blocker,
+                submit: (bytes, signatureBytes) =>
+                  options.solanaRpc.sendRawTransaction(
+                    chainId,
+                    txUtils.buildWireTransaction(
+                      bytes,
+                      address,
+                      signatureBytes,
+                    ),
+                  ),
                 resolve: (value) => {
                   if (typeof value !== "string") {
                     reject(new Error("Unexpected signature-array result"));
                     return;
                   }
+                  // The transaction id: the relayer's signature when it
+                  // sponsored the transaction, otherwise the user's.
+                  submittedSignature = value;
                   resolve(value);
                 },
                 reject,

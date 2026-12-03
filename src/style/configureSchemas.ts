@@ -99,7 +99,14 @@ export const styleCopySolanaSignAndSendSchema = z.strictObject({
   networkLabel: z.string(),
   accountLabel: z.string(),
   feePayerLabel: z.string(),
+  /** Fee payer heading when the 1Shot Relayer pays the network fee. */
+  relayerFeePayerLabel: z.string(),
   instructionsLabel: z.string(),
+  /**
+   * Instruction the wallet adds to pay the 1Shot Relayer. `{fee}` = amount,
+   * `{symbol}` = payment token.
+   */
+  relayerFeeInstruction: z.string(),
   simulationWarning: z.string(),
   durableNonceWarning: z.string(),
   rejectLabel: z.string(),
@@ -540,6 +547,13 @@ export const styleCopyPaymentFeeSchema = z.strictObject({
    * `{symbol}` = token.
    */
   amountPlusFeeError: z.string(),
+  /**
+   * Why the 1Shot Relayer cannot sponsor a Solana transaction, shown when
+   * the native asset is the only way to pay. `{symbol}` = native asset.
+   */
+  blockedFormatNotice: z.string(),
+  blockedDurableNonceNotice: z.string(),
+  blockedTooLargeNotice: z.string(),
 });
 
 export const styleCopyRelayerSubmitSchema = z.strictObject({

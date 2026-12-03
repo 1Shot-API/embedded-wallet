@@ -6,8 +6,11 @@ import type {
   ISolanaRelayPaymentOption,
   ISolanaRelayWork,
 } from "../lib/interfaces/business";
+import { ESolanaRelayBlocker } from "../lib/types/enum/ESolanaRelayBlocker";
+import { SolanaRelayBlockedError } from "../lib/types/error";
 import type { SolanaLamports } from "../lib/types/primitives/SolanaLamports";
 import { useStyle } from "../style/StyleProvider";
+import type { IStyleCopyPaymentFee } from "../style/types";
 import { useWallet } from "../wallet/WalletProvider";
 
 import { AssetIcon } from "./AssetIcon";
@@ -31,10 +34,25 @@ export interface ISolanaPaymentFeePickerProps {
   work: ISolanaRelayWork | null;
   /** Network fee when paying in SOL; null when not known yet. */
   nativeFeeLamports: SolanaLamports | null;
+  /** Set when the transaction is already known not to be sponsorable. */
+  blocker?: ESolanaRelayBlocker | null;
 }
 
 const SOL_DECIMALS = 9;
 const NATIVE_VALUE = "native";
+
+const BLOCKER_NOTICE: Record<ESolanaRelayBlocker, keyof IStyleCopyPaymentFee> =
+  {
+    [ESolanaRelayBlocker.UnsupportedVersion]: "blockedFormatNotice",
+    [ESolanaRelayBlocker.LookupTables]: "blockedFormatNotice",
+    [ESolanaRelayBlocker.ReservedAccount]: "blockedFormatNotice",
+    [ESolanaRelayBlocker.ComputeBudget]: "blockedFormatNotice",
+    [ESolanaRelayBlocker.DurableNonce]: "blockedDurableNonceNotice",
+    [ESolanaRelayBlocker.ComputeLimit]: "blockedTooLargeNotice",
+    [ESolanaRelayBlocker.TooManyInstructions]: "blockedTooLargeNotice",
+    [ESolanaRelayBlocker.TooLarge]: "blockedTooLargeNotice",
+    [ESolanaRelayBlocker.TooManySigners]: "blockedTooLargeNotice",
+  };
 
 /**
  * Network fee for a Solana transaction: pay the 1Shot Relayer in one of its
@@ -44,6 +62,7 @@ export function SolanaPaymentFeePicker({
   payment,
   work,
   nativeFeeLamports,
+  blocker: knownBlocker = null,
 }: ISolanaPaymentFeePickerProps) {
   const { style } = useStyle();
   const copy = style.copy.paymentFee;
@@ -55,9 +74,11 @@ export function SolanaPaymentFeePicker({
     options,
     option,
     reportQuote,
+    reportBlocked,
     phase,
     finalFeeAtoms,
   } = payment;
+  const blocker = knownBlocker ?? payment.blocker;
 
   // Prices the payment transfer on its own, so a fee shows before the form
   // is complete. The fee barely depends on the rest of the transaction.
@@ -70,10 +91,24 @@ export function SolanaPaymentFeePicker({
     if (option === null) {
       throw new Error("No relayer payment token is selected");
     }
-    const quote = await solanaRelayService.quote(work ?? feeOnlyWork, option);
-    reportQuote(work, quote);
-    return formatUnits(quote.feeAtoms, option.token.decimals);
-  }, [feeOnlyWork, option, reportQuote, solanaRelayService, work]);
+    try {
+      const quote = await solanaRelayService.quote(work ?? feeOnlyWork, option);
+      reportQuote(work, quote);
+      return formatUnits(quote.feeAtoms, option.token.decimals);
+    } catch (error: unknown) {
+      if (error instanceof SolanaRelayBlockedError) {
+        reportBlocked(error.blocker);
+      }
+      throw error;
+    }
+  }, [
+    feeOnlyWork,
+    option,
+    reportBlocked,
+    reportQuote,
+    solanaRelayService,
+    work,
+  ]);
 
   const tokenBadge = (item: ISolanaRelayPaymentOption) => (
     <>
@@ -142,6 +177,11 @@ export function SolanaPaymentFeePicker({
               "{symbol}",
               option.token.symbol,
             )
+          : null
+      }
+      notice={
+        blocker !== null && option === null
+          ? copy[BLOCKER_NOTICE[blocker]].replaceAll("{symbol}", nativeSymbol)
           : null
       }
       feeLabel={isFinal ? copy.finalFeeLabel : copy.estimatedFeeLabel}

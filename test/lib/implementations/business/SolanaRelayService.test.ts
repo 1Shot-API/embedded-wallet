@@ -47,6 +47,7 @@ const TASK_ID = RelayerTransactionId(`0x${"ab".repeat(32)}`);
 const TX_SIGNATURE = SolanaTransactionHash("relayerFeePayerSignature");
 const OPTION: ISolanaRelayPaymentOption = {
   token: USDC,
+  feePayer: CAPABILITIES.feePayer,
   sourceTokenAccount: SOURCE_TOKEN_ACCOUNT,
   balance: 5_000_000n,
 };

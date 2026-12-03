@@ -20,6 +20,8 @@ export interface ISolanaRelayWork {
 /** A token the user could pay the relayer with, and how much of it they hold. */
 export interface ISolanaRelayPaymentOption {
   token: ISolanaRelayerPaymentToken;
+  /** The relayer account that pays the SOL network fee. */
+  feePayer: SolanaAccountAddress;
   /** The user's token account for this token (it may not exist yet). */
   sourceTokenAccount: SolanaATAAddress;
   /** Token atoms; 0 when the user has no token account. */
@@ -86,7 +88,8 @@ export interface ISolanaRelayService {
 
   /**
    * Price `work` paid with `option`. Nothing is signed. Throws when the
-   * transaction would fail, with the relayer's reason.
+   * transaction would fail, with the relayer's reason, and
+   * `SolanaRelayBlockedError` when it does not fit what the relayer sponsors.
    */
   quote(
     work: ISolanaRelayWork,

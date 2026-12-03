@@ -92,7 +92,12 @@ export class SolanaRelayService implements ISolanaRelayService {
               )
             ).amount
           : 0n;
-        return { token, sourceTokenAccount, balance };
+        return {
+          token,
+          feePayer: capabilities.feePayer,
+          sourceTokenAccount,
+          balance,
+        };
       }),
     );
   }

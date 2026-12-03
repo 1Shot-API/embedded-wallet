@@ -679,6 +679,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     transactionService,
     bitcoinService,
     solanaService,
+    solanaRelayService,
     solanaRpc,
     paymentTokenUtils,
     delegationService,

@@ -94,11 +94,14 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       bodySign:
         "{domain} is requesting a signature on a Solana transaction. Signing does not submit it to the network.",
       bodySignAndSend:
-        "{domain} is requesting to sign and submit a Solana transaction. You pay network fees from this account.",
+        "{domain} is requesting to sign and submit a Solana transaction.",
       networkLabel: "Network",
       accountLabel: "Account",
       feePayerLabel: "Fee payer",
+      relayerFeePayerLabel: "Fee payer (1Shot Relayer)",
       instructionsLabel: "Instructions",
+      relayerFeeInstruction:
+        "Pay network fee: {fee} {symbol} → 1Shot Relayer (added by your wallet)",
       simulationWarning:
         "Simulation failed. The transaction may still fail on-chain.",
       durableNonceWarning:
@@ -531,6 +534,12 @@ export const DEFAULT_STYLE: IResolvedStyle = {
         "Not enough {symbol} to pay the network fee. Choose another option.",
       amountPlusFeeError:
         "The amount plus the {fee} {symbol} network fee is more than your balance. Lower the amount or use Max.",
+      blockedFormatNotice:
+        "This transaction's format can't be sponsored by the 1Shot Relayer, so the network fee is paid in {symbol}.",
+      blockedDurableNonceNotice:
+        "Durable-nonce transactions can't be sponsored by the 1Shot Relayer, so the network fee is paid in {symbol}.",
+      blockedTooLargeNotice:
+        "This transaction is too large for the 1Shot Relayer to sponsor, so the network fee is paid in {symbol}.",
     },
     passkeyPrompt: {
       unlock: {

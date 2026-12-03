@@ -44,6 +44,7 @@ import type {
   IClearSigningService,
   IDelegationService,
   IBitcoinService,
+  ISolanaRelayService,
   ISolanaService,
   ITransactionService,
 } from "../lib/interfaces/business";
@@ -229,6 +230,7 @@ export interface IUseWalletBootParams {
   transactionService: ITransactionService;
   bitcoinService: IBitcoinService;
   solanaService: ISolanaService;
+  solanaRelayService: ISolanaRelayService;
   solanaRpc: ISolanaRpc;
   paymentTokenUtils: IPaymentTokenUtils;
   delegationService: IDelegationService;
@@ -268,6 +270,7 @@ export function useWalletBoot({
   transactionService,
   bitcoinService,
   solanaService,
+  solanaRelayService,
   solanaRpc,
   paymentTokenUtils,
   delegationService,
@@ -395,6 +398,7 @@ export function useWalletBoot({
         ensureOnboardedForSigning,
         configProvider,
         solanaRpc,
+        solanaRelayService,
         emitAnalytics: (event) => eventBus.emitAnalytics(event),
         ask,
       });
