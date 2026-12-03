@@ -181,3 +181,65 @@ describe("SolanaService.assertSponsoredSpend", () => {
   });
 });
 
+
+// The fake chain only varies RECIPIENT's token account, so it is the owner here.
+const ataParams = { chainId, owner: RECIPIENT, mint: USDC.mint };
+
+describe("SolanaService.buildEnsureAtaInstructions", () => {
+  it("creates the account with the owner paying its rent", async () => {
+    const plan = await (
+      await service({ recipientHasTokenAccount: false })
+    ).buildEnsureAtaInstructions(ataParams);
+    assert.equal(plan.exists, false);
+    assert.equal(plan.rentLamports, ATA_RENT);
+    assert.equal(plan.instructions.length, 1);
+    const [create] = plan.instructions;
+    assert.equal(create!.programAddress, ASSOCIATED_TOKEN_PROGRAM_ADDRESS);
+    assert.deepEqual(
+      [create!.accounts![0]!.address, create!.accounts![0]!.role],
+      [address(RECIPIENT), AccountRole.WRITABLE_SIGNER],
+    );
+    assert.equal(create!.accounts![1]!.address, address(plan.ataAddress));
+  });
+
+  it("has nothing to send when the account exists", async () => {
+    const plan = await (await service()).buildEnsureAtaInstructions(ataParams);
+    assert.equal(plan.exists, true);
+    assert.equal(plan.rentLamports, 0n);
+    assert.deepEqual(plan.instructions, []);
+  });
+});
+
+describe("SolanaService.buildCloseAtaInstructions", () => {
+  it("closes the empty account, returning the rent to the owner", async () => {
+    const instructions = await (
+      await service({ tokenBalance: 0n })
+    ).buildCloseAtaInstructions(ataParams);
+    assert.equal(instructions.length, 1);
+    const [close] = instructions;
+    assert.equal(close!.programAddress, TOKEN_PROGRAM_ADDRESS);
+    assert.deepEqual(
+      close!.accounts!.slice(1).map((account) => [account.address, account.role]),
+      [
+        [address(RECIPIENT), AccountRole.WRITABLE],
+        [address(RECIPIENT), AccountRole.READONLY_SIGNER],
+      ],
+    );
+  });
+
+  it("refuses an account that still holds tokens", async () => {
+    await assert.rejects(
+      (await service({ tokenBalance: 1n })).buildCloseAtaInstructions(ataParams),
+      /must be empty/,
+    );
+  });
+
+  it("refuses an account that does not exist", async () => {
+    await assert.rejects(
+      (
+        await service({ recipientHasTokenAccount: false })
+      ).buildCloseAtaInstructions(ataParams),
+      /does not exist/,
+    );
+  });
+});

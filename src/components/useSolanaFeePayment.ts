@@ -42,11 +42,14 @@ const NO_OPTIONS: ISolanaRelayPaymentOption[] = [];
  *
  * Pass `relayable` false for a transaction the relayer cannot sponsor: SOL is
  * then the only payment and the relayer is not asked for its tokens.
+ * `excludedMint` is a token that cannot pay for this transaction (the one
+ * whose account the transaction closes).
  */
 export function useSolanaFeePayment(
   chainId: SolanaChainId,
   owner: SolanaAccountAddress,
   relayable = true,
+  excludedMint: SolanaMintAddress | null = null,
 ) {
   const { solanaRelayService } = useWallet();
   const { signingMessage, waitingMessage, finalFeeNotice } =
@@ -77,8 +80,11 @@ export function useSolanaFeePayment(
       : Promise.resolve(NO_OPTIONS)
     )
       .catch((): ISolanaRelayPaymentOption[] => NO_OPTIONS)
-      .then((loaded) => {
+      .then((accepted) => {
         if (cancelled) return;
+        const loaded = accepted.filter(
+          (item) => item.token.mint !== excludedMint,
+        );
         setOptions(loaded);
         // Prefer a relayer token the user holds; the first quote confirms
         // the balance covers the fee (see reportQuote).
@@ -89,7 +95,7 @@ export function useSolanaFeePayment(
     return () => {
       cancelled = true;
     };
-  }, [chainId, owner, relayable, solanaRelayService]);
+  }, [chainId, excludedMint, owner, relayable, solanaRelayService]);
 
   useEffect(() => {
     return () => {

@@ -38,6 +38,7 @@ import {
 import { formatUnits } from "viem";
 
 import type {
+  ISolanaAtaPlan,
   ISolanaCloseAtaResult,
   ISolanaEnsureAtaParams,
   ISolanaEnsureAtaResult,
@@ -331,19 +332,7 @@ export class SolanaService implements ISolanaService {
   async ensureAta(
     params: ISolanaEnsureAtaParams,
   ): Promise<ISolanaEnsureAtaResult> {
-    const tokenProgram = await this.resolveTokenProgram(
-      params.chainId,
-      params.mint,
-    );
-    const ataAddress = await this.deriveAta(
-      params.owner,
-      params.mint,
-      tokenProgram,
-    );
-    const exists = await this.solanaRpc.accountExists(
-      params.chainId,
-      ataAddress,
-    );
+    const { tokenProgram, ataAddress, exists } = await this.resolveAta(params);
     if (exists) {
       return {
         ataAddress,
@@ -363,13 +352,7 @@ export class SolanaService implements ISolanaService {
 
     const kitSigner = await this.kitSigner(params.owner);
     const signature = await this.sendNatively(params.chainId, kitSigner, [
-      getCreateAssociatedTokenIdempotentInstruction({
-        payer: kitSigner,
-        ata: address(ataAddress),
-        owner: address(params.owner),
-        mint: address(params.mint),
-        tokenProgram: tokenProgram,
-      }) as Instruction,
+      this.createAtaInstruction(params, tokenProgram, ataAddress, kitSigner),
     ]);
 
     return {
@@ -378,6 +361,67 @@ export class SolanaService implements ISolanaService {
       signature,
       rentLamports,
     };
+  }
+
+  async buildEnsureAtaInstructions(
+    params: ISolanaEnsureAtaParams,
+  ): Promise<ISolanaAtaPlan> {
+    const { tokenProgram, ataAddress, exists } = await this.resolveAta(params);
+    return {
+      ataAddress,
+      exists,
+      instructions: exists
+        ? []
+        : [
+            this.createAtaInstruction(
+              params,
+              tokenProgram,
+              ataAddress,
+              createNoopSigner(address(params.owner)),
+            ),
+          ],
+      rentLamports: exists
+        ? makeSolanaLamports(0n)
+        : this.estimateAtaRentLamports(),
+    };
+  }
+
+  /** The owner's token account for the mint, and whether it is on chain. */
+  protected async resolveAta(params: ISolanaEnsureAtaParams): Promise<{
+    tokenProgram: Address;
+    ataAddress: SolanaATAAddress;
+    exists: boolean;
+  }> {
+    const tokenProgram = await this.resolveTokenProgram(
+      params.chainId,
+      params.mint,
+    );
+    const ataAddress = await this.deriveAta(
+      params.owner,
+      params.mint,
+      tokenProgram,
+    );
+    const exists = await this.solanaRpc.accountExists(
+      params.chainId,
+      ataAddress,
+    );
+    return { tokenProgram, ataAddress, exists };
+  }
+
+  /** `payer` is the owner: they fund the account's rent. */
+  protected createAtaInstruction(
+    params: ISolanaEnsureAtaParams,
+    tokenProgram: Address,
+    ataAddress: SolanaATAAddress,
+    payer: TransactionSigner,
+  ): Instruction {
+    return getCreateAssociatedTokenIdempotentInstruction({
+      payer,
+      ata: address(ataAddress),
+      owner: address(params.owner),
+      mint: address(params.mint),
+      tokenProgram,
+    }) as Instruction;
   }
 
   async sendSpl(params: ISolanaSendSplParams): Promise<ISolanaSendSplResult> {
@@ -506,32 +550,7 @@ export class SolanaService implements ISolanaService {
   async closeAta(
     params: ISolanaEnsureAtaParams,
   ): Promise<ISolanaCloseAtaResult> {
-    const tokenProgram = await this.resolveTokenProgram(
-      params.chainId,
-      params.mint,
-    );
-    const ataAddress = await this.deriveAta(
-      params.owner,
-      params.mint,
-      tokenProgram,
-    );
-    const exists = await this.solanaRpc.accountExists(
-      params.chainId,
-      ataAddress,
-    );
-    if (!exists) {
-      throw new Error("Token account does not exist");
-    }
-
-    const { amount } = await this.solanaRpc.getTokenAccountBalance(
-      params.chainId,
-      ataAddress,
-    );
-    if (amount !== 0n) {
-      throw new Error(
-        "Token account must be empty before closing — send the balance first",
-      );
-    }
+    const { tokenProgram, ataAddress } = await this.resolveClosableAta(params);
 
     const feeLamports = makeSolanaLamports(ESTIMATED_TRANSFER_FEE_LAMPORTS);
     const solBalance = await this.solanaRpc.getBalance(
@@ -544,14 +563,7 @@ export class SolanaService implements ISolanaService {
 
     const kitSigner = await this.kitSigner(params.owner);
     const signature = await this.sendNatively(params.chainId, kitSigner, [
-      getCloseAccountInstruction(
-        {
-          account: address(ataAddress),
-          destination: address(params.owner),
-          owner: kitSigner,
-        },
-        { programAddress: tokenProgram },
-      ) as Instruction,
+      this.closeAtaInstruction(params, tokenProgram, ataAddress, kitSigner),
     ]);
 
     return {
@@ -559,6 +571,58 @@ export class SolanaService implements ISolanaService {
       feeLamports,
       rentReclaimedLamports: this.estimateAtaRentLamports(),
     };
+  }
+
+  async buildCloseAtaInstructions(
+    params: ISolanaEnsureAtaParams,
+  ): Promise<readonly Instruction[]> {
+    const { tokenProgram, ataAddress } = await this.resolveClosableAta(params);
+    return [
+      this.closeAtaInstruction(
+        params,
+        tokenProgram,
+        ataAddress,
+        createNoopSigner(address(params.owner)),
+      ),
+    ];
+  }
+
+  /** The owner's token account for the mint; throws unless it exists and is empty. */
+  protected async resolveClosableAta(params: ISolanaEnsureAtaParams): Promise<{
+    tokenProgram: Address;
+    ataAddress: SolanaATAAddress;
+  }> {
+    const { tokenProgram, ataAddress, exists } = await this.resolveAta(params);
+    if (!exists) {
+      throw new Error("Token account does not exist");
+    }
+    const { amount } = await this.solanaRpc.getTokenAccountBalance(
+      params.chainId,
+      ataAddress,
+    );
+    if (amount !== 0n) {
+      throw new Error(
+        "Token account must be empty before closing — send the balance first",
+      );
+    }
+    return { tokenProgram, ataAddress };
+  }
+
+  /** The reclaimed rent goes to the owner. */
+  protected closeAtaInstruction(
+    params: ISolanaEnsureAtaParams,
+    tokenProgram: Address,
+    ataAddress: SolanaATAAddress,
+    owner: TransactionSigner,
+  ): Instruction {
+    return getCloseAccountInstruction(
+      {
+        account: address(ataAddress),
+        destination: address(params.owner),
+        owner,
+      },
+      { programAddress: tokenProgram },
+    ) as Instruction;
   }
 
   protected async resolveTokenProgram(

@@ -39,6 +39,17 @@ export interface ISolanaEnsureAtaResult {
   rentLamports: SolanaLamports;
 }
 
+/** Instructions that create the owner's token account, for a transaction the relayer sponsors. */
+export interface ISolanaAtaPlan {
+  ataAddress: SolanaATAAddress;
+  /** True when the account is already there: nothing to send. */
+  exists: boolean;
+  /** Empty when the account exists. */
+  instructions: readonly Instruction[];
+  /** Rent the owner pays in SOL; 0 when the account exists. */
+  rentLamports: SolanaLamports;
+}
+
 export interface ISolanaSendSplParams {
   chainId: SolanaChainId;
   from: SolanaAccountAddress;
@@ -130,6 +141,14 @@ export interface ISolanaService {
    */
   ensureAta(params: ISolanaEnsureAtaParams): Promise<ISolanaEnsureAtaResult>;
 
+  /**
+   * As `ensureAta`, for a transaction the relayer sponsors. The owner still
+   * pays the rent in SOL (see `assertSponsoredSpend`). Nothing is signed.
+   */
+  buildEnsureAtaInstructions(
+    params: ISolanaEnsureAtaParams,
+  ): Promise<ISolanaAtaPlan>;
+
   /** Whether the recipient already has an ATA for `mint` (for confirm-sheet rent copy). */
   recipientAtaExists(
     chainId: SolanaChainId,
@@ -148,6 +167,14 @@ export interface ISolanaService {
    * Requires a zero token balance; throws otherwise.
    */
   closeAta(params: ISolanaEnsureAtaParams): Promise<ISolanaCloseAtaResult>;
+
+  /**
+   * As `closeAta`, for a transaction the relayer sponsors. Throws when the
+   * account is missing or not empty. Nothing is signed.
+   */
+  buildCloseAtaInstructions(
+    params: ISolanaEnsureAtaParams,
+  ): Promise<readonly Instruction[]>;
 
   /** Typical ATA rent-exempt minimum (lamports) for UI estimates. */
   estimateAtaRentLamports(): SolanaLamports;

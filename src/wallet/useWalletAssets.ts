@@ -5,12 +5,16 @@ import {
   type SolanaAccountAddress,
   type SolanaChainId,
   type SolanaMintAddress,
+  type SolanaTransactionHash,
   ChainUtils,
 } from "@1shotapi/ows-types";
 import { useCallback } from "react";
 
 import type { CachedRelayerVaultRepository } from "../lib/implementations/data/CachedRelayerVaultRepository";
-import type { ISolanaService } from "../lib/interfaces/business/ISolanaService";
+import type {
+  ISolanaEnsureAtaResult,
+  ISolanaService,
+} from "../lib/interfaces/business/ISolanaService";
 import type {
   ActivityOwnerAddress,
   IAssetActivityRepository,
@@ -32,6 +36,16 @@ import type { TrackedAssetId } from "../lib/types/primitives";
 import type { DelegationId } from "../lib/types/primitives/DelegationId";
 
 import { useWalletSessionStore } from "./sessionStore";
+
+export interface IAddSolanaTrackedAssetOptions {
+  /** False to track the asset without creating its token account. */
+  createAtaIfMissing?: boolean;
+  /**
+   * Replaces the wallet's own SOL-fee account creation, e.g. to send it
+   * through the 1Shot Relayer.
+   */
+  ensureAta?: () => Promise<ISolanaEnsureAtaResult>;
+}
 
 export interface IUseWalletAssetsParams {
   credentialRepository: CachedRelayerVaultRepository;
@@ -151,7 +165,7 @@ export function useWalletAssets({
     async (
       chainId: SolanaChainId,
       mint: SolanaMintAddress,
-      options?: { createAtaIfMissing?: boolean },
+      options?: IAddSolanaTrackedAssetOptions,
     ) => {
       const createAtaIfMissing = options?.createAtaIfMissing !== false;
       const solOwner = useWalletSessionStore.getState().solanaAddress;
@@ -175,11 +189,9 @@ export function useWalletAssets({
       if (createAtaIfMissing) {
         credentialRepository.armRelayerAuthPrefetch();
         try {
-          const ataResult = await solanaService.ensureAta({
-            chainId,
-            owner: solOwner,
-            mint,
-          });
+          const ataResult = await (options?.ensureAta
+            ? options.ensureAta()
+            : solanaService.ensureAta({ chainId, owner: solOwner, mint }));
           if (!ataResult.created) {
             // No Solana sign — keep any RelayerAuth assertion cached by a prior
             // ceremony (e.g. CCTP burn prefetch) for the tracked-assets sync.
@@ -233,10 +245,13 @@ export function useWalletAssets({
       chainId: SolanaChainId,
       mint: SolanaMintAddress,
       owner: SolanaAccountAddress,
+      closeAta?: () => Promise<SolanaTransactionHash>,
     ) => {
       credentialRepository.armRelayerAuthPrefetch();
       try {
-        await solanaService.closeAta({ chainId, owner, mint });
+        await (closeAta
+          ? closeAta()
+          : solanaService.closeAta({ chainId, owner, mint }));
       } catch (error: unknown) {
         credentialRepository.clearRelayerAuthPrefetch();
         throw error;

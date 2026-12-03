@@ -12,6 +12,7 @@ import {
   type OWSChainId,
   type SolanaChainId,
   type SolanaMintAddress,
+  type SolanaTransactionHash,
   type StoredCredential,
 } from "@1shotapi/ows-types";
 import {
@@ -142,7 +143,10 @@ import {
 
 import { pushModal } from "./pushModal";
 import { useWalletSessionStore } from "./sessionStore";
-import { useWalletAssets } from "./useWalletAssets";
+import {
+  useWalletAssets,
+  type IAddSolanaTrackedAssetOptions,
+} from "./useWalletAssets";
 import { useWalletAuth } from "./useWalletAuth";
 import { useWalletBoot } from "./useWalletBoot";
 
@@ -387,17 +391,22 @@ export type WalletContextValue = {
   addSolanaTrackedAsset: (
     chainId: SolanaChainId,
     mint: SolanaMintAddress,
-    options?: { createAtaIfMissing?: boolean },
+    options?: IAddSolanaTrackedAssetOptions,
   ) => Promise<TrackedAsset>;
   removeTrackedAsset: (
     chainId: KnownAssetChainId,
     address: KnownAssetAddress,
   ) => Promise<void>;
-  /** Close empty ATA on-chain and untrack (one RelayerAuth-prefetch sign). */
+  /**
+   * Close empty ATA on-chain and untrack (one RelayerAuth-prefetch sign).
+   * `closeAta` replaces the wallet's own SOL-fee close, e.g. to send it
+   * through the 1Shot Relayer.
+   */
   closeSolanaAtaAndUntrack: (
     chainId: SolanaChainId,
     mint: SolanaMintAddress,
     owner: SolanaAccountAddress,
+    closeAta?: () => Promise<SolanaTransactionHash>,
   ) => Promise<void>;
   getKnownAsset: (
     chainId: KnownAssetChainId,
