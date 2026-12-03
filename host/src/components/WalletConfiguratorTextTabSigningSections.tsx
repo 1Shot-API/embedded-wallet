@@ -184,6 +184,38 @@ export function WalletConfiguratorTextTabSigningSections({
             value={form.passkeyTermsError}
             onChange={(value) => patch("passkeyTermsError", value)}
           />
+          <TextField
+            id="passkey-name-field-label"
+            label="Field label"
+            value={form.passkeyNameFieldLabel}
+            onChange={(value) => patch("passkeyNameFieldLabel", value)}
+          />
+          <TextField
+            id="passkey-name-placeholder"
+            label="Placeholder"
+            value={form.passkeyNamePlaceholder}
+            onChange={(value) => patch("passkeyNamePlaceholder", value)}
+          />
+          <TextField
+            id="passkey-name-empty-error"
+            label="Empty error"
+            value={form.passkeyNameEmptyError}
+            onChange={(value) => patch("passkeyNameEmptyError", value)}
+          />
+          <TextField
+            id="passkey-name-terms-of-service-url"
+            label="Terms of service URL"
+            value={form.passkeyNameTermsOfServiceUrl}
+            onChange={(value) => patch("passkeyNameTermsOfServiceUrl", value)}
+            mono
+          />
+          <TextField
+            id="passkey-name-privacy-policy-url"
+            label="Privacy policy URL"
+            value={form.passkeyNamePrivacyPolicyUrl}
+            onChange={(value) => patch("passkeyNamePrivacyPolicyUrl", value)}
+            mono
+          />
         </AccordionContent>
       </AccordionItem>
 
@@ -273,6 +305,42 @@ export function WalletConfiguratorTextTabSigningSections({
             label="Signing hint"
             value={form.typedSigningHint}
             onChange={(value) => patch("typedSigningHint", value)}
+          />
+          <TextField
+            id="typed-network-label"
+            label="Network label"
+            value={form.typedNetworkLabel}
+            onChange={(value) => patch("typedNetworkLabel", value)}
+          />
+          <TextField
+            id="typed-request-from-label"
+            label="Request from label"
+            value={form.typedRequestFromLabel}
+            onChange={(value) => patch("typedRequestFromLabel", value)}
+          />
+          <TextField
+            id="typed-account-label"
+            label="Account label"
+            value={form.typedAccountLabel}
+            onChange={(value) => patch("typedAccountLabel", value)}
+          />
+          <TextField
+            id="typed-interacting-with-label"
+            label="Interacting with label"
+            value={form.typedInteractingWithLabel}
+            onChange={(value) => patch("typedInteractingWithLabel", value)}
+          />
+          <TextField
+            id="typed-primary-type-label"
+            label="Primary type label"
+            value={form.typedPrimaryTypeLabel}
+            onChange={(value) => patch("typedPrimaryTypeLabel", value)}
+          />
+          <TextField
+            id="typed-message-section-label"
+            label="Message section label"
+            value={form.typedMessageSectionLabel}
+            onChange={(value) => patch("typedMessageSectionLabel", value)}
           />
         </AccordionContent>
       </AccordionItem>
@@ -639,6 +707,42 @@ export function WalletConfiguratorTextTabSigningSections({
             label="Reject"
             value={form.txReject}
             onChange={(value) => patch("txReject", value)}
+          />
+          <TextField
+            id="send-transaction-account-label"
+            label="Account label"
+            value={form.sendTransactionAccountLabel}
+            onChange={(value) => patch("sendTransactionAccountLabel", value)}
+          />
+          <TextField
+            id="send-transaction-contract-label"
+            label="Contract label"
+            value={form.sendTransactionContractLabel}
+            onChange={(value) => patch("sendTransactionContractLabel", value)}
+          />
+          <TextField
+            id="send-transaction-contract-creation-label"
+            label="Contract creation label"
+            value={form.sendTransactionContractCreationLabel}
+            onChange={(value) => patch("sendTransactionContractCreationLabel", value)}
+          />
+          <TextField
+            id="send-transaction-value-label"
+            label="Value label"
+            value={form.sendTransactionValueLabel}
+            onChange={(value) => patch("sendTransactionValueLabel", value)}
+          />
+          <TextField
+            id="send-transaction-data-label"
+            label="Data label"
+            value={form.sendTransactionDataLabel}
+            onChange={(value) => patch("sendTransactionDataLabel", value)}
+          />
+          <TextField
+            id="send-transaction-chain-label"
+            label="Chain label"
+            value={form.sendTransactionChainLabel}
+            onChange={(value) => patch("sendTransactionChainLabel", value)}
           />
         </AccordionContent>
       </AccordionItem>
