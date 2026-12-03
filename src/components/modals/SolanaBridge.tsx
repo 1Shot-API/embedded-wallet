@@ -14,6 +14,7 @@ import {
   isSolanaBridgeParamsComplete,
   type ISolanaBridgeOpenRequest,
 } from "../../circle/solanaBridgeTypes";
+import type { ISolanaRelayWork } from "../../lib/interfaces/business";
 import type {
   ICctpBridgeResult,
   ICctpPollProgress,
@@ -22,6 +23,7 @@ import type { ISolanaCctpBridgeQuote } from "../../lib/interfaces/business/ISola
 import type { ICctpInFlightBurn } from "../../lib/interfaces/data/ICircleRepository";
 import type { SupportedChain } from "../../lib/types/domain/SupportedChain";
 import { ECctpTransferSpeed } from "../../lib/types/enum/ECctpTransferSpeed";
+import { makeSolanaLamports } from "../../lib/types/primitives/SolanaLamports";
 import { useStyle } from "../../style/StyleProvider";
 import type { IStyleCopySolanaBridge } from "../../style/types";
 import { useWalletSessionStore } from "../../wallet/sessionStore";
@@ -30,6 +32,7 @@ import { ChainSelector } from "../ChainSelector";
 import { CopyableText } from "../CopyableText";
 import { Modal } from "../Modal";
 import { QuoteCountdown } from "../QuoteCountdown";
+import { SolanaPaymentFeePicker } from "../SolanaPaymentFeePicker";
 import { TokenAmountInput } from "../TokenAmountInput";
 import { TransactionInFlight } from "../TransactionInFlight";
 import {
@@ -39,6 +42,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { useSolanaFeePayment } from "../useSolanaFeePayment";
 
 export interface ISolanaBridgeProps {
   request: ISolanaBridgeOpenRequest;
@@ -92,9 +96,19 @@ function initialPhase(request: ISolanaBridgeOpenRequest): BridgePhase {
   return "form";
 }
 
+/** The burn signs twice when the user pays in SOL: the user and Circle's message account. */
+const NATIVE_BURN_SIGNATURES = 2n;
+
+/** A burn prepared for the relayer, at the fees it was built with. */
+interface IRelayBurn {
+  feesKey: string;
+  work: ISolanaRelayWork;
+}
+
 /**
- * Solana → EVM CCTP USDC bridge. Burn via Alchemy/Kit (user pays SOL);
- * Circle Forwarding mints on the destination — no EIP-7710 relayer fee UI.
+ * Solana → EVM CCTP USDC bridge. The user burns USDC, paying the network fee
+ * in SOL or the 1Shot Relayer in a token; Circle Forwarding mints on the
+ * destination.
  */
 export function SolanaBridge({
   request,
@@ -103,7 +117,19 @@ export function SolanaBridge({
 }: ISolanaBridgeProps) {
   const { style } = useStyle();
   const copy = style.copy.solanaBridge;
-  const { solanaBridgeService, resolveChain, listTrackedAssets } = useWallet();
+  const {
+    solanaBridgeService,
+    solanaRelayService,
+    solanaService,
+    resolveChain,
+    listTrackedAssets,
+  } = useWallet();
+  const payment = useSolanaFeePayment(
+    request.sourceChainId,
+    request.ownerAddress,
+  );
+  const sponsored = payment.option !== null;
+  const [relayBurn, setRelayBurn] = useState<IRelayBurn | null>(null);
 
   const sessionEvm = useWalletSessionStore(
     useShallow((state) => state.evmAddress),
@@ -344,10 +370,71 @@ export function SolanaBridge({
     });
   }, [decimals, fetchQuote, request]);
 
+  // The Circle quote refreshes every few seconds; the burn is only rebuilt
+  // (and priced again by the relayer) when what it burns changes.
+  const burnFeesKey =
+    irisQuote === null
+      ? null
+      : [
+          irisQuote.destChainId,
+          irisQuote.mintRecipient,
+          irisQuote.totalBurn,
+          irisQuote.maxFee,
+          irisQuote.minFinalityThreshold,
+        ].join(":");
+  const irisQuoteRef = useRef(irisQuote);
+  useEffect(() => {
+    irisQuoteRef.current = irisQuote;
+  }, [irisQuote]);
+
+  useEffect(() => {
+    const quote = irisQuoteRef.current;
+    if (!sponsored || burnFeesKey === null || quote === null) return;
+    let cancelled = false;
+    void solanaBridgeService
+      .buildBurn(quote)
+      .then((plan) => {
+        if (cancelled) return;
+        setRelayBurn({
+          feesKey: burnFeesKey,
+          work: solanaRelayService.workFromInstructions(
+            quote.sourceChainId,
+            quote.owner,
+            plan.instructions,
+            plan.signers,
+          ),
+        });
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : copy.quoteFailedError);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    burnFeesKey,
+    copy.quoteFailedError,
+    solanaBridgeService,
+    solanaRelayService,
+    sponsored,
+  ]);
+
+  const relayWork =
+    sponsored && relayBurn !== null && relayBurn.feesKey === burnFeesKey
+      ? relayBurn.work
+      : null;
+
+  // Paying the relayer in the token being bridged takes its fee from the same balance.
+  const relayFeeAtoms =
+    payment.option?.token.mint === request.mint
+      ? (payment.finalFeeAtoms ?? payment.feeAtoms ?? 0n)
+      : 0n;
   const insufficient =
     irisQuote !== null &&
     balance !== null &&
-    balance < irisQuote.totalBurn;
+    balance < irisQuote.totalBurn + relayFeeAtoms;
+  const awaitingFinalFee = payment.phase === "finalFee";
 
   const isSetupScreen = phase === "form" || phase === "quoting";
   const isConfirmScreen =
@@ -364,7 +451,10 @@ export function SolanaBridge({
     phase === "form";
 
   const canConfirm =
-    phase === "quoted" && irisQuote !== null && !insufficient;
+    phase === "quoted" &&
+    irisQuote !== null &&
+    !insufficient &&
+    payment.isReady(relayWork);
 
   const busy =
     phase === "quoting" || phase === "submitting" || phase === "polling";
@@ -409,8 +499,12 @@ export function SolanaBridge({
     setPhase("submitting");
     setError(null);
     try {
-      const result = await solanaBridgeService.execute(
+      const burnHash = await payment.send(relayWork, () =>
+        solanaBridgeService.burn(irisQuote),
+      );
+      const result = await solanaBridgeService.awaitForwarding(
         irisQuote,
+        burnHash,
         (progress) => {
           setBurnTxHash(progress.burnTxHash);
           if (progress.forwardTxHash) {
@@ -428,6 +522,11 @@ export function SolanaBridge({
       setPhase("success");
       setInFlight(null);
     } catch (err: unknown) {
+      // Declining a raised relayer fee returns to the quote; nothing was sent.
+      if (err instanceof OwsUserRejectedError) {
+        setPhase("quoted");
+        return;
+      }
       const stored = await solanaBridgeService.resume(
         request.ownerAddress as SolanaAccountAddress,
       );
@@ -493,7 +592,7 @@ export function SolanaBridge({
     );
   }
 
-  if (phase === "submitting" || phase === "polling") {
+  if ((phase === "submitting" && !awaitingFinalFee) || phase === "polling") {
     const sourceLabel = sourceChain?.label ?? String(request.sourceChainId);
     const destLabel = destChain?.label ?? destChainId ?? "";
     return (
@@ -520,7 +619,14 @@ export function SolanaBridge({
     );
   }
 
-  const secondaryAction = isConfirmScreen
+  const secondaryAction = awaitingFinalFee
+    ? {
+        label: copy.backLabel,
+        variant: "secondary" as const,
+        disabled: false,
+        onClick: payment.rejectFinalFee,
+      }
+    : isConfirmScreen
     ? {
         label: copy.backLabel,
         variant: "secondary" as const,
@@ -540,8 +646,14 @@ export function SolanaBridge({
         onClick: handleCancel,
       };
 
-  const primaryAction =
-    phase === "timeout"
+  const primaryAction = awaitingFinalFee
+    ? {
+        label: copy.confirmLabel,
+        variant: "primary" as const,
+        disabled: false,
+        onClick: payment.confirmFinalFee,
+      }
+    : phase === "timeout"
       ? {
           label: copy.retryLabel,
           variant: "primary" as const,
@@ -673,9 +785,25 @@ export function SolanaBridge({
           />
         ) : null}
 
+        {phase === "quoted" || awaitingFinalFee ? (
+          <SolanaPaymentFeePicker
+            payment={payment}
+            work={relayWork}
+            nativeFeeLamports={makeSolanaLamports(
+              solanaService.estimateTransferFeeLamports() *
+                NATIVE_BURN_SIGNATURES,
+            )}
+          />
+        ) : null}
+        {awaitingFinalFee && payment.statusMessage ? (
+          <p className="text-muted-foreground m-0 text-xs">
+            {payment.statusMessage}
+          </p>
+        ) : null}
+
         {isConfirmScreen ? (
           <p className="text-muted-foreground m-0 text-xs">
-            {copy.solNetworkFeeHint}
+            {sponsored ? copy.relayerRentHint : copy.solNetworkFeeHint}
           </p>
         ) : null}
 

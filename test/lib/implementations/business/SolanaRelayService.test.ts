@@ -284,6 +284,44 @@ describe("SolanaRelayService.send", () => {
     assert.equal(calls.estimated.at(-1), sent.transaction);
   });
 
+  it("adds the signatures of keypairs the wallet holds", async () => {
+    const { address, generateKeyPairSigner } = await import("@solana/kit");
+    const { getTransferSolInstruction } = await import(
+      "@solana-program/system"
+    );
+    const { service, calls } = harness();
+    const newAccount = await generateKeyPairSigner();
+    const work = service.workFromInstructions(
+      CHAIN,
+      OWNER,
+      [
+        transferSol(5n),
+        getTransferSolInstruction({
+          source: newAccount,
+          destination: address(OWNER),
+          amount: 1n,
+        }),
+      ],
+      [newAccount],
+    );
+    const quote = await service.quote(work, OPTION);
+    // Priced unsigned: no keypair signs before the user confirms.
+    assert.deepEqual(readWire(calls.estimated[0]!).signed, [
+      false,
+      false,
+      false,
+    ]);
+
+    await service.send(work, quote, true);
+    assert.equal(calls.signCount, 1);
+    // Fee payer slot empty; the owner and the keypair have signed.
+    assert.deepEqual(readWire(calls.sent[0]!.transaction).signed, [
+      false,
+      true,
+      true,
+    ]);
+  });
+
   it("asks again and re-signs when the fee rose after signing", async () => {
     const { service, work, calls } = harness({
       estimates: [

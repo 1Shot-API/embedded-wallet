@@ -5,7 +5,7 @@ import type {
   SolanaChainId,
   SolanaTransactionHash,
 } from "@1shotapi/ows-types";
-import type { Instruction } from "@solana/kit";
+import type { Instruction, KeyPairSigner } from "@solana/kit";
 
 import type { SolanaLamports } from "../../types/primitives/SolanaLamports";
 import type { ISolanaRelayerPaymentToken } from "../data/IOneshotRelayerRepository";
@@ -15,6 +15,12 @@ import type { ISolanaRelayDraft } from "../utils/ISolanaRelayTxBuilder";
 export interface ISolanaRelayWork {
   chainId: SolanaChainId;
   draft: ISolanaRelayDraft;
+  /**
+   * Keypairs the wallet holds that must sign besides the user (e.g. a new
+   * account the transaction creates). They count toward the relayer's
+   * signature limit.
+   */
+  signers: readonly KeyPairSigner[];
 }
 
 /** A token the user could pay the relayer with, and how much of it they hold. */
@@ -74,6 +80,7 @@ export interface ISolanaRelayService {
     chainId: SolanaChainId,
     owner: SolanaAccountAddress,
     instructions: readonly Instruction[],
+    signers?: readonly KeyPairSigner[],
   ): ISolanaRelayWork;
 
   /**

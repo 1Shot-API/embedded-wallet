@@ -162,12 +162,14 @@ export class SolanaTxUtils {
 
   /**
    * Build a base64 wire transaction from message bytes + optional user
-   * signature (null slots for unsigned simulation).
+   * signature (null slots for unsigned simulation). `otherSignatures` fills
+   * the slots of signers other than the user, by address.
    */
   buildWireTransaction(
     messageBytes: Uint8Array,
     userAddress: SolanaAccountAddress,
     signatureBytes: Uint8Array | null,
+    otherSignatures: ReadonlyMap<Address, SignatureBytes> = new Map(),
   ): Base64String {
     const compiled =
       getCompiledTransactionMessageDecoder().decode(messageBytes);
@@ -180,7 +182,7 @@ export class SolanaTxUtils {
       if (key === userKey && signatureBytes) {
         signatures[key] = signatureBytes as SignatureBytes;
       } else {
-        signatures[key] = null;
+        signatures[key] = otherSignatures.get(key) ?? null;
       }
     }
 

@@ -362,6 +362,8 @@ export const styleCopySolanaBridgeSchema = z.strictObject({
   totalBurnLabel: z.string(),
   netReceivedLabel: z.string(),
   solNetworkFeeHint: z.string(),
+  /** Shown instead of `solNetworkFeeHint` when the 1Shot Relayer is paid in a token. */
+  relayerRentHint: z.string(),
   quotingLabel: z.string(),
   submittingLabel: z.string(),
   pollingLabel: z.string(),

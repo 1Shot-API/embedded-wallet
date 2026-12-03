@@ -4,7 +4,14 @@ import {
   type SolanaAccountAddress,
   type SolanaChainId,
 } from "@1shotapi/ows-types";
-import { address, type Instruction } from "@solana/kit";
+import {
+  address,
+  signBytes,
+  type Address,
+  type Instruction,
+  type KeyPairSigner,
+  type SignatureBytes,
+} from "@solana/kit";
 import { findAssociatedTokenPda } from "@solana-program/token";
 
 import { styleController } from "../../../style/styleController";
@@ -106,10 +113,12 @@ export class SolanaRelayService implements ISolanaRelayService {
     chainId: SolanaChainId,
     owner: SolanaAccountAddress,
     instructions: readonly Instruction[],
+    signers: readonly KeyPairSigner[] = [],
   ): ISolanaRelayWork {
     return {
       chainId,
       draft: this.relayTxBuilder.draftFromInstructions(owner, instructions),
+      signers,
     };
   }
 
@@ -126,6 +135,7 @@ export class SolanaRelayService implements ISolanaRelayService {
         messageBytes,
         capabilities,
       ),
+      signers: [],
     };
   }
 
@@ -191,6 +201,7 @@ export class SolanaRelayService implements ISolanaRelayService {
         messageBytes,
         owner,
         signed.signatureBytes,
+        await this.signWithKeypairs(work, messageBytes),
       );
 
       // Priced again after signing: the quote the relayer checks at send
@@ -311,6 +322,21 @@ export class SolanaRelayService implements ISolanaRelayService {
       throw new SolanaRelayBlockedError(ESolanaRelayBlocker.ComputeLimit);
     }
     return Number(limit);
+  }
+
+  /** Signatures of the keypairs the wallet holds for `work`, by address. */
+  protected async signWithKeypairs(
+    work: ISolanaRelayWork,
+    messageBytes: Uint8Array,
+  ): Promise<Map<Address, SignatureBytes>> {
+    const signatures = new Map<Address, SignatureBytes>();
+    for (const signer of work.signers) {
+      signatures.set(
+        signer.address,
+        await signBytes(signer.keyPair.privateKey, messageBytes),
+      );
+    }
+    return signatures;
   }
 
   protected async compile(

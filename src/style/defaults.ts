@@ -351,6 +351,8 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       netReceivedLabel: "You receive",
       solNetworkFeeHint:
         "You pay SOL for the burn transaction and MessageSent account rent — not a relayer USDC fee.",
+      relayerRentHint:
+        "The 1Shot Relayer pays the network fee. You still pay a small amount of SOL as rent for the MessageSent account.",
       quotingLabel: "Fetching quote…",
       submittingLabel: "Submitting burn…",
       pollingLabel: "Waiting for destination mint…",
