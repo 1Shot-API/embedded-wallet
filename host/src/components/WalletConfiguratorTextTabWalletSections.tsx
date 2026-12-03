@@ -513,6 +513,114 @@ export function WalletConfiguratorTextTabWalletSections({
         </AccordionContent>
       </AccordionItem>
 
+      <AccordionItem value="paymentFee">
+        <AccordionTrigger>Network fee</AccordionTrigger>
+        <AccordionContent className="flex flex-col gap-3">
+          <TextField
+            id="payment-fee-title"
+            label="Title (1Shot Relayer)"
+            value={form.paymentFeeTitle}
+            onChange={(value) => patch("paymentFeeTitle", value)}
+          />
+          <TextField
+            id="payment-fee-native-title"
+            label="Title (native asset)"
+            value={form.paymentFeeNativeTitle}
+            onChange={(value) => patch("paymentFeeNativeTitle", value)}
+          />
+          <TextField
+            id="payment-fee-estimated-fee-label"
+            label="Estimated fee label"
+            value={form.paymentFeeEstimatedFeeLabel}
+            onChange={(value) => patch("paymentFeeEstimatedFeeLabel", value)}
+          />
+          <TextField
+            id="payment-fee-final-fee-label"
+            label="Final fee label"
+            value={form.paymentFeeFinalFeeLabel}
+            onChange={(value) => patch("paymentFeeFinalFeeLabel", value)}
+          />
+          <TextField
+            id="payment-fee-pay-with-label"
+            label="Pay with label"
+            value={form.paymentFeePayWithLabel}
+            onChange={(value) => patch("paymentFeePayWithLabel", value)}
+          />
+          <TextField
+            id="payment-fee-select-token-placeholder"
+            label="Select token placeholder"
+            value={form.paymentFeeSelectTokenPlaceholder}
+            onChange={(value) => patch("paymentFeeSelectTokenPlaceholder", value)}
+          />
+          <TextField
+            id="payment-fee-paid-on-notice"
+            label="Paid on notice ({chainLabel})"
+            value={form.paymentFeePaidOnNotice}
+            onChange={(value) => patch("paymentFeePaidOnNotice", value)}
+          />
+          <TextField
+            id="payment-fee-token-chain-label"
+            label="Token chain suffix ({chainLabel})"
+            value={form.paymentFeeTokenChainLabel}
+            onChange={(value) => patch("paymentFeeTokenChainLabel", value)}
+          />
+          <TextField
+            id="payment-fee-pay-with-summary"
+            label="Pay with summary ({symbol}, {chainLabel})"
+            value={form.paymentFeePayWithSummary}
+            onChange={(value) => patch("paymentFeePayWithSummary", value)}
+          />
+          <TextField
+            id="payment-fee-quote-failed-error"
+            label="Quote failed error"
+            value={form.paymentFeeQuoteFailedError}
+            onChange={(value) => patch("paymentFeeQuoteFailedError", value)}
+          />
+          <TextField
+            id="payment-fee-quote-updating-label"
+            label="Quote updating label"
+            value={form.paymentFeeQuoteUpdatingLabel}
+            onChange={(value) => patch("paymentFeeQuoteUpdatingLabel", value)}
+          />
+          <TextField
+            id="payment-fee-quote-valid-label"
+            label="Quote valid label ({seconds})"
+            value={form.paymentFeeQuoteValidLabel}
+            onChange={(value) => patch("paymentFeeQuoteValidLabel", value)}
+          />
+          <BodyField
+            id="payment-fee-insufficient-token-error"
+            label="Insufficient token error ({symbol})"
+            value={form.paymentFeeInsufficientTokenError}
+            onChange={(value) => patch("paymentFeeInsufficientTokenError", value)}
+          />
+          <BodyField
+            id="payment-fee-amount-plus-fee-error"
+            label="Amount plus fee error ({fee}, {symbol})"
+            value={form.paymentFeeAmountPlusFeeError}
+            onChange={(value) => patch("paymentFeeAmountPlusFeeError", value)}
+          />
+          <BodyField
+            id="payment-fee-blocked-format-notice"
+            label="Solana: unsupported format notice ({symbol})"
+            value={form.paymentFeeBlockedFormatNotice}
+            onChange={(value) => patch("paymentFeeBlockedFormatNotice", value)}
+          />
+          <BodyField
+            id="payment-fee-blocked-durable-nonce-notice"
+            label="Solana: durable nonce notice ({symbol})"
+            value={form.paymentFeeBlockedDurableNonceNotice}
+            onChange={(value) => patch("paymentFeeBlockedDurableNonceNotice", value)}
+          />
+          <BodyField
+            id="payment-fee-blocked-too-large-notice"
+            label="Solana: too large notice ({symbol})"
+            value={form.paymentFeeBlockedTooLargeNotice}
+            onChange={(value) => patch("paymentFeeBlockedTooLargeNotice", value)}
+          />
+        </AccordionContent>
+      </AccordionItem>
+
       <AccordionItem value="exportPrivateKey">
         <AccordionTrigger>Export private key</AccordionTrigger>
         <AccordionContent className="flex flex-col gap-3">

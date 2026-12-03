@@ -508,6 +508,18 @@ export function WalletConfiguratorTextTabSigningSections({
             value={form.solanaTxSubmittingHint}
             onChange={(value) => patch("solanaTxSubmittingHint", value)}
           />
+          <TextField
+            id="solana-tx-relayer-fee-payer-label"
+            label="Fee payer label (1Shot Relayer)"
+            value={form.solanaTxRelayerFeePayerLabel}
+            onChange={(value) => patch("solanaTxRelayerFeePayerLabel", value)}
+          />
+          <TextField
+            id="solana-tx-relayer-fee-instruction"
+            label="Relayer fee instruction ({fee}, {symbol})"
+            value={form.solanaTxRelayerFeeInstruction}
+            onChange={(value) => patch("solanaTxRelayerFeeInstruction", value)}
+          />
         </AccordionContent>
       </AccordionItem>
 

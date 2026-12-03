@@ -133,6 +133,8 @@ export interface IStyleFormState {
   solanaTxSignAndSendLabel: string;
   solanaTxSigningHint: string;
   solanaTxSubmittingHint: string;
+  solanaTxRelayerFeePayerLabel: string;
+  solanaTxRelayerFeeInstruction: string;
 
   // Text — SIWS
   siwsTitle: string;
@@ -232,6 +234,23 @@ export interface IStyleFormState {
   cctpBridgeCancel: string;
   cctpBridgeBack: string;
   cctpBridgeSentTitle: string;
+  paymentFeeTitle: string;
+  paymentFeeNativeTitle: string;
+  paymentFeeEstimatedFeeLabel: string;
+  paymentFeeFinalFeeLabel: string;
+  paymentFeePayWithLabel: string;
+  paymentFeeSelectTokenPlaceholder: string;
+  paymentFeePaidOnNotice: string;
+  paymentFeeTokenChainLabel: string;
+  paymentFeePayWithSummary: string;
+  paymentFeeQuoteFailedError: string;
+  paymentFeeQuoteUpdatingLabel: string;
+  paymentFeeQuoteValidLabel: string;
+  paymentFeeInsufficientTokenError: string;
+  paymentFeeAmountPlusFeeError: string;
+  paymentFeeBlockedFormatNotice: string;
+  paymentFeeBlockedDurableNonceNotice: string;
+  paymentFeeBlockedTooLargeNotice: string;
 
   // Text — Confirm transfer (host ERC-20)
   confirmTransferTitle: string;
@@ -495,7 +514,7 @@ export const ACME_PRESET: IStyleFormState = {
   solanaTxBodySign:
     "{domain} is requesting a signature on a Solana transaction. Signing does not submit it to the network.",
   solanaTxBodySignAndSend:
-    "{domain} is requesting to sign and submit a Solana transaction. You pay network fees from this account.",
+    "{domain} is requesting to sign and submit a Solana transaction.",
   solanaTxNetworkLabel: "Network",
   solanaTxAccountLabel: "Account",
   solanaTxFeePayerLabel: "Fee payer",
@@ -505,6 +524,9 @@ export const ACME_PRESET: IStyleFormState = {
   solanaTxSignAndSendLabel: "Confirm",
   solanaTxSigningHint: "Confirm in the signing panel…",
   solanaTxSubmittingHint: "Submitting to the network…",
+  solanaTxRelayerFeePayerLabel: "Fee payer (1Shot Relayer)",
+  solanaTxRelayerFeeInstruction:
+    "Pay network fee: {fee} {symbol} → 1Shot Relayer (added by your wallet)",
   siwsTitle: "Sign-in request",
   siwsBody:
     "{domain} is requesting to sign in with your Solana account. This will not spend tokens or change on-chain balances.",
@@ -592,6 +614,28 @@ export const ACME_PRESET: IStyleFormState = {
   cctpBridgeCancel: "Cancel",
   cctpBridgeBack: "Back",
   cctpBridgeSentTitle: "Bridge complete",
+  paymentFeeTitle: "Network fee (1Shot Relayer)",
+  paymentFeeNativeTitle: "Network fee",
+  paymentFeeEstimatedFeeLabel: "Est. fee:",
+  paymentFeeFinalFeeLabel: "Final fee:",
+  paymentFeePayWithLabel: "Pay with",
+  paymentFeeSelectTokenPlaceholder: "Select payment token",
+  paymentFeePaidOnNotice: "Paid on {chainLabel}",
+  paymentFeeTokenChainLabel: "on {chainLabel}",
+  paymentFeePayWithSummary: "Pay with {symbol} on {chainLabel}",
+  paymentFeeQuoteFailedError: "Failed to quote fee",
+  paymentFeeQuoteUpdatingLabel: "Updating…",
+  paymentFeeQuoteValidLabel: "Quote good for {seconds}s",
+  paymentFeeInsufficientTokenError:
+    "Not enough {symbol} to pay the network fee. Choose another option.",
+  paymentFeeAmountPlusFeeError:
+    "The amount plus the {fee} {symbol} network fee is more than your balance. Lower the amount or use Max.",
+  paymentFeeBlockedFormatNotice:
+    "This transaction's format can't be sponsored by the 1Shot Relayer, so the network fee is paid in {symbol}.",
+  paymentFeeBlockedDurableNonceNotice:
+    "Durable-nonce transactions can't be sponsored by the 1Shot Relayer, so the network fee is paid in {symbol}.",
+  paymentFeeBlockedTooLargeNotice:
+    "This transaction is too large for the 1Shot Relayer to sponsor, so the network fee is paid in {symbol}.",
   confirmTransferTitle: "Confirm Transfer",
   confirmTransferBody:
     "{domain} is requesting to send tokens from your wallet. Review the amount and recipient before confirming.",
@@ -1219,6 +1263,16 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(solanaSignAndSend, "signAndSendLabel", form.solanaTxSignAndSendLabel);
   put(solanaSignAndSend, "signingHint", form.solanaTxSigningHint);
   put(solanaSignAndSend, "submittingHint", form.solanaTxSubmittingHint);
+  put(
+    solanaSignAndSend,
+    "relayerFeePayerLabel",
+    form.solanaTxRelayerFeePayerLabel,
+  );
+  put(
+    solanaSignAndSend,
+    "relayerFeeInstruction",
+    form.solanaTxRelayerFeeInstruction,
+  );
   if (Object.keys(solanaSignAndSend).length > 0) {
     copy.solanaSignAndSend = solanaSignAndSend;
   }
@@ -1538,6 +1592,42 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(cctpBridge, "backLabel", form.cctpBridgeBack);
   put(cctpBridge, "successTitle", form.cctpBridgeSentTitle);
   if (Object.keys(cctpBridge).length > 0) copy.cctpBridge = cctpBridge;
+
+  const paymentFee: Record<string, string> = {};
+  put(paymentFee, "title", form.paymentFeeTitle);
+  put(paymentFee, "nativeTitle", form.paymentFeeNativeTitle);
+  put(paymentFee, "estimatedFeeLabel", form.paymentFeeEstimatedFeeLabel);
+  put(paymentFee, "finalFeeLabel", form.paymentFeeFinalFeeLabel);
+  put(paymentFee, "payWithLabel", form.paymentFeePayWithLabel);
+  put(
+    paymentFee,
+    "selectTokenPlaceholder",
+    form.paymentFeeSelectTokenPlaceholder,
+  );
+  put(paymentFee, "paidOnNotice", form.paymentFeePaidOnNotice);
+  put(paymentFee, "tokenChainLabel", form.paymentFeeTokenChainLabel);
+  put(paymentFee, "payWithSummary", form.paymentFeePayWithSummary);
+  put(paymentFee, "quoteFailedError", form.paymentFeeQuoteFailedError);
+  put(paymentFee, "quoteUpdatingLabel", form.paymentFeeQuoteUpdatingLabel);
+  put(paymentFee, "quoteValidLabel", form.paymentFeeQuoteValidLabel);
+  put(
+    paymentFee,
+    "insufficientTokenError",
+    form.paymentFeeInsufficientTokenError,
+  );
+  put(paymentFee, "amountPlusFeeError", form.paymentFeeAmountPlusFeeError);
+  put(paymentFee, "blockedFormatNotice", form.paymentFeeBlockedFormatNotice);
+  put(
+    paymentFee,
+    "blockedDurableNonceNotice",
+    form.paymentFeeBlockedDurableNonceNotice,
+  );
+  put(
+    paymentFee,
+    "blockedTooLargeNotice",
+    form.paymentFeeBlockedTooLargeNotice,
+  );
+  if (Object.keys(paymentFee).length > 0) copy.paymentFee = paymentFee;
 
   const exportPrivateKey: Record<string, string> = {};
   put(exportPrivateKey, "title", form.exportPrivateKeyTitle);
