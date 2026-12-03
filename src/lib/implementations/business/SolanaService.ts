@@ -26,6 +26,7 @@ import {
   getTransferCheckedInstruction,
   TOKEN_PROGRAM_ADDRESS,
 } from "@solana-program/token";
+import { formatUnits } from "viem";
 
 import type {
   ISolanaCloseAtaResult,
@@ -39,10 +40,14 @@ import type {
 } from "../../interfaces/business/ISolanaService";
 import type { ISolanaRpc } from "../../interfaces/data/ISolanaRpc";
 import type { IOWSProvider } from "../../interfaces/utils/IOWSProvider";
+import type { ISolanaSendRequirements } from "../../interfaces/utils/ISolanaSendRequirements";
+import { ESolanaSendAmountIssue } from "../../types/enum/ESolanaSendAmountIssue";
 import {
   makeSolanaLamports,
   type SolanaLamports,
 } from "../../types/primitives/SolanaLamports";
+import { SolanaSendAmountError } from "../utils/SolanaSendAmountError";
+import { SolanaSendRequirements } from "../utils/SolanaSendRequirements";
 
 /**
  * Typical base fee for a simple legacy transfer (5000 lamports per signature).
@@ -81,12 +86,33 @@ export class SolanaService implements ISolanaService {
     return makeSolanaLamports(ATA_RENT_EXEMPT_LAMPORTS);
   }
 
+  async getSendRequirements(
+    chainId: ISolanaSendParams["chainId"],
+    to: SolanaAccountAddress,
+  ): Promise<ISolanaSendRequirements> {
+    const [rentExemptMinimum, recipientBalance] = await Promise.all([
+      this.solanaRpc.getMinimumBalanceForRentExemption(chainId, 0),
+      this.solanaRpc.getBalance(chainId, to),
+    ]);
+    return new SolanaSendRequirements(
+      makeSolanaLamports(ESTIMATED_TRANSFER_FEE_LAMPORTS),
+      rentExemptMinimum,
+      recipientBalance,
+    );
+  }
+
   async send(params: ISolanaSendParams): Promise<ISolanaSendResult> {
-    const balance = await this.solanaRpc.getBalance(params.chainId, params.from);
-    const feeLamports = makeSolanaLamports(ESTIMATED_TRANSFER_FEE_LAMPORTS);
-    if (balance < params.amountLamports + feeLamports) {
-      throw new Error("Insufficient SOL for amount and network fee");
-    }
+    const requirements = await this.getSendRequirements(
+      params.chainId,
+      params.to,
+    );
+    await this.assertCanSpend(
+      params.chainId,
+      params.from,
+      requirements,
+      params.amountLamports,
+    );
+    const feeLamports = requirements.feeLamports;
 
     const signer = await this.owsProvider.getSigner();
     const kitSigner = await toKitPartialSigner(signer, {
@@ -127,6 +153,54 @@ export class SolanaService implements ISolanaService {
     return { signature, feeLamports };
   }
 
+  /** Requirements for a transaction that sends no SOL to another wallet account. */
+  protected async getSpendRequirements(
+    chainId: ISolanaSendParams["chainId"],
+  ): Promise<ISolanaSendRequirements> {
+    return new SolanaSendRequirements(
+      makeSolanaLamports(ESTIMATED_TRANSFER_FEE_LAMPORTS),
+      await this.solanaRpc.getMinimumBalanceForRentExemption(chainId, 0),
+      null,
+    );
+  }
+
+  /**
+   * Throws {@link SolanaSendAmountError} when `owner` spending `amountLamports`
+   * plus the fee would break a balance or rent rule.
+   */
+  protected async assertCanSpend(
+    chainId: ISolanaSendParams["chainId"],
+    owner: SolanaAccountAddress,
+    requirements: ISolanaSendRequirements,
+    amountLamports: SolanaLamports,
+  ): Promise<void> {
+    const balance = await this.solanaRpc.getBalance(chainId, owner);
+    const issue = requirements.check(balance, amountLamports);
+    if (issue !== null) {
+      throw new SolanaSendAmountError(
+        issue,
+        requirements,
+        this.describeSendAmountIssue(issue, requirements),
+      );
+    }
+  }
+
+  /** English fallback; UI maps `SolanaSendAmountError.issue` to copy. */
+  protected describeSendAmountIssue(
+    issue: ESolanaSendAmountIssue,
+    requirements: ISolanaSendRequirements,
+  ): string {
+    const minimumSol = formatUnits(requirements.rentExemptMinimumLamports, 9);
+    switch (issue) {
+      case ESolanaSendAmountIssue.InsufficientBalance:
+        return "Insufficient SOL for amount, rent and network fee";
+      case ESolanaSendAmountIssue.RecipientBelowRentMinimum:
+        return `Recipient account would hold less than Solana's ${minimumSol} SOL rent-exempt minimum`;
+      case ESolanaSendAmountIssue.SenderBelowRentMinimum:
+        return `Your wallet would keep less than Solana's ${minimumSol} SOL rent-exempt minimum; it must keep at least ${minimumSol} SOL or be emptied completely`;
+    }
+  }
+
   async recipientAtaExists(
     chainId: ISolanaEnsureAtaParams["chainId"],
     owner: SolanaAccountAddress,
@@ -164,16 +238,12 @@ export class SolanaService implements ISolanaService {
     }
 
     const rentLamports = this.estimateAtaRentLamports();
-    const feeLamports = makeSolanaLamports(ESTIMATED_TRANSFER_FEE_LAMPORTS);
-    const balance = await this.solanaRpc.getBalance(
+    await this.assertCanSpend(
       params.chainId,
       params.owner,
+      await this.getSpendRequirements(params.chainId),
+      rentLamports,
     );
-    if (balance < rentLamports + feeLamports) {
-      throw new Error(
-        "Insufficient SOL to create token account (rent + network fee)",
-      );
-    }
 
     const signer = await this.owsProvider.getSigner();
     const kitSigner = await toKitPartialSigner(signer, {
@@ -243,18 +313,14 @@ export class SolanaService implements ISolanaService {
     const rentLamports = destExists
       ? makeSolanaLamports(0n)
       : this.estimateAtaRentLamports();
-    const feeLamports = makeSolanaLamports(ESTIMATED_TRANSFER_FEE_LAMPORTS);
-    const solBalance = await this.solanaRpc.getBalance(
+    const requirements = await this.getSpendRequirements(params.chainId);
+    await this.assertCanSpend(
       params.chainId,
       params.from,
+      requirements,
+      rentLamports,
     );
-    if (solBalance < rentLamports + feeLamports) {
-      throw new Error(
-        destExists
-          ? "Insufficient SOL for network fee"
-          : "Insufficient SOL to create recipient token account (rent + fee)",
-      );
-    }
+    const feeLamports = requirements.feeLamports;
 
     const sourceExists = await this.solanaRpc.accountExists(
       params.chainId,

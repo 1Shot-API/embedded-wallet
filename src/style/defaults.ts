@@ -753,6 +753,15 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       stopTrackingLabel: "Stop tracking",
       stopTrackingBody:
         "Hides this asset in the wallet. Your on-chain token account stays open until you close it.",
+      sendMaxLabel: "Max",
+      sendRecipientRentError:
+        "This address is new to Solana. Send at least {minimum} SOL to open it.",
+      sendSenderRentError:
+        "Solana wallets must keep at least {minimum} SOL or be emptied completely. Lower the amount or use Max.",
+      sendRequirementsLoadError:
+        "Couldn't check the recipient account. Try again.",
+      senderRentReserveError:
+        "This would leave less than Solana's {minimum} SOL minimum in your wallet. Add SOL and try again.",
     },
   },
   dark: false,

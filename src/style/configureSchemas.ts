@@ -724,6 +724,18 @@ export const styleCopySolanaSchema = z.strictObject({
   closeAtaFailedError: z.string(),
   stopTrackingLabel: z.string(),
   stopTrackingBody: z.string(),
+  /** Native SOL send: fills the amount with balance minus network fee. */
+  sendMaxLabel: z.string(),
+  /** `{minimum}` = rent-exempt minimum in SOL. */
+  sendRecipientRentError: z.string(),
+  /** `{minimum}` = rent-exempt minimum in SOL. */
+  sendSenderRentError: z.string(),
+  sendRequirementsLoadError: z.string(),
+  /**
+   * SPL send / token-account creation would leave SOL below the rent-exempt
+   * minimum. `{minimum}` = minimum in SOL.
+   */
+  senderRentReserveError: z.string(),
 });
 
 export const styleCopyResolvedSchema = z.strictObject({

@@ -9,6 +9,8 @@ import { formatUnits } from "viem";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { SolanaSendAmountError } from "../../lib/implementations/utils/SolanaSendAmountError";
+import { ESolanaSendAmountIssue } from "../../lib/types/enum/ESolanaSendAmountIssue";
 import { useStyle } from "../../style/StyleProvider";
 import { useWallet } from "../../wallet/WalletProvider";
 import { Modal } from "../Modal";
@@ -66,12 +68,19 @@ export function SolanaAddAssetModal({
       onAdded();
       onClose();
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : solanaCopy.addAssetFailedError;
-      if (/insufficient sol/i.test(message)) {
-        setError(solanaCopy.addAssetInsufficientSolError);
+      if (err instanceof SolanaSendAmountError) {
+        setError(
+          err.issue === ESolanaSendAmountIssue.SenderBelowRentMinimum
+            ? solanaCopy.senderRentReserveError.replaceAll(
+                "{minimum}",
+                formatUnits(err.requirements.rentExemptMinimumLamports, 9),
+              )
+            : solanaCopy.addAssetInsufficientSolError,
+        );
       } else {
-        setError(message);
+        setError(
+          err instanceof Error ? err.message : solanaCopy.addAssetFailedError,
+        );
       }
     } finally {
       setBusy(false);

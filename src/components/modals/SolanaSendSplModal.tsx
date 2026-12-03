@@ -8,7 +8,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatUnits, parseUnits } from "viem";
 
+import { SolanaSendAmountError } from "../../lib/implementations/utils/SolanaSendAmountError";
 import type { TrackedAsset } from "../../lib/types/domain";
+import { ESolanaSendAmountIssue } from "../../lib/types/enum/ESolanaSendAmountIssue";
 import { useStyle } from "../../style/StyleProvider";
 import { useWallet } from "../../wallet/WalletProvider";
 import { AddressInput, type AddressInputValue } from "../AddressInput";
@@ -128,12 +130,21 @@ export function SolanaSendSplModal({
       setSentSignature(result.signature);
       onSuccess(result.signature);
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : transfer.sendFailedError;
-      if (/insufficient sol/i.test(message) && /token account/i.test(message)) {
-        setSubmitError(solanaCopy.insufficientSolForAtaError);
+      if (err instanceof SolanaSendAmountError) {
+        setSubmitError(
+          err.issue === ESolanaSendAmountIssue.SenderBelowRentMinimum
+            ? solanaCopy.senderRentReserveError.replaceAll(
+                "{minimum}",
+                formatUnits(err.requirements.rentExemptMinimumLamports, 9),
+              )
+            : destNeedsAta
+              ? solanaCopy.insufficientSolForAtaError
+              : transfer.insufficientBalanceError,
+        );
       } else {
-        setSubmitError(message);
+        setSubmitError(
+          err instanceof Error ? err.message : transfer.sendFailedError,
+        );
       }
     } finally {
       setBusy(false);
@@ -146,9 +157,12 @@ export function SolanaSendSplModal({
     fromAddress,
     onSuccess,
     recipient,
+    destNeedsAta,
     recordSentActivity,
     solanaCopy.insufficientSolForAtaError,
+    solanaCopy.senderRentReserveError,
     solanaService,
+    transfer.insufficientBalanceError,
     transfer.sendFailedError,
   ]);
 
