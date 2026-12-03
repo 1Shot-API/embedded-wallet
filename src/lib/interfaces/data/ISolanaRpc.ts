@@ -68,6 +68,15 @@ export interface ISolanaRpc {
   getLatestBlockhash(chainId: SolanaChainId): Promise<ISolanaBlockhash>;
 
   /**
+   * Smallest non-zero balance an account holding `dataLength` bytes may keep
+   * (0 for a plain wallet account).
+   */
+  getMinimumBalanceForRentExemption(
+    chainId: SolanaChainId,
+    dataLength: number,
+  ): Promise<SolanaLamports>;
+
+  /**
    * Prefight simulation. Prefer `sigVerify: false` so unsigned wires work
    * before the passkey ceremony.
    */

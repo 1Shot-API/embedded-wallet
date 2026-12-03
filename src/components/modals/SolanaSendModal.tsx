@@ -4,9 +4,11 @@
   type SolanaChainId,
   type SolanaTransactionHash,
 } from "@1shotapi/ows-types";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatUnits, parseUnits } from "viem";
 
+import type { ISolanaSendRequirements } from "../../lib/interfaces/utils/ISolanaSendRequirements";
+import { ESolanaSendAmountIssue } from "../../lib/types/enum/ESolanaSendAmountIssue";
 import {
   makeSolanaLamports,
   type SolanaLamports,
@@ -28,16 +30,31 @@ export interface ISolanaSendModalProps {
 }
 
 const SOL_DECIMALS = 9;
-/** Match {@link SolanaService} estimated fee for insufficient-balance UX. */
+/**
+ * Match {@link SolanaService} estimated fee. Used for the fee line, Max, and
+ * balance checks before a recipient is chosen (requirements not loaded yet).
+ */
 const ESTIMATED_FEE_LAMPORTS = 5_000n;
+
+interface IAmountValidationCopy {
+  invalidAmountError: string;
+  insufficientBalanceError: string;
+  sendRecipientRentError: string;
+  sendSenderRentError: string;
+}
+
+/** Requirements loaded for one recipient; ignored once the recipient changes. */
+interface ILoadedRequirements {
+  recipient: SolanaAccountAddress;
+  requirements: ISolanaSendRequirements | null;
+  failed: boolean;
+}
 
 function amountValidationError(
   raw: string,
   balance: SolanaLamports | null,
-  copy: {
-    invalidAmountError: string;
-    insufficientBalanceError: string;
-  },
+  requirements: ISolanaSendRequirements | null,
+  copy: IAmountValidationCopy,
 ): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
@@ -48,10 +65,26 @@ function amountValidationError(
     return copy.invalidAmountError;
   }
   if (parsed <= 0n) return copy.invalidAmountError;
-  if (balance !== null && parsed + ESTIMATED_FEE_LAMPORTS > balance) {
-    return copy.insufficientBalanceError;
+  if (balance === null) return null;
+  if (requirements === null) {
+    return parsed + ESTIMATED_FEE_LAMPORTS > balance
+      ? copy.insufficientBalanceError
+      : null;
   }
-  return null;
+  const minimum = formatUnits(
+    requirements.rentExemptMinimumLamports,
+    SOL_DECIMALS,
+  );
+  switch (requirements.check(balance, makeSolanaLamports(parsed))) {
+    case ESolanaSendAmountIssue.InsufficientBalance:
+      return copy.insufficientBalanceError;
+    case ESolanaSendAmountIssue.RecipientBelowRentMinimum:
+      return copy.sendRecipientRentError.replaceAll("{minimum}", minimum);
+    case ESolanaSendAmountIssue.SenderBelowRentMinimum:
+      return copy.sendSenderRentError.replaceAll("{minimum}", minimum);
+    case null:
+      return null;
+  }
 }
 
 /**
@@ -78,17 +111,64 @@ export function SolanaSendModal({
   const [sentSignature, setSentSignature] =
     useState<SolanaTransactionHash | null>(null);
 
+  const [loaded, setLoaded] = useState<ILoadedRequirements | null>(null);
+
+  const recipientAddress =
+    recipient && typeof recipient === "string"
+      ? (recipient as SolanaAccountAddress)
+      : null;
+
+  useEffect(() => {
+    if (recipientAddress === null) return;
+    let cancelled = false;
+    void solanaService
+      .getSendRequirements(chainId, recipientAddress)
+      .then((requirements) => {
+        if (!cancelled) {
+          setLoaded({ recipient: recipientAddress, requirements, failed: false });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoaded({
+            recipient: recipientAddress,
+            requirements: null,
+            failed: true,
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [chainId, recipientAddress, solanaService]);
+
+  const current =
+    loaded !== null && loaded.recipient === recipientAddress ? loaded : null;
+  const requirements = current?.requirements ?? null;
+  const requirementsFailed = current?.failed ?? false;
+
   const amountError = useMemo(
-    () => amountValidationError(amount, balanceLamports, transfer),
-    [amount, balanceLamports, transfer],
+    () =>
+      amountValidationError(amount, balanceLamports, requirements, {
+        invalidAmountError: transfer.invalidAmountError,
+        insufficientBalanceError: transfer.insufficientBalanceError,
+        sendRecipientRentError: solanaCopy.sendRecipientRentError,
+        sendSenderRentError: solanaCopy.sendSenderRentError,
+      }),
+    [amount, balanceLamports, requirements, solanaCopy, transfer],
   );
+
+  const maxLamports =
+    balanceLamports !== null && balanceLamports > ESTIMATED_FEE_LAMPORTS
+      ? balanceLamports - ESTIMATED_FEE_LAMPORTS
+      : null;
 
   const canSubmit = useMemo(() => {
     if (busy) return false;
-    if (!recipient) return false;
+    if (!recipientAddress || requirements === null) return false;
     if (!amount.trim() || amountError) return false;
     return true;
-  }, [amount, amountError, busy, recipient]);
+  }, [amount, amountError, busy, recipientAddress, requirements]);
 
   const balanceLabel =
     balanceLamports === null
@@ -182,6 +262,15 @@ export function SolanaSendModal({
           symbol={solanaCopy.assetSymbol}
           disabled={busy}
           error={amountError}
+          maxLabel={solanaCopy.sendMaxLabel}
+          onMax={
+            maxLamports === null
+              ? undefined
+              : () => {
+                  setAmount(formatUnits(maxLamports, SOL_DECIMALS));
+                  setSubmitError(null);
+                }
+          }
         />
         <AddressInput
           technology={EChainTechnology.Solana}
@@ -199,6 +288,11 @@ export function SolanaSendModal({
         <p className="text-muted-foreground m-0 text-xs">
           {nativeSend.feeLabel}: ~{feeLabel}
         </p>
+        {requirementsFailed ? (
+          <p className="text-destructive m-0 text-sm">
+            {solanaCopy.sendRequirementsLoadError}
+          </p>
+        ) : null}
         {submitError ? (
           <p className="text-destructive m-0 text-sm">{submitError}</p>
         ) : null}

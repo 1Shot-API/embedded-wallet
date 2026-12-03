@@ -362,6 +362,11 @@ export interface IStyleFormState {
   solanaCloseAtaFailedError: string;
   solanaStopTrackingLabel: string;
   solanaStopTrackingBody: string;
+  solanaSendMaxLabel: string;
+  solanaSendRecipientRentError: string;
+  solanaSendSenderRentError: string;
+  solanaSendRequirementsLoadError: string;
+  solanaSenderRentReserveError: string;
 }
 
 /** Catalog options for the Allowed chains configurator (matches HardcodedChainRepository). */
@@ -713,6 +718,15 @@ export const ACME_PRESET: IStyleFormState = {
   solanaStopTrackingLabel: "Stop tracking",
   solanaStopTrackingBody:
     "Hides this asset in the wallet. Your on-chain token account stays open until you close it.",
+  solanaSendMaxLabel: "Max",
+  solanaSendRecipientRentError:
+    "This address is new to Solana. Send at least {minimum} SOL to open it.",
+  solanaSendSenderRentError:
+    "Solana wallets must keep at least {minimum} SOL or be emptied completely. Lower the amount or use Max.",
+  solanaSendRequirementsLoadError:
+    "Couldn't check the recipient account. Try again.",
+  solanaSenderRentReserveError:
+    "This would leave less than Solana's {minimum} SOL minimum in your wallet. Add SOL and try again.",
 };
 
 export const OCEAN_PRESET: IStyleFormState = {
@@ -972,6 +986,11 @@ export const DEFAULTS_PRESET: IStyleFormState = {
   solanaCloseAtaFailedError: "",
   solanaStopTrackingLabel: "",
   solanaStopTrackingBody: "",
+  solanaSendMaxLabel: "",
+  solanaSendRecipientRentError: "",
+  solanaSendSenderRentError: "",
+  solanaSendRequirementsLoadError: "",
+  solanaSenderRentReserveError: "",
 };
 
 function put(
@@ -1604,6 +1623,15 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(solana, "closeAtaFailedError", form.solanaCloseAtaFailedError);
   put(solana, "stopTrackingLabel", form.solanaStopTrackingLabel);
   put(solana, "stopTrackingBody", form.solanaStopTrackingBody);
+  put(solana, "sendMaxLabel", form.solanaSendMaxLabel);
+  put(solana, "sendRecipientRentError", form.solanaSendRecipientRentError);
+  put(solana, "sendSenderRentError", form.solanaSendSenderRentError);
+  put(
+    solana,
+    "sendRequirementsLoadError",
+    form.solanaSendRequirementsLoadError,
+  );
+  put(solana, "senderRentReserveError", form.solanaSenderRentReserveError);
   if (Object.keys(solana).length > 0) {
     copy.solana = solana;
   }

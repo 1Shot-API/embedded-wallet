@@ -6,5 +6,6 @@ export { EChain } from "./EChain";
 export { EChainNetworkType } from "./EChainNetworkType";
 export { ECircleDomainId } from "./ECircleDomainId";
 export { EPasskeyPromptReason } from "./EPasskeyPromptReason";
+export { ESolanaSendAmountIssue } from "./ESolanaSendAmountIssue";
 export { EWalletEventKind } from "./EWalletEventKind";
 

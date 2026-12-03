@@ -12,6 +12,9 @@ export interface ITokenAmountInputProps {
   disabled?: boolean;
   error?: string | null;
   className?: string;
+  /** When set with `maxLabel`, shows a button beside the label that fills the max amount. */
+  onMax?: () => void;
+  maxLabel?: string;
 }
 
 /** Decimal amount field for token sends (string in / out; parse at submit). */
@@ -24,13 +27,30 @@ export function TokenAmountInput({
   disabled,
   error,
   className,
+  onMax,
+  maxLabel,
 }: ITokenAmountInputProps) {
   const id = useId();
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-muted-foreground text-xs font-medium">
-        {label}
-      </label>
+      <div className="flex items-center justify-between">
+        <label
+          htmlFor={id}
+          className="text-muted-foreground text-xs font-medium"
+        >
+          {label}
+        </label>
+        {onMax && maxLabel ? (
+          <button
+            type="button"
+            onClick={onMax}
+            disabled={disabled}
+            className="text-primary text-xs font-medium hover:underline disabled:opacity-50"
+          >
+            {maxLabel}
+          </button>
+        ) : null}
+      </div>
       <div className="relative">
         <Input
           id={id}

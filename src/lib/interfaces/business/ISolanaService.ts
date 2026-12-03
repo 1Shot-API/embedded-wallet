@@ -7,6 +7,7 @@
 } from "@1shotapi/ows-types";
 
 import type { SolanaLamports } from "../../types/primitives/SolanaLamports";
+import type { ISolanaSendRequirements } from "../utils/ISolanaSendRequirements";
 
 export interface ISolanaSendParams {
   chainId: SolanaChainId;
@@ -68,11 +69,25 @@ export interface ISolanaService {
     address: SolanaAccountAddress,
   ): Promise<SolanaLamports>;
 
+  /**
+   * Fee, rent-exempt minimum and recipient balance for validating a native
+   * SOL send to `to` (see {@link ISolanaSendRequirements.check}).
+   */
+  getSendRequirements(
+    chainId: SolanaChainId,
+    to: SolanaAccountAddress,
+  ): Promise<ISolanaSendRequirements>;
+
+  /**
+   * Throws `SolanaSendAmountError` before signing when the amount breaks a
+   * balance or rent rule.
+   */
   send(params: ISolanaSendParams): Promise<ISolanaSendResult>;
 
   /**
    * Derive the owner’s ATA for `mint`; CreateIdempotent if missing.
-   * User pays rent + fees when creating.
+   * User pays rent + fees when creating. Throws `SolanaSendAmountError` when
+   * paying them would break a balance or rent rule.
    */
   ensureAta(params: ISolanaEnsureAtaParams): Promise<ISolanaEnsureAtaResult>;
 
@@ -83,6 +98,10 @@ export interface ISolanaService {
     mint: SolanaMintAddress,
   ): Promise<{ exists: boolean; ataAddress: SolanaATAAddress }>;
 
+  /**
+   * Throws `SolanaSendAmountError` when the fee (plus recipient token-account
+   * rent, if created) breaks a SOL balance or rent rule.
+   */
   sendSpl(params: ISolanaSendSplParams): Promise<ISolanaSendSplResult>;
 
   /**
