@@ -1,10 +1,11 @@
 ﻿import {
   EChainTechnology,
+  OwsUserRejectedError,
   type SolanaAccountAddress,
   type SolanaChainId,
   type SolanaTransactionHash,
 } from "@1shotapi/ows-types";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { formatUnits, parseUnits } from "viem";
 
 import type { ISolanaSendRequirements } from "../../lib/interfaces/utils/ISolanaSendRequirements";
@@ -17,7 +18,10 @@ import { useStyle } from "../../style/StyleProvider";
 import { useWallet } from "../../wallet/WalletProvider";
 import { AddressInput, type AddressInputValue } from "../AddressInput";
 import { Modal } from "../Modal";
+import { SolanaPaymentFeePicker } from "../SolanaPaymentFeePicker";
 import { TokenAmountInput } from "../TokenAmountInput";
+import { useDebouncedValue } from "../useDebouncedValue";
+import { useSolanaFeePayment } from "../useSolanaFeePayment";
 
 import { SentTransactionModal } from "./SentTransactionModal";
 
@@ -30,11 +34,8 @@ export interface ISolanaSendModalProps {
 }
 
 const SOL_DECIMALS = 9;
-/**
- * Match {@link SolanaService} estimated fee. Used for the fee line, Max, and
- * balance checks before a recipient is chosen (requirements not loaded yet).
- */
-const ESTIMATED_FEE_LAMPORTS = 5_000n;
+/** Wait for typing to pause before pricing the transaction with the relayer. */
+const QUOTE_DEBOUNCE_MS = 400;
 
 interface IAmountValidationCopy {
   invalidAmountError: string;
@@ -50,10 +51,24 @@ interface ILoadedRequirements {
   failed: boolean;
 }
 
+function parseLamports(raw: string): SolanaLamports | null {
+  try {
+    const parsed = parseUnits(raw.trim(), SOL_DECIMALS);
+    return parsed > 0n ? makeSolanaLamports(parsed) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * `feeLamports` stands in for the requirements' fee until a recipient is
+ * chosen and they are loaded.
+ */
 function amountValidationError(
   raw: string,
   balance: SolanaLamports | null,
   requirements: ISolanaSendRequirements | null,
+  feeLamports: SolanaLamports,
   copy: IAmountValidationCopy,
 ): string | null {
   const trimmed = raw.trim();
@@ -67,7 +82,7 @@ function amountValidationError(
   if (parsed <= 0n) return copy.invalidAmountError;
   if (balance === null) return null;
   if (requirements === null) {
-    return parsed + ESTIMATED_FEE_LAMPORTS > balance
+    return parsed + feeLamports > balance
       ? copy.insufficientBalanceError
       : null;
   }
@@ -88,7 +103,9 @@ function amountValidationError(
 }
 
 /**
- * Native SOL send form. CTA stays disabled until recipient + amount are valid.
+ * Native SOL send form. CTA stays disabled until recipient + amount are valid
+ * and the network fee is settled: paid in SOL, or to the 1Shot Relayer in a
+ * token (then the wallet spends no SOL on the fee).
  */
 export function SolanaSendModal({
   chainId,
@@ -99,9 +116,11 @@ export function SolanaSendModal({
 }: ISolanaSendModalProps) {
   const { style } = useStyle();
   const transfer = style.copy.transferTokens;
-  const nativeSend = style.copy.sendNativeToken;
   const solanaCopy = style.copy.solana;
-  const { addressUtils, solanaService, resolveChain } = useWallet();
+  const { addressUtils, solanaService, solanaRelayService, resolveChain } =
+    useWallet();
+  const payment = useSolanaFeePayment(chainId, fromAddress);
+  const sponsored = payment.option !== null;
 
   const [amount, setAmount] = useState("");
   const [recipientText, setRecipientText] = useState("");
@@ -122,7 +141,7 @@ export function SolanaSendModal({
     if (recipientAddress === null) return;
     let cancelled = false;
     void solanaService
-      .getSendRequirements(chainId, recipientAddress)
+      .getSendRequirements(chainId, fromAddress, recipientAddress)
       .then((requirements) => {
         if (!cancelled) {
           setLoaded({ recipient: recipientAddress, requirements, failed: false });
@@ -140,75 +159,123 @@ export function SolanaSendModal({
     return () => {
       cancelled = true;
     };
-  }, [chainId, recipientAddress, solanaService]);
+  }, [chainId, fromAddress, recipientAddress, solanaService]);
 
   const current =
     loaded !== null && loaded.recipient === recipientAddress ? loaded : null;
-  const requirements = current?.requirements ?? null;
   const requirementsFailed = current?.failed ?? false;
+  const nativeRequirements = current?.requirements ?? null;
+  const nativeFeeLamports =
+    nativeRequirements?.feeLamports ??
+    solanaService.estimateTransferFeeLamports();
+  // Paying the relayer in a token leaves the SOL fee at zero.
+  const requirements = useMemo(
+    () =>
+      sponsored && nativeRequirements !== null
+        ? nativeRequirements.sponsored()
+        : nativeRequirements,
+    [nativeRequirements, sponsored],
+  );
+  const feeLamports = sponsored ? makeSolanaLamports(0n) : nativeFeeLamports;
 
   const amountError = useMemo(
     () =>
-      amountValidationError(amount, balanceLamports, requirements, {
+      amountValidationError(amount, balanceLamports, requirements, feeLamports, {
         invalidAmountError: transfer.invalidAmountError,
         insufficientBalanceError: transfer.insufficientBalanceError,
         sendRecipientRentError: solanaCopy.sendRecipientRentError,
         sendSenderRentError: solanaCopy.sendSenderRentError,
       }),
-    [amount, balanceLamports, requirements, solanaCopy, transfer],
+    [amount, balanceLamports, feeLamports, requirements, solanaCopy, transfer],
   );
 
   const maxLamports =
-    balanceLamports !== null && balanceLamports > ESTIMATED_FEE_LAMPORTS
-      ? balanceLamports - ESTIMATED_FEE_LAMPORTS
+    balanceLamports !== null && balanceLamports > feeLamports
+      ? balanceLamports - feeLamports
       : null;
 
-  const canSubmit = useMemo(() => {
-    if (busy) return false;
-    if (!recipientAddress || requirements === null) return false;
-    if (!amount.trim() || amountError) return false;
-    return true;
-  }, [amount, amountError, busy, recipientAddress, requirements]);
+  const amountLamports = useMemo(() => parseLamports(amount), [amount]);
+  const quotedAmountLamports = useDebouncedValue(
+    amountLamports,
+    QUOTE_DEBOUNCE_MS,
+  );
+  // While typing, the relayer keeps pricing the last settled amount.
+  const amountSettled = quotedAmountLamports === amountLamports;
+
+  // The transaction as the relayer would sponsor it; priced by the picker.
+  const relayWork = useMemo(() => {
+    if (
+      !sponsored ||
+      recipientAddress === null ||
+      quotedAmountLamports === null ||
+      amountError
+    ) {
+      return null;
+    }
+    return solanaRelayService.workFromInstructions(
+      chainId,
+      fromAddress,
+      solanaService.buildSendInstructions({
+        chainId,
+        from: fromAddress,
+        to: recipientAddress,
+        amountLamports: quotedAmountLamports,
+      }),
+    );
+  }, [
+    amountError,
+    chainId,
+    fromAddress,
+    quotedAmountLamports,
+    recipientAddress,
+    solanaRelayService,
+    solanaService,
+    sponsored,
+  ]);
+
+  const canSubmit =
+    !busy &&
+    recipientAddress !== null &&
+    requirements !== null &&
+    amountLamports !== null &&
+    !amountError &&
+    (!sponsored || amountSettled) &&
+    payment.isReady(relayWork);
 
   const balanceLabel =
     balanceLamports === null
       ? null
       : `${formatUnits(balanceLamports, SOL_DECIMALS)} ${solanaCopy.assetSymbol}`;
 
-  const feeLabel = `${formatUnits(ESTIMATED_FEE_LAMPORTS, SOL_DECIMALS)} ${solanaCopy.assetSymbol}`;
-
-  const handleSend = useCallback(async () => {
-    if (!recipient || typeof recipient !== "string") return;
+  const handleSend = async () => {
+    if (recipientAddress === null || amountLamports === null) return;
     setBusy(true);
     setSubmitError(null);
     try {
-      const amountLamports = makeSolanaLamports(
-        parseUnits(amount.trim(), SOL_DECIMALS),
-      );
-      const result = await solanaService.send({
-        chainId,
-        from: fromAddress,
-        to: recipient as SolanaAccountAddress,
-        amountLamports,
+      const signature = await payment.send(relayWork, async () => {
+        const result = await solanaService.send({
+          chainId,
+          from: fromAddress,
+          to: recipientAddress,
+          amountLamports,
+        });
+        return result.signature;
       });
-      setSentSignature(result.signature);
-      onSuccess(result.signature);
+      setSentSignature(signature);
+      onSuccess(signature);
     } catch (err: unknown) {
-      setSubmitError(
-        err instanceof Error ? err.message : transfer.sendFailedError,
-      );
+      // Declining a raised fee returns to the form without an error.
+      if (!(err instanceof OwsUserRejectedError)) {
+        setSubmitError(
+          err instanceof Error ? err.message : transfer.sendFailedError,
+        );
+      }
     } finally {
       setBusy(false);
     }
-  }, [
-    amount,
-    chainId,
-    fromAddress,
-    onSuccess,
-    recipient,
-    solanaService,
-    transfer.sendFailedError,
-  ]);
+  };
+
+  const awaitingFinalFee = payment.phase === "finalFee";
 
   if (sentSignature) {
     return (
@@ -230,16 +297,18 @@ export function SolanaSendModal({
         {
           label: transfer.cancelLabel,
           variant: "secondary",
-          disabled: busy,
-          onClick: onClose,
+          disabled: busy && !awaitingFinalFee,
+          onClick: awaitingFinalFee ? payment.rejectFinalFee : onClose,
         },
         {
           label: transfer.sendLabel,
           variant: "primary",
-          disabled: !canSubmit || busy,
-          onClick: () => {
-            void handleSend();
-          },
+          disabled: !canSubmit && !awaitingFinalFee,
+          onClick: awaitingFinalFee
+            ? payment.confirmFinalFee
+            : () => {
+                void handleSend();
+              },
         },
       ]}
     >
@@ -285,9 +354,16 @@ export function SolanaSendModal({
           invalidAddressError={solanaCopy.invalidAddressError}
           disabled={busy}
         />
-        <p className="text-muted-foreground m-0 text-xs">
-          {nativeSend.feeLabel}: ~{feeLabel}
-        </p>
+        <SolanaPaymentFeePicker
+          payment={payment}
+          work={relayWork}
+          nativeFeeLamports={nativeFeeLamports}
+        />
+        {payment.statusMessage ? (
+          <p className="text-muted-foreground m-0 text-sm">
+            {payment.statusMessage}
+          </p>
+        ) : null}
         {requirementsFailed ? (
           <p className="text-destructive m-0 text-sm">
             {solanaCopy.sendRequirementsLoadError}

@@ -1,5 +1,6 @@
 ﻿import {
   SolanaAddressUtils,
+  type Base64String,
   SolanaTransactionHash,
   type SolanaAccountAddress,
   type SolanaATAAddress,
@@ -82,12 +83,16 @@ export class AlchemySolanaRpc implements ISolanaRpc {
 
   async simulateTransaction(
     chainId: SolanaChainId,
-    wireTransactionBase64: string,
+    transaction: Base64String,
   ): Promise<ISolanaSimulateResult> {
     const result = await this.rpcCall<{
-      value: { err: unknown | null; logs?: string[] | null };
+      value: {
+        err: unknown | null;
+        logs?: string[] | null;
+        unitsConsumed?: number | null;
+      };
     }>(chainId, "simulateTransaction", [
-      wireTransactionBase64,
+      transaction,
       {
         encoding: "base64",
         sigVerify: false,
@@ -97,15 +102,32 @@ export class AlchemySolanaRpc implements ISolanaRpc {
     return {
       err: result.value.err ?? null,
       ...(result.value.logs ? { logs: [...result.value.logs] } : {}),
+      ...(typeof result.value.unitsConsumed === "number"
+        ? { unitsConsumed: result.value.unitsConsumed }
+        : {}),
     };
+  }
+
+  async getFeeForMessage(
+    chainId: SolanaChainId,
+    message: Base64String,
+  ): Promise<SolanaLamports | null> {
+    const result = await this.rpcCall<{ value: number | null }>(
+      chainId,
+      "getFeeForMessage",
+      [message, { commitment: "confirmed" }],
+    );
+    return result.value === null
+      ? null
+      : makeSolanaLamports(BigInt(result.value));
   }
 
   async sendRawTransaction(
     chainId: SolanaChainId,
-    wireTransactionBase64: string,
+    transaction: Base64String,
   ): Promise<SolanaTransactionHash> {
     const signature = await this.rpcCall<string>(chainId, "sendTransaction", [
-      wireTransactionBase64,
+      transaction,
       {
         encoding: "base64",
         skipPreflight: false,

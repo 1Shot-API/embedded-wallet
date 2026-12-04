@@ -6,8 +6,12 @@
   type SolanaTransactionHash,
 } from "@1shotapi/ows-types";
 import { useEffect, useRef, useState } from "react";
+import { formatUnits } from "viem";
 
 import type { ISolanaTxSummary } from "../../lib/implementations/utils/SolanaTxUtils";
+import type { ISolanaRelayWork } from "../../lib/interfaces/business";
+import type { ESolanaRelayBlocker } from "../../lib/types/enum/ESolanaRelayBlocker";
+import type { SolanaLamports } from "../../lib/types/primitives/SolanaLamports";
 import { isSignCeremonyDenied } from "../../lib/utils/isSignCeremonyDenied";
 import { useStyle } from "../../style/StyleProvider";
 import type { ESolanaTxConsentMode } from "../../wallet/modalTypes";
@@ -16,12 +20,19 @@ import { CopyableText } from "../CopyableText";
 import { Modal } from "../Modal";
 import { RiskWarning } from "../RiskWarning";
 import { SafeAssetImage } from "../SafeAssetImage";
+import { SolanaPaymentFeePicker } from "../SolanaPaymentFeePicker";
+import { useSolanaFeePayment } from "../useSolanaFeePayment";
 
 import { FieldLabel } from "./FieldLabel";
 
 /**
  * Host/Standard `solana:signTransaction` / `solana:signAndSendTransaction`
  * consent — instruction summary, optional sim/nonce warnings, then ceremony.
+ *
+ * Sign-and-send also settles the network fee: paid in SOL (the host's message
+ * is signed and submitted as it is), or to the 1Shot Relayer in a token (the
+ * wallet rebuilds the message with the relayer as fee payer and appends the
+ * payment).
  */
 export function SolanaSignAndSendModal({
   mode,
@@ -30,6 +41,10 @@ export function SolanaSignAndSendModal({
   summaries,
   messageBytesList,
   warnings,
+  simulationWarning,
+  nativeFeeLamports,
+  relayWork,
+  relayBlocker,
   submit,
   onResolve,
   onReject,
@@ -40,6 +55,10 @@ export function SolanaSignAndSendModal({
   summaries: readonly ISolanaTxSummary[];
   messageBytesList: readonly Uint8Array[];
   warnings: readonly string[];
+  simulationWarning: string | null;
+  nativeFeeLamports: SolanaLamports | null;
+  relayWork: ISolanaRelayWork | null;
+  relayBlocker: ESolanaRelayBlocker | null;
   submit?: (
     messageBytes: Uint8Array,
     signatureBytes: Uint8Array,
@@ -57,6 +76,17 @@ export function SolanaSignAndSendModal({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const signGenerationRef = useRef(0);
 
+  const isSend = mode === "signAndSend";
+  const payment = useSolanaFeePayment(
+    chainId,
+    address,
+    isSend && relayWork !== null,
+  );
+  /** The relayer token paying the fee; null when the fee is paid in SOL. */
+  const sponsor = isSend ? payment.option : null;
+  const sponsorFeeAtoms = payment.finalFeeAtoms ?? payment.feeAtoms;
+  const awaitingFinalFee = payment.phase === "finalFee";
+
   useEffect(() => {
     void configProvider.getConfig().then((config) => {
       setHostDomain(String(config.hostDomain));
@@ -65,7 +95,6 @@ export function SolanaSignAndSendModal({
 
   const chain = resolveChain(chainId);
   const networkDisplay = chain?.label ?? String(chainId);
-  const isSend = mode === "signAndSend";
   const title = isSend
     ? solanaSignAndSend.titleSignAndSend
     : solanaSignAndSend.titleSign;
@@ -85,40 +114,50 @@ export function SolanaSignAndSendModal({
     onReject(new OwsUserRejectedError("User rejected the signing request"));
   };
 
+  const signHostMessages = async () => {
+    const signer = getSigner();
+    if (!signer) {
+      throw new Error("Signer not ready");
+    }
+    return signer.solana.signTransaction(
+      messageBytesList.map((messageBytes) => ({ messageBytes })),
+    );
+  };
+
+  /** Fee paid in SOL: the host's message, signed and submitted as it is. */
+  const sendHostMessage = async (): Promise<SolanaTransactionHash> => {
+    if (!submit) {
+      throw new Error("Missing submit handler for signAndSend");
+    }
+    const [first] = await signHostMessages();
+    const messageBytes = messageBytesList[0];
+    if (!first || !messageBytes) {
+      throw new Error("Missing signed transaction");
+    }
+    setPhase("submitting");
+    return submit(messageBytes, first.signatureBytes);
+  };
+
   const startSign = () => {
     const generation = ++signGenerationRef.current;
     setSubmitError(null);
     setPhase("signing");
     void (async () => {
-      const signer = getSigner();
-      if (!signer) {
-        throw new Error("Signer not ready");
-      }
-      const signed = await signer.solana.signTransaction(
-        messageBytesList.map((messageBytes) => ({ messageBytes })),
-      );
+      // The host is answered once the transaction id is known; it tracks
+      // confirmation itself.
+      const result = isSend
+        ? await payment.send(relayWork, sendHostMessage, false)
+        : (await signHostMessages()).map((entry) => entry.signature);
       if (signGenerationRef.current !== generation) return;
-
-      if (!isSend) {
-        onResolve(signed.map((entry) => entry.signature));
-        return;
-      }
-
-      if (!submit) {
-        throw new Error("Missing submit handler for signAndSend");
-      }
-      const first = signed[0];
-      const messageBytes = messageBytesList[0];
-      if (!first || !messageBytes) {
-        throw new Error("Missing signed transaction");
-      }
-      setPhase("submitting");
-      const txSignature = await submit(messageBytes, first.signatureBytes);
-      if (signGenerationRef.current !== generation) return;
-      onResolve(txSignature);
+      onResolve(result);
     })().catch((error: unknown) => {
       if (signGenerationRef.current !== generation) return;
-      if (isSignCeremonyDenied(error)) {
+      // Passkey prompt dismissed, or a raised relayer fee declined: back to
+      // the request, which the user can still confirm or reject.
+      if (
+        isSignCeremonyDenied(error) ||
+        (isSend && error instanceof OwsUserRejectedError)
+      ) {
         setPhase("confirm");
         return;
       }
@@ -133,26 +172,56 @@ export function SolanaSignAndSendModal({
     });
   };
 
+  // The simulation ran on the host's message, where the user pays the fee
+  // in SOL. A sponsored transaction is checked by the relayer's own quote.
+  const shownWarnings =
+    simulationWarning !== null && sponsor === null
+      ? [...warnings, simulationWarning]
+      : warnings;
+
+  const status =
+    phase === "confirm"
+      ? null
+      : sponsor
+        ? payment.statusMessage
+        : phase === "signing"
+          ? solanaSignAndSend.signingHint
+          : solanaSignAndSend.submittingHint;
+
   return (
     <Modal
       title={title}
       onBackdropDismiss={phase === "confirm" ? cancel : undefined}
       actions={
-        phase === "confirm"
+        awaitingFinalFee
           ? [
               {
                 label: solanaSignAndSend.rejectLabel,
                 variant: "secondary",
-                onClick: cancel,
+                onClick: payment.rejectFinalFee,
               },
               {
                 label: primaryLabel,
                 variant: "primary",
-                autoFocus: true,
-                onClick: startSign,
+                onClick: payment.confirmFinalFee,
               },
             ]
-          : undefined
+          : phase === "confirm"
+            ? [
+                {
+                  label: solanaSignAndSend.rejectLabel,
+                  variant: "secondary",
+                  onClick: cancel,
+                },
+                {
+                  label: primaryLabel,
+                  variant: "primary",
+                  autoFocus: true,
+                  disabled: isSend && !payment.isReady(relayWork),
+                  onClick: startSign,
+                },
+              ]
+            : undefined
       }
     >
       <div className="text-foreground flex flex-col gap-4">
@@ -207,9 +276,13 @@ export function SolanaSignAndSendModal({
               </p>
             ) : null}
             <div className="flex flex-col gap-1.5">
-              <FieldLabel>{solanaSignAndSend.feePayerLabel}</FieldLabel>
+              <FieldLabel>
+                {sponsor
+                  ? solanaSignAndSend.relayerFeePayerLabel
+                  : solanaSignAndSend.feePayerLabel}
+              </FieldLabel>
               <CopyableText
-                text={String(summary.feePayer)}
+                text={String(sponsor ? sponsor.feePayer : summary.feePayer)}
                 truncate
                 copyLabel={accountCopy.copyAddressLabel}
                 copiedLabel={accountCopy.addressCopiedLabel}
@@ -227,14 +300,33 @@ export function SolanaSignAndSendModal({
                     {ix.label}
                   </li>
                 ))}
+                {sponsor && sponsorFeeAtoms !== null ? (
+                  <li className="text-foreground border-border border-b py-1.5 text-sm last:border-b-0">
+                    {solanaSignAndSend.relayerFeeInstruction
+                      .replaceAll(
+                        "{fee}",
+                        formatUnits(sponsorFeeAtoms, sponsor.token.decimals),
+                      )
+                      .replaceAll("{symbol}", sponsor.token.symbol)}
+                  </li>
+                ) : null}
               </ul>
             </div>
           </div>
         ))}
 
-        {warnings.length > 0 ? (
+        {isSend ? (
+          <SolanaPaymentFeePicker
+            payment={payment}
+            work={relayWork}
+            nativeFeeLamports={nativeFeeLamports}
+            blocker={relayBlocker}
+          />
+        ) : null}
+
+        {shownWarnings.length > 0 ? (
           <RiskWarning>
-            {warnings.map((warning) => (
+            {shownWarnings.map((warning) => (
               <p key={warning} className="m-0">
                 {warning}
               </p>
@@ -249,15 +341,8 @@ export function SolanaSignAndSendModal({
         ) : null}
       </div>
 
-      {phase === "signing" ? (
-        <p className="text-muted-foreground mt-4 m-0 text-[0.9rem]">
-          {solanaSignAndSend.signingHint}
-        </p>
-      ) : null}
-      {phase === "submitting" ? (
-        <p className="text-muted-foreground mt-4 m-0 text-[0.9rem]">
-          {solanaSignAndSend.submittingHint}
-        </p>
+      {status ? (
+        <p className="text-muted-foreground mt-4 m-0 text-[0.9rem]">{status}</p>
       ) : null}
     </Modal>
   );

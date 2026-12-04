@@ -1,3 +1,5 @@
+import { type UriString } from "@1shotapi/ows-types";
+
 import {
   CALL_BUNDLE_KEY_PREFIX,
   CALL_BUNDLE_TTL_MS,
@@ -21,7 +23,7 @@ export interface IStoredCallBundle {
   origin: string;
   account: string;
   chainId: string;
-  relayerUrl: string;
+  relayerUrl: UriString;
   /** Absent while the id is reserved and the relayer has not accepted. */
   relayerTransactionId?: string;
   calls: IStoredCall[];

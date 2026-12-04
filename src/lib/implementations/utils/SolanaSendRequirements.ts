@@ -41,4 +41,12 @@ export class SolanaSendRequirements implements ISolanaSendRequirements {
         : 0n,
     );
   }
+
+  sponsored(): ISolanaSendRequirements {
+    return new SolanaSendRequirements(
+      makeSolanaLamports(0n),
+      this.rentExemptMinimumLamports,
+      this.recipientBalanceLamports,
+    );
+  }
 }

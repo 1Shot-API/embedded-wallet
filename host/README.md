@@ -16,7 +16,7 @@ npm run dev
 npm run dev:host
 ```
 
-Open the printed host URL (default `http://localhost:5173`). The iframe URL comes from:
+Open the printed host URL (`https://localhost:5173` once certificates are set up, see below; `http://localhost:5173` without them). The iframe URL comes from:
 
 1. `WALLET_IFRAME_URL` if set
 2. else `https://{NGROK_DOMAIN}/` when `NGROK_DOMAIN` is set in root `.env`
@@ -24,7 +24,9 @@ Open the printed host URL (default `http://localhost:5173`). The iframe URL come
 
 ## HTTPS (passkeys)
 
-If the wallet iframe is HTTPS (ngrok), the host page should also be HTTPS for a secure-context ancestor chain:
+Passkeys need every page above the wallet iframe to be HTTPS, so serve this host over HTTPS whenever you test account creation, login or signing. `http://localhost` is not a safe substitute: browsers treat it as trusted for some passkey operations but not all, so the wallet loads and then fails at the passkey step with an error that does not mention HTTPS.
+
+Create a locally trusted certificate with [mkcert](https://github.com/FiloSottile/mkcert):
 
 ```bash
 mkcert -install
@@ -33,4 +35,8 @@ mkcert -cert-file host/certs/dev-cert.pem \
   localhost 127.0.0.1
 ```
 
-Certs present under `host/certs/` enable HTTPS automatically; or set `HOST_HTTPS=1`.
+Certs present under `host/certs/` enable HTTPS automatically; or set `HOST_HTTPS=1`. `HOST_SSL_CERT` and `HOST_SSL_KEY` point at a certificate and key kept elsewhere.
+
+The wallet iframe must be HTTPS too: run `npm run dev` (ngrok) for the Branding Layer, not `dev:local`.
+
+**Using this as a reference for your own app:** the HTTPS wiring is small. [`wallet-url.mjs`](wallet-url.mjs) (`resolveHttpsOptions`) reads the certificate and key, and [`vite.config.mjs`](vite.config.mjs) passes them to Vite's `server.https`. Other dev servers have an equivalent option; an HTTPS tunnel in front of your dev server works as well.
