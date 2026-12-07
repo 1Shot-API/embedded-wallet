@@ -70,12 +70,14 @@ export class TransactionService implements ITransactionService {
     owner: EVMAccountAddress,
     work: ITransactionWork | ITransactionWork[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IPaymentQuote> {
     return this.options.transactionUtils.quotePayment(
       chainId,
       owner,
       work,
       preferredToken,
+      preferredChainId,
     );
   }
 
@@ -98,11 +100,13 @@ export class TransactionService implements ITransactionService {
       work: ITransactionWork | ITransactionWork[];
     }[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IPaymentQuote> {
     return this.options.transactionUtils.quotePaymentMultichain(
       owner,
       workByChain,
       preferredToken,
+      preferredChainId,
     );
   }
 

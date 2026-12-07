@@ -81,6 +81,7 @@ export function ActivateOfflinePermissionsModal({
 
   const insufficientBalance =
     submit.quote !== null &&
+    request.payment.balance !== null &&
     submit.quote.feeAtoms > request.payment.balance;
 
   const balanceError = insufficientBalance
@@ -151,10 +152,12 @@ export function ActivateOfflinePermissionsModal({
           </p>
           <p className="text-muted-foreground m-0 text-xs">
             Balance:{" "}
-            {formatUnits(
-              request.payment.balance,
-              request.payment.decimals,
-            )}{" "}
+            {request.payment.balance === null
+              ? "—"
+              : formatUnits(
+                  request.payment.balance,
+                  request.payment.decimals,
+                )}{" "}
             {request.payment.symbol}
           </p>
         </div>
