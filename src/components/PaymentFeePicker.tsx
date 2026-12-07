@@ -6,6 +6,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatUnits } from "viem";
 
+import { samePaymentTokenAddress } from "../lib/implementations/business/utils/PaymentTokenUtils";
 import type {
   IPaymentQuote,
   IPaymentTokenOption,
@@ -77,7 +78,7 @@ function findTokenInList(
   return tokens.find(
     (token) =>
       (chainId === undefined || token.chainId === chainId) &&
-      token.address === address,
+      samePaymentTokenAddress(token.address, address),
   );
 }
 
@@ -95,7 +96,9 @@ function PaymentTokenRow({ token }: { token: IPaymentTokenOption }) {
         on {token.chainName}
       </span>
       <span className="text-muted-foreground">
-        ({formatUnits(token.balance, token.decimals)})
+        ({token.balance === null
+          ? "—"
+          : formatUnits(token.balance, token.decimals)})
       </span>
     </span>
   );
@@ -197,12 +200,13 @@ export function PaymentFeePicker({
   const stableWorkByChain = useMemo(() => workByChain, [workKey]);
 
   const fetchQuote = useCallback(
-    async (token?: EVMContractAddress) => {
+    async (token?: EVMContractAddress, tokenChainId?: EVMChainId) => {
       if (stableWorkByChain && stableWorkByChain.length > 0) {
         return transactionService.quotePaymentMultichain(
           ownerAddress,
           stableWorkByChain,
           token,
+          tokenChainId,
         );
       }
       if (!stableWork) {
@@ -213,6 +217,7 @@ export function PaymentFeePicker({
         ownerAddress,
         stableWork,
         token,
+        tokenChainId,
       );
     },
     [chainId, ownerAddress, transactionService, stableWork, stableWorkByChain],
@@ -220,7 +225,10 @@ export function PaymentFeePicker({
 
   const getNewQuote = useCallback(async (): Promise<string> => {
     try {
-      const next = await fetchQuote(preferredToken);
+      const next = await fetchQuote(
+        preferredToken,
+        preferredChainId ?? undefined,
+      );
       onQuoteChangeRef.current(next, null);
       setTokenOptions(next.tokens);
       return next.feeFormatted;
@@ -232,7 +240,7 @@ export function PaymentFeePicker({
       );
       throw err;
     }
-  }, [fetchQuote, preferredToken]);
+  }, [fetchQuote, preferredChainId, preferredToken]);
 
   async function onSelectToken(
     token: EVMContractAddress,
@@ -242,7 +250,7 @@ export function PaymentFeePicker({
     try {
       setPreferredToken(token);
       setPreferredChainId(tokenChainId);
-      const next = await fetchQuote(token);
+      const next = await fetchQuote(token, tokenChainId);
       onQuoteChange(next, null);
       setTokenOptions(next.tokens);
     } catch (err: unknown) {
@@ -370,7 +378,7 @@ export function PaymentFeePicker({
                 <SelectItem
                   key={paymentTokenKey(token)}
                   value={paymentTokenKey(token)}
-                  disabled={token.balance <= 0n}
+                  disabled={token.balance !== null && token.balance <= 0n}
                 >
                   <PaymentTokenRow token={token} />
                 </SelectItem>

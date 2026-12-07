@@ -98,6 +98,58 @@ function createUtils(
   );
 }
 
+function utilsWithBalances(
+  balances: ReadonlyMap<EVMChainId, bigint | null>,
+  addresses: ReadonlyMap<EVMChainId, EVMContractAddress>,
+): PaymentTokenUtils {
+  const relayerRepository = {
+    async getCapabilities(_relayerUrl: string, chainId: EVMChainId) {
+      const address =
+        addresses.get(chainId) ??
+        EVMContractAddress("0x0000000000000000000000000000000000000001");
+      return {
+        feeCollector: EVMAccountAddress(
+          "0x0000000000000000000000000000000000000002",
+        ),
+        targetAddress: EVMAccountAddress(
+          "0x0000000000000000000000000000000000000003",
+        ),
+        tokens: [{ address, symbol: "USDC", decimals: 6 }],
+      };
+    },
+  } as IOneshotRelayerRepository;
+
+  const trackedAssetRepository = {
+    async getBalances(
+      _owner: EVMAccountAddress,
+      options: { chainId: EVMChainId },
+    ) {
+      if (!balances.has(options.chainId)) return [];
+      const address = addresses.get(options.chainId);
+      if (!address) return [];
+      return [
+        TrackedAsset.fromNew(
+          new NewTrackedAsset(
+            options.chainId,
+            address,
+            EAssetType.Erc20,
+            "USD Coin",
+            "USDC",
+            6,
+          ),
+          balances.get(options.chainId) ?? null,
+        ),
+      ];
+    },
+  } as ITrackedAssetRepository;
+
+  return new PaymentTokenUtils(
+    new HardcodedChainRepository(),
+    relayerRepository,
+    trackedAssetRepository,
+  );
+}
+
 describe("PaymentTokenUtils relayer filter", () => {
   it("omits testnet stables from a mainnet payment list", async () => {
     const utils = createUtils(
@@ -160,5 +212,159 @@ describe("PaymentTokenUtils relayer filter", () => {
     const payment = await utils.resolvePayment(OWNER, [EChain.Base]);
     assert.equal(payment?.paymentChainId, EChain.Arc);
     assert.equal(payment?.paymentChainName, "Arc");
+  });
+
+  it("matches a checksummed capability token to a lowercase tracked balance", async () => {
+    const trackedUsdc = EVMContractAddress(
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    );
+    const capabilityUsdc = EVMContractAddress(
+      "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    );
+    const ethereumBalance = 277_586_373n;
+
+    const relayerRepository = {
+      async getCapabilities(_relayerUrl: string, chainId: EVMChainId) {
+        const address =
+          chainId === EChain.Ethereum ? capabilityUsdc : ARC_USDC;
+        return {
+          feeCollector: EVMAccountAddress(
+            "0x0000000000000000000000000000000000000002",
+          ),
+          targetAddress: EVMAccountAddress(
+            "0x0000000000000000000000000000000000000003",
+          ),
+          tokens: [{ address, symbol: "USDC", decimals: 6 }],
+        };
+      },
+    } as IOneshotRelayerRepository;
+
+    const trackedAssetRepository = {
+      async getBalances(
+        _owner: EVMAccountAddress,
+        options: { chainId: EVMChainId },
+      ) {
+        const address =
+          options.chainId === EChain.Ethereum ? trackedUsdc : ARC_USDC;
+        const balance =
+          options.chainId === EChain.Ethereum ? ethereumBalance : ONE_USDC;
+        return [
+          TrackedAsset.fromNew(
+            new NewTrackedAsset(
+              options.chainId,
+              address,
+              EAssetType.Erc20,
+              "USD Coin",
+              "USDC",
+              6,
+            ),
+            balance,
+          ),
+        ];
+      },
+    } as ITrackedAssetRepository;
+
+    const utils = new PaymentTokenUtils(
+      new HardcodedChainRepository(),
+      relayerRepository,
+      trackedAssetRepository,
+    );
+
+    const options = await utils.listPaymentOptions(OWNER, [EChain.Ethereum]);
+    const ethereum = options.find(
+      (token) =>
+        token.chainId === EChain.Ethereum &&
+        token.address.toLowerCase() === trackedUsdc.toLowerCase(),
+    );
+    assert.equal(ethereum?.balance, ethereumBalance);
+    assert.equal(ethereum?.address, capabilityUsdc);
+
+    const payment = await utils.resolvePayment(OWNER, [EChain.Ethereum]);
+    assert.equal(payment?.paymentChainId, EChain.Ethereum);
+    assert.equal(payment?.paymentToken, capabilityUsdc);
+    assert.equal(payment?.balance, ethereumBalance);
+  });
+
+  it("keeps an unknown execution-chain balance instead of paying Arc", async () => {
+    const ethereumUsdc = EVMContractAddress(
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    );
+    const utils = utilsWithBalances(
+      new Map<EVMChainId, bigint | null>([
+        [EChain.Ethereum, null],
+        [EChain.Arc, ONE_USDC],
+      ]),
+      new Map<EVMChainId, EVMContractAddress>([
+        [EChain.Ethereum, ethereumUsdc],
+        [EChain.Arc, ARC_USDC],
+      ]),
+    );
+
+    const options = await utils.listPaymentOptions(OWNER, [EChain.Ethereum]);
+    const ethereum = options.find((token) => token.chainId === EChain.Ethereum);
+    assert.equal(ethereum?.balance, null);
+
+    const payment = await utils.resolvePayment(OWNER, [EChain.Ethereum]);
+    assert.equal(payment?.paymentChainId, EChain.Ethereum);
+    assert.equal(payment?.balance, null);
+  });
+
+  it("still pays Arc when the execution-chain balance is a known zero", async () => {
+    const ethereumUsdc = EVMContractAddress(
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    );
+    const utils = utilsWithBalances(
+      new Map<EVMChainId, bigint | null>([
+        [EChain.Ethereum, 0n],
+        [EChain.Arc, ONE_USDC],
+      ]),
+      new Map<EVMChainId, EVMContractAddress>([
+        [EChain.Ethereum, ethereumUsdc],
+        [EChain.Arc, ARC_USDC],
+      ]),
+    );
+
+    const payment = await utils.resolvePayment(OWNER, [EChain.Ethereum]);
+    assert.equal(payment?.paymentChainId, EChain.Arc);
+    assert.equal(payment?.paymentToken, ARC_USDC);
+  });
+
+  it("does not match a preferred token on an earlier chain", async () => {
+    const shared = EVMContractAddress(
+      "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    );
+    const utils = utilsWithBalances(
+      new Map<EVMChainId, bigint | null>([
+        [EChain.Base, 9_000_000n],
+        [EChain.Ethereum, 5_000_000n],
+      ]),
+      new Map<EVMChainId, EVMContractAddress>([
+        [EChain.Base, shared],
+        [EChain.Ethereum, shared],
+      ]),
+    );
+
+    const unpinned = await utils.resolvePayment(OWNER, [
+      EChain.Base,
+      EChain.Ethereum,
+    ], shared);
+    assert.equal(unpinned?.paymentChainId, EChain.Base);
+
+    const pinned = await utils.resolvePayment(
+      OWNER,
+      [EChain.Base, EChain.Ethereum],
+      shared,
+      EChain.Ethereum,
+    );
+    assert.equal(pinned?.paymentChainId, EChain.Ethereum);
+    assert.equal(pinned?.balance, 5_000_000n);
+
+    const missing = await utils.resolvePayment(
+      OWNER,
+      [EChain.Base],
+      shared,
+      EChain.ArcTestnet,
+    );
+    assert.equal(missing, null);
   });
 });

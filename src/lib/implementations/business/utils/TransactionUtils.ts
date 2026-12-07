@@ -97,6 +97,10 @@ const PLACEHOLDER_AUTH_S =
 
 /** IndexedDB key for the client delegation-binding value (not localStorage). */
 const LEGACY_DELEGATION_SECRET_KEY = "oneshot.delegationSecret";
+function isKnownEmptyBalance(balance: bigint | null): boolean {
+  return balance !== null && balance <= 0n;
+}
+
 const POLL_MS = 1000;
 const MAX_POLL_ATTEMPTS = 180;
 const EMPTY_CALLDATA = "0x" as Hex;
@@ -278,6 +282,7 @@ export class TransactionUtils implements ITransactionUtils {
     owner: EVMAccountAddress,
     work: ITransactionWork | ITransactionWork[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IPaymentQuote> {
     const workItems = Array.isArray(work) ? work : [work];
     if (workItems.length === 0) {
@@ -288,6 +293,7 @@ export class TransactionUtils implements ITransactionUtils {
       owner,
       [chainId],
       preferredToken,
+      preferredChainId,
     );
     if (!payment) {
       throw new Error("No relayer payment token with a positive balance");
@@ -307,7 +313,7 @@ export class TransactionUtils implements ITransactionUtils {
           t.chainId === payment.paymentChainId &&
           t.address === payment.paymentToken,
       ) ?? null;
-    if (!selected || selected.balance <= 0n) {
+    if (!selected || isKnownEmptyBalance(selected.balance)) {
       throw new Error("No relayer payment token with a positive balance");
     }
 
@@ -523,6 +529,7 @@ export class TransactionUtils implements ITransactionUtils {
       work: ITransactionWork | ITransactionWork[];
     }[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IPaymentQuote> {
     const groups = normalizeWorkByChain(workByChain);
     if (groups.length === 0) {
@@ -539,6 +546,7 @@ export class TransactionUtils implements ITransactionUtils {
         owner,
         groups[0]!.work,
         preferredToken,
+        preferredChainId,
       );
     }
 
@@ -546,6 +554,7 @@ export class TransactionUtils implements ITransactionUtils {
       owner,
       executionChainIds,
       preferredToken,
+      preferredChainId,
     );
     if (!payment) {
       throw new Error("No relayer payment token with a positive balance");
@@ -565,7 +574,7 @@ export class TransactionUtils implements ITransactionUtils {
           t.chainId === payment.paymentChainId &&
           t.address === payment.paymentToken,
       ) ?? null;
-    if (!selected || selected.balance <= 0n) {
+    if (!selected || isKnownEmptyBalance(selected.balance)) {
       throw new Error("No relayer payment token with a positive balance");
     }
 
