@@ -6,6 +6,7 @@ import {
   callsStatusFromRelayer,
   eipStatusFromReceipt,
   filterCallsReceiptLogs,
+  sameEvmChainId,
 } from "../../../src/lib/eip5792/receipt.ts";
 
 const FEE_TOKEN = "0x1111111111111111111111111111111111111111";
@@ -24,6 +25,15 @@ describe("EIP-5792 status mapping", () => {
     assert.equal(callsStatusFromRelayer(400), 400);
     assert.equal(callsStatusFromRelayer(500), 500);
     assert.equal(callsStatusFromRelayer(200), "needs-receipt");
+  });
+
+  it("treats decimal and hex chain ids as the same chain", () => {
+    assert.equal(sameEvmChainId("1", "0x1"), true);
+    assert.equal(sameEvmChainId("8453", "0x2105"), true);
+    assert.equal(sameEvmChainId("1", "0x2105"), false);
+    assert.equal(sameEvmChainId(undefined, "0x1"), false);
+    assert.equal(sameEvmChainId("", "0x1"), false);
+    assert.equal(sameEvmChainId("nope", "0x1"), false);
   });
 
   it("reads success and revert off the receipt", () => {
