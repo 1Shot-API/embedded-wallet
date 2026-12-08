@@ -30,6 +30,7 @@ import {
   callsStatusFromRelayer,
   eipStatusFromReceipt,
   filterCallsReceiptLogs,
+  sameEvmChainId,
   toCallsReceipt,
   type ICallsReceipt,
   type ICallsStatusCode,
@@ -235,6 +236,12 @@ export function registerWalletCalls(
       bundle.relayerUrl,
       RelayerTransactionId(taskId as `0x${string}`),
     );
+    if (
+      relayerStatus.chainId &&
+      !sameEvmChainId(relayerStatus.chainId, bundle.chainId)
+    ) {
+      return statusResult(bundle, 100);
+    }
     const mapped = callsStatusFromRelayer(relayerStatus.status);
     if (mapped === 400 || mapped === 500) {
       bundle.terminalStatus = mapped;

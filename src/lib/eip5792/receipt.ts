@@ -32,6 +32,22 @@ export function callsStatusFromRelayer(
   return 100;
 }
 
+/**
+ * Relayer status `chainId` is a decimal string. Call bundles store EIP-155 hex.
+ * Equal when both parse as the same integer.
+ */
+export function sameEvmChainId(
+  left: string | undefined,
+  right: string | undefined,
+): boolean {
+  if (!left || !right) return false;
+  try {
+    return BigInt(left) === BigInt(right);
+  } catch {
+    return false;
+  }
+}
+
 export function eipStatusFromReceipt(status: TransactionReceipt["status"]): {
   status: 200 | 500;
   receiptStatus: "0x0" | "0x1";
