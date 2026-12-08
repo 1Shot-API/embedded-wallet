@@ -13,11 +13,24 @@ import type { IOneshotRelayerRepository } from "../../../interfaces/data/IOnesho
 import type { ITrackedAssetRepository } from "../../../interfaces/data/ITrackedAssetRepository";
 import type { IRelayerPayment } from "../../../types/domain/RelayerPayment";
 import { EAssetType } from "../../../types/enum/EAssetType";
-import { makeTokenAmount } from "../../../types/primitives";
+import { makeTokenAmount, type TokenAmount } from "../../../types/primitives";
 import { DEFAULT_CHAIN_ID } from "../../data/HardcodedChainRepository";
 
 /** Matches unsigned quote seed in TransactionUtils (`parseUnits("0.01", decimals)`). */
 const SEED_FEE_HUMAN = "0.01";
+
+/**
+ * Capability lists and the asset catalog do not share one EIP-55 spelling.
+ * Compare payment tokens by lowercase address so a checksummed relayer token
+ * still finds the tracked balance.
+ */
+export function samePaymentTokenAddress(left: string, right: string): boolean {
+  return paymentAddressKey(left) === paymentAddressKey(right);
+}
+
+function paymentAddressKey(address: string): string {
+  return address.toLowerCase();
+}
 
 type ChainPaymentOptions = {
   chainId: EVMChainId;
@@ -44,6 +57,7 @@ export class PaymentTokenUtils implements IPaymentTokenUtils {
     owner: EVMAccountAddress,
     executionChainIds: readonly EVMChainId[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IRelayerPayment | null> {
     const unique = uniqueChainIds(executionChainIds);
     if (unique.length === 0) return null;
@@ -56,11 +70,17 @@ export class PaymentTokenUtils implements IPaymentTokenUtils {
 
     // 1. Preferred token wins on any candidate chain (any positive balance —
     //    user explicitly chose it; quote/UI can still surface insufficiency).
+    //    A pinned chain that is not a candidate does not fall through to the
+    //    same address on another chain.
     if (preferredToken) {
-      for (const row of searchOrder) {
+      const rows = preferredChainId
+        ? searchOrder.filter((row) => row.chainId === preferredChainId)
+        : searchOrder;
+      for (const row of rows) {
         const match = findTokenByAddress(row.tokens, preferredToken, true);
         if (match) return toRelayerPayment(row, match);
       }
+      if (preferredChainId) return null;
     }
 
     // 2. Work chains — Arc default when it can cover the seed fee; else first
@@ -75,6 +95,13 @@ export class PaymentTokenUtils implements IPaymentTokenUtils {
     if (fundedExecution.length > 0) {
       const first = fundedExecution[0]!;
       return toRelayerPayment(first.row, first.selected);
+    }
+
+    // A failed balance read is not an empty wallet. Stay on the execution
+    // chain instead of paying Arc for a balance we could not see.
+    const unknownExecution = pickUnknownPaymentToken(execution);
+    if (unknownExecution) {
+      return toRelayerPayment(unknownExecution.row, unknownExecution.selected);
     }
 
     // 3. Arc USDC when it is funded and on the same relayer.
@@ -113,10 +140,13 @@ export class PaymentTokenUtils implements IPaymentTokenUtils {
     for (const row of rows) {
       for (const token of row.tokens) {
         // Always list execution + Arc tokens; other chains only when funded.
-        if (!priorityChainIds.has(row.chainId) && token.balance <= 0n) {
+        if (
+          !priorityChainIds.has(row.chainId) &&
+          (token.balance === null || token.balance <= 0n)
+        ) {
           continue;
         }
-        const key = `${token.chainId}:${token.address}`;
+        const key = `${token.chainId}:${paymentAddressKey(token.address)}`;
         if (seen.has(key)) continue;
         seen.add(key);
         options.push(token);
@@ -214,15 +244,10 @@ export class PaymentTokenUtils implements IPaymentTokenUtils {
         this.relayerRepository.getCapabilities(chain.relayerUrl, chainId),
       ]);
 
-      // Tracked assets still brand ERC-20s as EVMAccountAddress; both brands
-      // share the EIP-55 string so Map lookup by contract address works.
-      const balanceByAddress = new Map<EVMContractAddress, bigint>(
+      const balanceByAddress = new Map<string, bigint | null>(
         tracked
           .filter((asset) => asset.type === EAssetType.Erc20)
-          .map((asset) => [
-            asset.address as EVMContractAddress,
-            asset.balance ?? 0n,
-          ]),
+          .map((asset) => [paymentAddressKey(asset.address), asset.balance]),
       );
 
       const tokens: IPaymentTokenOption[] = capabilities.tokens.map(
@@ -230,7 +255,10 @@ export class PaymentTokenUtils implements IPaymentTokenUtils {
           ...token,
           chainId,
           chainName: chain.label,
-          balance: makeTokenAmount(balanceByAddress.get(token.address) ?? 0n),
+          balance: trackedPaymentBalance(
+            balanceByAddress,
+            token.address,
+          ),
         }),
       );
 
@@ -239,10 +267,12 @@ export class PaymentTokenUtils implements IPaymentTokenUtils {
         if (asset.type !== EAssetType.Erc20) continue;
         if (asset.symbol.toUpperCase() !== "USDC") continue;
         const contract = asset.address;
-        const already = tokens.some((t) => t.address === contract);
+        const already = tokens.some((t) =>
+          samePaymentTokenAddress(t.address, contract),
+        );
         if (already) continue;
-        const accepted = capabilities.tokens.some(
-          (t) => t.address === contract,
+        const accepted = capabilities.tokens.some((t) =>
+          samePaymentTokenAddress(t.address, contract),
         );
         if (!accepted) continue;
         tokens.push({
@@ -251,7 +281,7 @@ export class PaymentTokenUtils implements IPaymentTokenUtils {
           decimals: asset.decimals,
           chainId,
           chainName: chain.label,
-          balance: makeTokenAmount(asset.balance ?? 0n),
+          balance: asset.balance === null ? null : makeTokenAmount(asset.balance),
         });
       }
 
@@ -276,6 +306,21 @@ function arcRows(
   return [arc];
 }
 
+function pickUnknownPaymentToken(
+  rows: ChainPaymentOptions[],
+): FundedPick | null {
+  for (const row of rows) {
+    const unknown = row.tokens.filter((token) => token.balance === null);
+    const usdc = unknown.find((token) => token.symbol.toUpperCase() === "USDC");
+    if (usdc) return { row, selected: usdc };
+    const usdt = unknown.find((token) => token.symbol.toUpperCase() === "USDT");
+    if (usdt) return { row, selected: usdt };
+    const first = unknown[0];
+    if (first) return { row, selected: first };
+  }
+  return null;
+}
+
 function fundedPicks(rows: ChainPaymentOptions[]): FundedPick[] {
   const out: FundedPick[] = [];
   for (const row of rows) {
@@ -297,11 +342,24 @@ function uniqueChainIds(chainIds: readonly EVMChainId[]): EVMChainId[] {
 }
 
 function hasSeedBalance(token: IPaymentTokenOption): boolean {
+  if (token.balance === null) return false;
   try {
     return token.balance >= parseUnits(SEED_FEE_HUMAN, token.decimals);
   } catch {
     return token.balance > 0n;
   }
+}
+
+/** Missing catalog row is a known zero. A present `null` is a failed read. */
+function trackedPaymentBalance(
+  balances: ReadonlyMap<string, bigint | null>,
+  address: string,
+): TokenAmount | null {
+  const key = paymentAddressKey(address);
+  if (!balances.has(key)) return makeTokenAmount(0n);
+  const balance = balances.get(key);
+  if (balance == null) return null;
+  return makeTokenAmount(balance);
 }
 
 function findTokenByAddress(
@@ -310,7 +368,9 @@ function findTokenByAddress(
   requireBalance: boolean,
 ): IPaymentTokenOption | null {
   const match = tokens.find(
-    (t) => t.address === address && (!requireBalance || t.balance > 0n),
+    (t) =>
+      samePaymentTokenAddress(t.address, address) &&
+      (!requireBalance || t.balance === null || t.balance > 0n),
   );
   return match ?? null;
 }
@@ -323,10 +383,15 @@ function pickPaymentToken(
   // Arc does not win over a usable Base balance.
   const usable = tokens.filter((t) => hasSeedBalance(t));
   if (preferred) {
-    const match = usable.find((t) => t.address === preferred);
+    const match = usable.find((t) =>
+      samePaymentTokenAddress(t.address, preferred),
+    );
     if (match) return match;
     const anyPreferred = tokens.find(
-      (t) => t.address === preferred && t.balance > 0n,
+      (t) =>
+        samePaymentTokenAddress(t.address, preferred) &&
+        t.balance !== null &&
+        t.balance > 0n,
     );
     if (anyPreferred) return anyPreferred;
   }

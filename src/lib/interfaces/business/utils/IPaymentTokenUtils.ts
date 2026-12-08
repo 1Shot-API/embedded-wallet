@@ -24,7 +24,10 @@ export interface IPaymentTokenUtils {
    * Pick payment for work on `executionChainIds`.
    *
    * 1. `preferredToken` wins on any candidate chain (execution → Arc → others).
+   *    `preferredChainId` limits that search to one chain; if it is not a
+   *    candidate, the result is null instead of the same address elsewhere.
    * 2. Among funded execution chains, prefer Arc when funded; else first funded.
+   *    A failed balance read (`null`) on an execution chain is chosen before Arc.
    * 3. Else Arc USDC when it is funded and on the same relayer.
    * 4. Else first other funded payment token on that same relayer.
    * 5. Else null.
@@ -35,6 +38,7 @@ export interface IPaymentTokenUtils {
     owner: EVMAccountAddress,
     executionChainIds: readonly EVMChainId[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IRelayerPayment | null>;
 
   /**

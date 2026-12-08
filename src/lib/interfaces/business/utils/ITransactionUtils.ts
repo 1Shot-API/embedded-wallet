@@ -76,6 +76,7 @@ export interface ITransactionUtils {
     owner: EVMAccountAddress,
     work: ITransactionWork | ITransactionWork[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IPaymentQuote>;
 
   /**
@@ -100,6 +101,7 @@ export interface ITransactionUtils {
       work: ITransactionWork | ITransactionWork[];
     }[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IPaymentQuote>;
 
   /**

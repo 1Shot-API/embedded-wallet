@@ -47,7 +47,7 @@ export function ClearSigningDetails({
   const optional = display.fields.filter((field) => field.optional);
 
   return (
-    <div className="border-border rounded-md border px-3 py-2.5">
+    <div className="border-border w-full min-w-0 rounded-md border px-3 py-2.5">
       {sentence ? (
         <p className="text-foreground m-0 mb-1 text-sm leading-snug font-medium text-pretty [overflow-wrap:anywhere]">
           {sentence}
@@ -61,8 +61,8 @@ export function ClearSigningDetails({
         <dl
           className={
             sentence || subtitle
-              ? "m-0 mt-3 flex flex-col gap-2.5"
-              : "m-0 flex flex-col gap-2.5"
+              ? "m-0 mt-3 flex w-full min-w-0 flex-col gap-2.5"
+              : "m-0 flex w-full min-w-0 flex-col gap-2.5"
           }
         >
           {primary.map((field, index) => (
@@ -85,7 +85,7 @@ export function ClearSigningDetails({
           <summary className="text-muted-foreground cursor-pointer text-xs font-medium select-none">
             {copy.moreDetailsLabel}
           </summary>
-          <dl className="m-0 mt-2.5 flex flex-col gap-2.5">
+          <dl className="m-0 mt-2.5 flex w-full min-w-0 flex-col gap-2.5">
             {optional.map((field, index) => (
               <FieldRow
                 key={`${field.label}-${index}`}
@@ -131,8 +131,8 @@ function Row({
 }) {
   if (stacked) {
     return (
-      <div className="flex min-w-0 flex-col gap-1">
-        <dt className="text-muted-foreground text-xs font-medium tracking-wide uppercase [overflow-wrap:anywhere]">
+      <div className="flex w-full min-w-0 flex-col gap-1">
+        <dt className="text-muted-foreground min-w-0 text-xs font-medium tracking-wide break-words uppercase">
           {label}
         </dt>
         <dd className="m-0 flex min-w-0 flex-col items-start gap-0.5 text-left">
@@ -142,8 +142,8 @@ function Row({
     );
   }
   return (
-    <div className="flex items-start justify-between gap-3">
-      <dt className="text-muted-foreground max-w-[55%] pt-0.5 text-xs font-medium tracking-wide uppercase [overflow-wrap:anywhere]">
+    <div className="flex w-full min-w-0 items-start justify-between gap-3">
+      <dt className="text-muted-foreground min-w-0 max-w-[55%] pt-0.5 text-xs font-medium tracking-wide break-words uppercase">
         {label}
       </dt>
       <dd className="m-0 flex min-w-[40%] flex-1 flex-col items-end gap-0.5 text-right">
@@ -160,7 +160,7 @@ function FieldRow({
   field: IClearSigningDisplayField;
   chainId: EVMChainId | null;
 }) {
-  const stacked = shouldStack(field.label, field.address ? null : field.value);
+  const stacked = shouldStack(field.label, field.value);
   return (
     <Row label={field.label} stacked={stacked}>
       <FieldValue field={field} chainId={chainId} />
@@ -213,11 +213,11 @@ function FieldValue({
     }
     return (
       <span
-        className="flex max-w-full flex-wrap items-baseline gap-x-1 text-sm font-medium [overflow-wrap:anywhere]"
+        className="flex max-w-full min-w-0 items-baseline gap-x-1 text-sm font-medium"
         title={address}
       >
-        <span className="min-w-0">{field.value}</span>{" "}
-        <span className="text-muted-foreground font-mono text-xs">
+        <span className="min-w-0">{field.value}</span>
+        <span className="text-muted-foreground shrink-0 font-mono text-xs whitespace-nowrap">
           {truncateAddress(address)}
         </span>
       </span>
