@@ -7,6 +7,7 @@ import {
   type EVMChainId,
   type HexString,
   type RelayerTransactionId,
+  type UriString,
 } from "@1shotapi/ows-types";
 import type { IBlockchainProvider } from "@1shotapi/ows-wallet-utils";
 import {
@@ -2376,7 +2377,7 @@ export class TransactionUtils implements ITransactionUtils {
   }
 
   private async pollUntilTerminal(
-    relayerUrl: string,
+    relayerUrl: UriString,
     taskId: RelayerTransactionId,
   ): Promise<EVMTransactionHash> {
     let lastHash: EVMTransactionHash | undefined;

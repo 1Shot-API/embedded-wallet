@@ -4,8 +4,13 @@ import {
   EVMTransactionHash,
   HexString,
   RelayerTransactionIdSchema,
+  SolanaAddressUtils,
+  SolanaTransactionHash,
+  type Base64String,
   type EVMChainId,
   type RelayerTransactionId,
+  type SolanaChainId,
+  type SolanaMintAddress,
 } from "@1shotapi/ows-types";
 
 import type {
@@ -15,7 +20,14 @@ import type {
   IRelayerEstimateResult,
   IRelayerFeeData,
   IRelayerStatusResult,
+  ISolanaRelayerCapabilities,
+  ISolanaRelayerEstimateResult,
+  ISolanaRelayerSendParams,
+  ISolanaRelayerStatusResult,
 } from "../../interfaces/data/IOneshotRelayerRepository";
+import { RelayerRpcError } from "../../types/error/RelayerRpcError";
+import { makeSolanaLamports } from "../../types/primitives/SolanaLamports";
+
 
 type JsonRpcSuccess<T> = { jsonrpc: "2.0"; id: unknown; result: T };
 type JsonRpcFailure = {
@@ -24,9 +36,16 @@ type JsonRpcFailure = {
   error: { code: number; message: string; data?: unknown };
 };
 
-/** Public relayer JSON-RPC client (capabilities, fees, 7710 send/estimate/status). */
+/** How long Solana capabilities are reused before asking the relayer again. */
+const SOLANA_CAPABILITIES_TTL_MS = 5 * 60_000;
+
+/** Public relayer JSON-RPC client (capabilities, fees, send/estimate/status). */
 export class OneshotRelayerRepository implements IOneshotRelayerRepository {
   private readonly capabilitiesCache = new Map<string, IRelayerCapabilities>();
+  private readonly solanaCapabilitiesCache = new Map<
+    string,
+    { capabilities: ISolanaRelayerCapabilities; expiresAt: number }
+  >();
 
   async getCapabilities(
     relayerUrl: string,
@@ -205,6 +224,106 @@ export class OneshotRelayerRepository implements IOneshotRelayerRepository {
     };
   }
 
+  async getSolanaCapabilities(
+    relayerUrl: string,
+    chainId: SolanaChainId,
+  ): Promise<ISolanaRelayerCapabilities | null> {
+    const cacheKey = `${relayerEndpoint(relayerUrl)}:${chainId}`;
+    const cached = this.solanaCapabilitiesCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) return cached.capabilities;
+
+    const result = await this.postJsonRpc<
+      Record<string, RawSolanaCapability | undefined>
+    >(relayerUrl, "relayer_getCapabilities", [chainId]);
+    const entry = result[chainId];
+    // The relayer omits a Solana chain it does not sponsor.
+    if (!entry || entry.tokens.length === 0) return null;
+
+    const capabilities: ISolanaRelayerCapabilities = {
+      feePayer: SolanaAddressUtils.asAccountAddress(entry.feePayer),
+      tokens: entry.tokens.map((token) => ({
+        mint: SolanaAddressUtils.asMintAddress(token.mint),
+        symbol: token.symbol,
+        decimals: Number(token.decimals),
+        tokenProgram: SolanaAddressUtils.asProgramAddress(token.tokenProgram),
+        feeReceiverTokenAccount: SolanaAddressUtils.asAtaAddress(
+          token.feeReceiverTokenAccount,
+        ),
+      })),
+      limits: {
+        maxComputeUnitLimit: Number(entry.limits.maxComputeUnitLimit),
+        maxComputeUnitPrice: BigInt(entry.limits.maxComputeUnitPrice),
+        maxSignatures: Number(entry.limits.maxSignatures),
+      },
+    };
+    this.solanaCapabilitiesCache.set(cacheKey, {
+      capabilities,
+      expiresAt: Date.now() + SOLANA_CAPABILITIES_TTL_MS,
+    });
+    return capabilities;
+  }
+
+  async estimateSolanaTransaction(
+    relayerUrl: string,
+    chainId: SolanaChainId,
+    transaction: Base64String,
+    token?: SolanaMintAddress,
+  ): Promise<ISolanaRelayerEstimateResult> {
+    const result = await this.postJsonRpc<{
+      success: boolean;
+      feeLamports: string;
+      paymentTokenAddress: string;
+      requiredPaymentAmount: string;
+      context: string;
+      error?: string | null;
+    }>(relayerUrl, "relayer_estimateSolanaTransaction", {
+      chainId,
+      transaction,
+      ...(token ? { token } : {}),
+    });
+    return {
+      success: result.success,
+      feeLamports: makeSolanaLamports(BigInt(result.feeLamports)),
+      paymentToken: SolanaAddressUtils.asMintAddress(
+        result.paymentTokenAddress,
+      ),
+      requiredPaymentAmount: BigInt(result.requiredPaymentAmount),
+      context: result.context,
+      error: result.error ?? null,
+    };
+  }
+
+  async sendSolanaTransaction(
+    relayerUrl: string,
+    params: ISolanaRelayerSendParams,
+  ): Promise<RelayerTransactionId> {
+    const result = await this.postJsonRpc<string>(
+      relayerUrl,
+      "relayer_sendSolanaTransaction",
+      params,
+    );
+    return parseTaskId(result, "relayer_sendSolanaTransaction");
+  }
+
+  async getSolanaStatus(
+    relayerUrl: string,
+    taskId: RelayerTransactionId,
+  ): Promise<ISolanaRelayerStatusResult> {
+    const result = await this.postJsonRpc<{
+      status: number;
+      hash?: string;
+      message?: string;
+      receipt?: { transactionHash?: string };
+    }>(relayerUrl, "relayer_getStatus", { id: taskId, logs: false });
+    // Submitted carries `hash`; Confirmed carries `receipt.transactionHash`.
+    const signature = result.hash ?? result.receipt?.transactionHash;
+    return {
+      status: result.status as ISolanaRelayerStatusResult["status"],
+      signature: signature ? SolanaTransactionHash(signature) : undefined,
+      message: result.message,
+    };
+  }
+
   private async postJsonRpc<T>(
     relayerUrl: string,
     method: string,
@@ -239,8 +358,11 @@ export class OneshotRelayerRepository implements IOneshotRelayerRepository {
       | JsonRpcFailure;
 
     if ("error" in json && json.error) {
-      throw new Error(
-        `Relayer ${method} error ${json.error.code}: ${json.error.message}`,
+      throw new RelayerRpcError(
+        method,
+        json.error.code,
+        json.error.message,
+        json.error.data,
       );
     }
     if (!("result" in json)) {
@@ -258,6 +380,22 @@ function relayerEndpoint(relayerUrl: string): string {
 function chainIdToDecimal(chainId: EVMChainId): string {
   return BigInt(chainId).toString(10);
 }
+
+type RawSolanaCapability = {
+  feePayer: string;
+  tokens: Array<{
+    mint: string;
+    symbol: string;
+    decimals: number | string;
+    tokenProgram: string;
+    feeReceiverTokenAccount: string;
+  }>;
+  limits: {
+    maxComputeUnitLimit: number | string;
+    maxComputeUnitPrice: number | string;
+    maxSignatures: number | string;
+  };
+};
 
 type RawEstimateResult = {
   success: boolean;

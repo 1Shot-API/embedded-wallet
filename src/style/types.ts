@@ -33,6 +33,7 @@ export type {
   IStyleCopyGrantLiFiApprovePermission,
   IStyleCopyCancelDelegation,
   IStyleCopyRelayerSubmit,
+  IStyleCopyPaymentFee,
   IStyleCopyPasskeyPromptEntry,
   IStyleCopyPasskeyPrompt,
   IStyleCopyCredentialOffer,

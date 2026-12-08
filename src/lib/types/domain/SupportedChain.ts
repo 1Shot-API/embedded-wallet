@@ -1,4 +1,4 @@
-import type { OWSChainId } from "@1shotapi/ows-types";
+import { type OWSChainId, UriString } from "@1shotapi/ows-types";
 
 import type { EChainNetworkType } from "../enum/EChainNetworkType";
 
@@ -19,26 +19,26 @@ export class SupportedChain {
     public readonly chainId: OWSChainId,
     public readonly networkType: EChainNetworkType,
     /** Origin for public-relayer TX JSON-RPC (no trailing slash). */
-    public readonly relayerUrl: string,
+    public readonly relayerUrl: UriString,
     public readonly useRelayer: boolean,
     /** Vite-resolved URL for the chain logo asset. */
-    public readonly logoUrl: string,
+    public readonly logoUrl: UriString,
     public readonly enabled: boolean,
-    public readonly rpcUrl: string,
+    public readonly rpcUrl: UriString,
     public readonly label: string,
     /** Base URL for tx/address explorer links (no trailing slash). */
-    public readonly blockExplorerUrl: string,
+    public readonly blockExplorerUrl: UriString,
     public readonly cctpBridgeDestination: boolean,
     public readonly nativeCurrency: INativeCurrency,
     /** Higher weight sorts above peers within the same network type. */
     public readonly weight: number = 0,
   ) {}
 
-  public txExplorerUrl(transactionHash: string): string {
+  public txExplorerUrl(transactionHash: string): UriString {
     return SupportedChain.withExplorerPath(this.blockExplorerUrl, "tx", transactionHash);
   }
 
-  public addressExplorerUrl(address: string): string {
+  public addressExplorerUrl(address: string): UriString {
     return SupportedChain.withExplorerPath(
       this.blockExplorerUrl,
       "address",
@@ -51,11 +51,11 @@ export class SupportedChain {
     baseUrl: string,
     kind: "tx" | "address",
     id: string,
-  ): string {
+  ): UriString {
     const q = baseUrl.indexOf("?");
     if (q === -1) {
-      return `${baseUrl}/${kind}/${id}`;
+      return UriString(`${baseUrl}/${kind}/${id}`);
     }
-    return `${baseUrl.slice(0, q)}/${kind}/${id}${baseUrl.slice(q)}`;
+    return UriString(`${baseUrl.slice(0, q)}/${kind}/${id}${baseUrl.slice(q)}`);
   }
 }
