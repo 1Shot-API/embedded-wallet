@@ -1,15 +1,18 @@
 import { toKitPartialSigner } from "@1shotapi/ows-signer-utils";
 import {
+  Base64String,
   ConversionUtils,
   type EVMChainId,
   type SolanaAccountAddress,
   type SolanaChainId,
+  type SolanaTransactionHash,
   type TransactionHash,
   type UriString,
 } from "@1shotapi/ows-types";
 import {
   address,
   appendTransactionMessageInstructions,
+  createNoopSigner,
   createTransactionMessage,
   getBase64EncodedWireTransaction,
   pipe,
@@ -19,6 +22,7 @@ import {
   type Address,
   type Blockhash,
   type Instruction,
+  type TransactionSigner,
 } from "@solana/kit";
 
 import type {
@@ -28,6 +32,7 @@ import type {
 import type {
   ISolanaBridgeService,
   ISolanaCctpBridgeQuote,
+  ISolanaCctpBurnPlan,
   ISolanaCctpQuoteParams,
 } from "../../interfaces/business/ISolanaBridgeService";
 import type { ICCTPUtils } from "../../interfaces/business/utils/ICCTPUtils";
@@ -45,8 +50,8 @@ const POLL_MS = 3000;
 const MAX_POLL_ATTEMPTS = 400;
 
 /**
- * Solana → EVM CCTP via TokenMessengerMinterV2 + Iris Forwarding.
- * User pays SOL for the burn tx; no EIP-7710 relayer.
+ * Solana → EVM CCTP via TokenMessengerMinterV2 + Iris Forwarding. The burn is
+ * sent here with the user paying SOL, or built here for the 1Shot Relayer.
  */
 export class SolanaBridgeService implements ISolanaBridgeService {
   constructor(
@@ -102,10 +107,7 @@ export class SolanaBridgeService implements ISolanaBridgeService {
     };
   }
 
-  async execute(
-    quote: ISolanaCctpBridgeQuote,
-    onProgress?: (progress: ICctpPollProgress) => void,
-  ): Promise<ICctpBridgeResult> {
+  async burn(quote: ISolanaCctpBridgeQuote): Promise<SolanaTransactionHash> {
     const { sourceRoute, destRoute } = await this.requireRoute(
       quote.sourceChainId,
       quote.destChainId,
@@ -124,22 +126,13 @@ export class SolanaBridgeService implements ISolanaBridgeService {
       accountAddress: quote.owner,
     });
 
-    const mintRecipient = ConversionUtils.addressToSolanaPubkeyBytes(
-      quote.mintRecipient,
+    // The message account's keypair signs through its account entry.
+    const { instruction } = await this.depositForBurn(
+      quote,
+      kitSigner,
+      destRoute.domain,
+      fees,
     );
-
-    const { instruction, messageSentSigner } =
-      await this.cctpUtils.buildSolanaDepositForBurnWithHook({
-        owner: kitSigner,
-        ownerAddress: address(quote.owner) as Address,
-        usdcMint: address(quote.mint) as Address,
-        burnTokenAccount: address(quote.burnAta) as Address,
-        destinationDomain: destRoute.domain,
-        mintRecipient,
-        totalBurn: fees.totalBurn,
-        maxFee: fees.maxFee,
-        minFinalityThreshold: fees.minFinalityThreshold,
-      });
 
     const { blockhash, lastValidBlockHeight } =
       await this.solanaRpc.getLatestBlockhash(quote.sourceChainId);
@@ -162,15 +155,33 @@ export class SolanaBridgeService implements ISolanaBridgeService {
         ),
     );
 
-    void messageSentSigner;
-
     const signed = await signTransactionMessageWithSigners(message);
-    const wire = getBase64EncodedWireTransaction(signed);
-    const burnTxHash = await this.solanaRpc.sendRawTransaction(
+    return this.solanaRpc.sendRawTransaction(
       quote.sourceChainId,
-      wire,
+      Base64String(getBase64EncodedWireTransaction(signed)),
     );
+  }
 
+  async buildBurn(quote: ISolanaCctpBridgeQuote): Promise<ISolanaCctpBurnPlan> {
+    const { destRoute } = await this.requireRoute(
+      quote.sourceChainId,
+      quote.destChainId,
+    );
+    const { instruction, messageSentSigner } = await this.depositForBurn(
+      quote,
+      createNoopSigner(address(quote.owner)),
+      destRoute.domain,
+      quote,
+    );
+    return { instructions: [instruction], signers: [messageSentSigner] };
+  }
+
+  async awaitForwarding(
+    quote: ISolanaCctpBridgeQuote,
+    burnTxHash: SolanaTransactionHash,
+    onProgress?: (progress: ICctpPollProgress) => void,
+  ): Promise<ICctpBridgeResult> {
+    const sourceRoute = this.cctpUtils.requireRoute(quote.sourceChainId);
     const inFlight: ICctpInFlightBurn = {
       burnTxHash,
       sourceDomain: sourceRoute.domain,
@@ -218,6 +229,28 @@ export class SolanaBridgeService implements ISolanaBridgeService {
     }
 
     throw new Error("Timed out waiting for Circle to mint on the destination");
+  }
+
+  /** `owner` is the user: burn authority and payer of the message account's rent. */
+  private depositForBurn(
+    quote: ISolanaCctpBridgeQuote,
+    owner: TransactionSigner,
+    destinationDomain: ECircleDomainId,
+    fees: { totalBurn: bigint; maxFee: bigint; minFinalityThreshold: number },
+  ) {
+    return this.cctpUtils.buildSolanaDepositForBurnWithHook({
+      owner,
+      ownerAddress: address(quote.owner) as Address,
+      usdcMint: address(quote.mint) as Address,
+      burnTokenAccount: address(quote.burnAta) as Address,
+      destinationDomain,
+      mintRecipient: ConversionUtils.addressToSolanaPubkeyBytes(
+        quote.mintRecipient,
+      ),
+      totalBurn: fees.totalBurn,
+      maxFee: fees.maxFee,
+      minFinalityThreshold: fees.minFinalityThreshold,
+    });
   }
 
   private async fetchBurnFees(

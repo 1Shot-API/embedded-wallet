@@ -83,7 +83,14 @@ npm run dev:extension # Browser extension (side panel + EIP-1193 shim)
 | Create (`/create/`) | http://localhost:5174/create/ |
 | Test host | http://localhost:5173 |
 
-Passkeys need HTTPS — use the printed ngrok wallet URL as the host iframe source (`NGROK_DOMAIN` in `.env` is picked up by `dev:host`).
+**Passkeys need HTTPS on every layer, including locally.** Browsers treat `http://localhost` as trusted for some passkey operations but not all of them, so a plain-HTTP setup can load and look fine and then fail at account creation or login. The error shown in the wallet does not mention HTTPS.
+
+For any passkey flow:
+
+- **Wallet:** run `npm run dev` and use the printed ngrok HTTPS URL as the host iframe source (`NGROK_DOMAIN` in `.env` is picked up by `dev:host`).
+- **Host:** serve the page that embeds the wallet over HTTPS as well. See [host/README.md](host/README.md#https-passkeys) for the mkcert setup the test host uses.
+
+The `http://localhost` URLs above are fine for layout and styling work that never reaches a passkey prompt.
 
 By default Vite uses published `@1shotapi/ows-*` from `node_modules`. Unreleased ceremony UX (bottom sheet) lives in sibling `../prf-wallet` until `@1shotapi/ows-signer` / `ows-signer-utils` are published — then bump those versions in `package.json` and run `npm install`. For local testing before publish: run `npm run build` in `prf-wallet` (at least `packages/ows-signer-utils`), set `OWS_LOCAL_PACKAGES=1` in `.env`, and restart `npm run dev`. Vite aliases `@1shotapi/ows-signer-utils` from the sibling build and **pins** `@1shotapi/ows-types` / `ows-wallet-utils` to this repo’s `node_modules` (otherwise Node resolves types from `../prf-wallet` and the app fails to boot). Vite warns if the flag is set but sibling `dist/` is missing (falls back to npm). `tsconfig.json` resolves `@1shotapi/ows-signer-utils` from sibling `dist/` when present. Firefox often breaks on `/@fs/C:` module URLs — prefer Chrome for ngrok.
 
@@ -92,6 +99,8 @@ Style testing: use the **Style (configure RPC)** panel on the test host (`host/`
 ## Host integration
 
 Production iframe URL: **`https://wallet.1shotapi.com/`**
+
+Your page must be served over HTTPS, in local development too: on `http://localhost` the wallet loads but account creation fails at the passkey step. The test host in [`host/`](host/README.md#https-passkeys) is a working example of a local HTTPS setup.
 
 ```bash
 npm install @1shotapi/ows-provider
@@ -173,7 +182,7 @@ npm run preview       # preview production wallet build
 ```bash
 docker build -t oneshot-wallet .
 docker run --rm -p 8080:80 oneshot-wallet
-# open http://localhost:8080/
+# open http://localhost:8080/ (plain HTTP: passkey flows need HTTPS in front)
 # signer at http://localhost:8080/signer/
 ```
 

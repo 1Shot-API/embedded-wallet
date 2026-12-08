@@ -12,6 +12,7 @@ import {
   type OWSChainId,
   type SolanaChainId,
   type SolanaMintAddress,
+  type SolanaTransactionHash,
   type StoredCredential,
 } from "@1shotapi/ows-types";
 import {
@@ -45,6 +46,7 @@ import {
   LiFiUtils,
   PaymentTokenUtils,
   SolanaBridgeService,
+  SolanaRelayService,
   SolanaService,
   TransactionService,
 } from "../lib/implementations/business";
@@ -73,6 +75,8 @@ import {
   HostOriginProvider,
   AnalyticsBridge,
   runWithAnalytics,
+  SolanaRelayTxBuilder,
+  SolanaTxUtils,
 } from "../lib/implementations/utils";
 import type {
   IBridgeService,
@@ -80,6 +84,7 @@ import type {
   IClearSigningService,
   IDelegationService,
   ISolanaBridgeService,
+  ISolanaRelayService,
   ISolanaService,
   ITransactionService,
 } from "../lib/interfaces/business";
@@ -138,7 +143,10 @@ import {
 
 import { pushModal } from "./pushModal";
 import { useWalletSessionStore } from "./sessionStore";
-import { useWalletAssets } from "./useWalletAssets";
+import {
+  useWalletAssets,
+  type IAddSolanaTrackedAssetOptions,
+} from "./useWalletAssets";
 import { useWalletAuth } from "./useWalletAuth";
 import { useWalletBoot } from "./useWalletBoot";
 
@@ -203,6 +211,15 @@ const assetActivityRepository: IAssetActivityRepository =
   );
 const oneshotRelayerRepository: IOneshotRelayerRepository =
   new OneshotRelayerRepository();
+const solanaRelayService: ISolanaRelayService = new SolanaRelayService(
+  chainRepository,
+  oneshotRelayerRepository,
+  solanaRpc,
+  owsProvider,
+  new SolanaRelayTxBuilder(),
+  new SolanaTxUtils(),
+  transactionUtils,
+);
 const evmRepository: IEVMRepository = new EVMRepository(
   blockchainProvider,
   owsProvider,
@@ -321,6 +338,7 @@ export type WalletContextValue = {
   solanaBridgeService: ISolanaBridgeService;
   bitcoinService: IBitcoinService;
   solanaService: ISolanaService;
+  solanaRelayService: ISolanaRelayService;
   delegationService: IDelegationService;
   liFiUtils: ILiFiUtils;
   eventBus: IEventBus;
@@ -373,17 +391,22 @@ export type WalletContextValue = {
   addSolanaTrackedAsset: (
     chainId: SolanaChainId,
     mint: SolanaMintAddress,
-    options?: { createAtaIfMissing?: boolean },
+    options?: IAddSolanaTrackedAssetOptions,
   ) => Promise<TrackedAsset>;
   removeTrackedAsset: (
     chainId: KnownAssetChainId,
     address: KnownAssetAddress,
   ) => Promise<void>;
-  /** Close empty ATA on-chain and untrack (one RelayerAuth-prefetch sign). */
+  /**
+   * Close empty ATA on-chain and untrack (one RelayerAuth-prefetch sign).
+   * `closeAta` replaces the wallet's own SOL-fee close, e.g. to send it
+   * through the 1Shot Relayer.
+   */
   closeSolanaAtaAndUntrack: (
     chainId: SolanaChainId,
     mint: SolanaMintAddress,
     owner: SolanaAccountAddress,
+    closeAta?: () => Promise<SolanaTransactionHash>,
   ) => Promise<void>;
   getKnownAsset: (
     chainId: KnownAssetChainId,
@@ -665,6 +688,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     transactionService,
     bitcoinService,
     solanaService,
+    solanaRelayService,
     solanaRpc,
     paymentTokenUtils,
     delegationService,
@@ -1078,6 +1102,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       solanaBridgeService,
       bitcoinService,
       solanaService,
+      solanaRelayService,
       delegationService,
       liFiUtils,
       eventBus,

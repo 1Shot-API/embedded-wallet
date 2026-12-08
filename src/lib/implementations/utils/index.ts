@@ -6,6 +6,9 @@ export { EventBus } from "./EventBus";
 export { TransactionUtils } from "./TransactionUtils";
 export { HostOriginProvider } from "./HostOriginProvider";
 export { SIWEUtils } from "./SIWEUtils";
+export { SolanaSendRequirements } from "./SolanaSendRequirements";
+export { SolanaRelayTxBuilder } from "./SolanaRelayTxBuilder";
+export { SolanaTxUtils } from "./SolanaTxUtils";
 export {
   ChainDisplayUtils,
   type IChainCatalogSortable,

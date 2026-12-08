@@ -1,4 +1,5 @@
 ﻿import type {
+  Base64String,
   SolanaAccountAddress,
   SolanaATAAddress,
   SolanaChainId,
@@ -18,6 +19,8 @@ export interface ISolanaSimulateResult {
   /** Non-null when the RPC reports a simulation error. */
   err: unknown | null;
   logs?: string[];
+  /** Compute units the simulated transaction used, when the RPC reports it. */
+  unitsConsumed?: number;
 }
 
 export interface ISolanaTokenAccountBalance {
@@ -68,17 +71,35 @@ export interface ISolanaRpc {
   getLatestBlockhash(chainId: SolanaChainId): Promise<ISolanaBlockhash>;
 
   /**
+   * Smallest non-zero balance an account holding `dataLength` bytes may keep
+   * (0 for a plain wallet account).
+   */
+  getMinimumBalanceForRentExemption(
+    chainId: SolanaChainId,
+    dataLength: number,
+  ): Promise<SolanaLamports>;
+
+  /**
    * Prefight simulation. Prefer `sigVerify: false` so unsigned wires work
    * before the passkey ceremony.
    */
   simulateTransaction(
     chainId: SolanaChainId,
-    wireTransactionBase64: string,
+    transaction: Base64String,
   ): Promise<ISolanaSimulateResult>;
+
+  /**
+   * Network fee for a compiled message (Base64), or null when its blockhash
+   * has expired.
+   */
+  getFeeForMessage(
+    chainId: SolanaChainId,
+    message: Base64String,
+  ): Promise<SolanaLamports | null>;
 
   sendRawTransaction(
     chainId: SolanaChainId,
-    wireTransactionBase64: string,
+    transaction: Base64String,
   ): Promise<SolanaTransactionHash>;
 
   /** True when the account exists on-chain (data length &gt; 0). */

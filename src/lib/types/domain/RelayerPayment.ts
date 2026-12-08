@@ -12,7 +12,8 @@ export interface IRelayerPayment {
   paymentToken: EVMContractAddress;
   /** Human-readable payment-chain label for confirm UI. */
   paymentChainName: string;
-  balance: TokenAmount;
+  /** `null` when the wallet could not read `balanceOf`. */
+  balance: TokenAmount | null;
   decimals: number;
   symbol: string;
 }

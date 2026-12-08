@@ -21,7 +21,8 @@ export interface IPaymentTokenOption {
   symbol: string;
   name?: string;
   decimals: number;
-  balance: TokenAmount;
+  /** `null` when `balanceOf` failed. A known empty balance is `0n`. */
+  balance: TokenAmount | null;
   /** Chain this payment token lives on (fee ExactCalldata chain). */
   chainId: EVMChainId;
   chainName: string;
@@ -88,6 +89,7 @@ export interface ITransactionService {
     owner: EVMAccountAddress,
     work: ITransactionWork | ITransactionWork[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IPaymentQuote>;
 
   /** Unsigned fee quote for multi/single-chain EIP-7702 activation. */
@@ -108,6 +110,7 @@ export interface ITransactionService {
       work: ITransactionWork | ITransactionWork[];
     }[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IPaymentQuote>;
 
   /**

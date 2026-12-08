@@ -25,15 +25,21 @@ export function AddAssetView({ onClose }: IAddAssetViewProps) {
   const { balances: copy } = style.copy;
   const { addTrackedAsset } = useWallet();
   const chainId = useWalletSessionStore((state) => state.chainId);
+  const solanaAddress = useWalletSessionStore((state) => state.solanaAddress);
 
   const [addressInput, setAddressInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
-  if (ChainUtils.isSolanaChainId(chainId)) {
+  if (
+    ChainUtils.isSolanaChainId(chainId) &&
+    solanaAddress &&
+    solanaAddress !== "—"
+  ) {
     return (
       <SolanaAddAssetModal
         chainId={chainId}
+        owner={solanaAddress}
         onClose={onClose}
         onAdded={onClose}
       />

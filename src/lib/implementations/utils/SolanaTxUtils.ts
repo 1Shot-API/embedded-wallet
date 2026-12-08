@@ -1,6 +1,5 @@
 import {
   Base64String,
-  ConversionUtils,
   SolanaAccountAddress,
 } from "@1shotapi/ows-types";
 import {
@@ -163,13 +162,15 @@ export class SolanaTxUtils {
 
   /**
    * Build a base64 wire transaction from message bytes + optional user
-   * signature (null slots for unsigned simulation).
+   * signature (null slots for unsigned simulation). `otherSignatures` fills
+   * the slots of signers other than the user, by address.
    */
-  buildWireBase64(
+  buildWireTransaction(
     messageBytes: Uint8Array,
     userAddress: SolanaAccountAddress,
     signatureBytes: Uint8Array | null,
-  ): string {
+    otherSignatures: ReadonlyMap<Address, SignatureBytes> = new Map(),
+  ): Base64String {
     const compiled =
       getCompiledTransactionMessageDecoder().decode(messageBytes);
     const numSigners = compiled.header.numSignerAccounts;
@@ -181,7 +182,7 @@ export class SolanaTxUtils {
       if (key === userKey && signatureBytes) {
         signatures[key] = signatureBytes as SignatureBytes;
       } else {
-        signatures[key] = null;
+        signatures[key] = otherSignatures.get(key) ?? null;
       }
     }
 
@@ -189,12 +190,7 @@ export class SolanaTxUtils {
       messageBytes: messageBytes as unknown as TransactionMessageBytes,
       signatures,
     };
-    return getBase64EncodedWireTransaction(transaction);
-  }
-
-  /** Decode Branding wire base64 message payload to bytes. */
-  messageBytesFromBase64(encoded: string): Uint8Array {
-    return ConversionUtils.base64ToBytes(Base64String(encoded));
+    return Base64String(getBase64EncodedWireTransaction(transaction));
   }
 }
 

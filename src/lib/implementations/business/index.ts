@@ -4,6 +4,7 @@ export { BridgeService } from "./BridgeService";
 export { SolanaBridgeService } from "./SolanaBridgeService";
 export { BitcoinService } from "./BitcoinService";
 export { SolanaService } from "./SolanaService";
+export { SolanaRelayService } from "./SolanaRelayService";
 export { DelegationService } from "./DelegationService";
 export { TransactionUtils as BusinessTransactionUtils } from "./utils/TransactionUtils";
 export type { TransactionUtilsOptions as BusinessTransactionUtilsOptions } from "./utils/TransactionUtils";

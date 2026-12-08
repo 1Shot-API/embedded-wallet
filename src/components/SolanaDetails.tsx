@@ -7,7 +7,6 @@ import {
   XIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { formatUnits } from "viem";
 import { useShallow } from "zustand/react/shallow";
 
 import { Button } from "@/components/ui/button";
@@ -17,7 +16,6 @@ import { openSolanaBridge } from "../circle/openSolanaBridge";
 import { FormatUtils } from "../lib/implementations/utils/FormatUtils";
 import {
   isSolanaTrackedAsset,
-  type SolanaTrackedAsset,
   type TrackedAsset,
 } from "../lib/types/domain";
 import { EAssetType } from "../lib/types/enum/EAssetType";
@@ -36,6 +34,7 @@ import { ReceiveModal } from "./modals/ReceiveModal";
 import { SolanaAddAssetModal } from "./modals/SolanaAddAssetModal";
 import { SolanaSendModal } from "./modals/SolanaSendModal";
 import { SolanaSendSplModal } from "./modals/SolanaSendSplModal";
+import { SolanaCloseAccount } from "./SolanaCloseAccount";
 import { TransactionHistory } from "./TransactionHistory";
 
 const SOL_DECIMALS = 9;
@@ -74,7 +73,6 @@ export function SolanaDetails({ onActiveDetailChange }: ISolanaDetailsProps) {
     listTrackedAssets,
     requestBalanceRefresh,
     removeTrackedAsset,
-    closeSolanaAtaAndUntrack,
     getKnownAsset,
   } = useWallet();
   const { chainId, solanaAddress, unlocked, trackedAssetCount } =
@@ -256,42 +254,6 @@ export function SolanaDetails({ onActiveDetailChange }: ISolanaDetailsProps) {
     [hideDetail, refresh, removeTrackedAsset],
   );
 
-  const closeAtaAndRemove = useCallback(
-    async (asset: SolanaTrackedAsset) => {
-      if (!address) return;
-      setRemoveBusy(true);
-      setRemoveError(null);
-      try {
-        if (asset.balance !== null && asset.balance !== 0n) {
-          setRemoveError(solanaCopy.closeAtaMustEmptyError);
-          return;
-        }
-        await closeSolanaAtaAndUntrack(solChainId, asset.address, address);
-        hideDetail();
-        await refresh({ quiet: true });
-      } catch (err: unknown) {
-        const message =
-          err instanceof Error ? err.message : solanaCopy.closeAtaFailedError;
-        if (/empty|must be empty|balance/i.test(message)) {
-          setRemoveError(solanaCopy.closeAtaMustEmptyError);
-        } else {
-          setRemoveError(message);
-        }
-      } finally {
-        setRemoveBusy(false);
-      }
-    },
-    [
-      address,
-      closeSolanaAtaAndUntrack,
-      hideDetail,
-      refresh,
-      solChainId,
-      solanaCopy.closeAtaFailedError,
-      solanaCopy.closeAtaMustEmptyError,
-    ],
-  );
-
   useEffect(() => {
     if (!detail || detail.kind !== "spl") {
       setCanBridge(false);
@@ -317,10 +279,6 @@ export function SolanaDetails({ onActiveDetailChange }: ISolanaDetailsProps) {
         : null;
     const splBalanceEmpty = spl?.balance === 0n;
     const burnAta = spl?.ataAddress;
-    const rentLabel = formatUnits(
-      solanaService.estimateAtaRentLamports(),
-      SOL_DECIMALS,
-    );
     const detailSymbol = spl ? spl.symbol : solanaCopy.assetSymbol;
     const detailAmount = spl
       ? spl.balance === null
@@ -433,27 +391,30 @@ export function SolanaDetails({ onActiveDetailChange }: ISolanaDetailsProps) {
 
           {spl ? <TransactionHistory asset={spl} owner={address} /> : null}
 
-          {spl ? (
+          {spl && splBalanceEmpty && address ? (
             <div className="mt-2 flex flex-col items-center gap-3 pt-2">
-              {splBalanceEmpty ? (
-                <p className="text-muted-foreground m-0 text-center text-sm leading-relaxed">
-                  {solanaCopy.closeAtaBody.replace("{rent}", rentLabel)}
-                </p>
-              ) : (
-                <p className="text-muted-foreground m-0 text-center text-sm leading-relaxed">
-                  {solanaCopy.stopTrackingBody}
-                </p>
-              )}
+              <SolanaCloseAccount
+                key={spl.id}
+                chainId={solChainId}
+                owner={address}
+                asset={spl}
+                onClosed={() => {
+                  hideDetail();
+                  void refresh({ quiet: true });
+                }}
+              />
+            </div>
+          ) : spl ? (
+            <div className="mt-2 flex flex-col items-center gap-3 pt-2">
+              <p className="text-muted-foreground m-0 text-center text-sm leading-relaxed">
+                {solanaCopy.stopTrackingBody}
+              </p>
               <Button
                 type="button"
                 size="sm"
                 className="self-center"
                 disabled={!canAct || removeBusy}
                 onClick={() => {
-                  if (splBalanceEmpty) {
-                    void closeAtaAndRemove(spl);
-                    return;
-                  }
                   setRemoveBusy(true);
                   setRemoveError(null);
                   void stopTrackingSpl(spl)
@@ -467,11 +428,7 @@ export function SolanaDetails({ onActiveDetailChange }: ISolanaDetailsProps) {
                     .finally(() => setRemoveBusy(false));
                 }}
               >
-                {splBalanceEmpty
-                  ? removeBusy
-                    ? solanaCopy.closeAtaBusyLabel
-                    : solanaCopy.closeAtaLabel
-                  : solanaCopy.stopTrackingLabel}
+                {solanaCopy.stopTrackingLabel}
               </Button>
               {removeError ? (
                 <p className="text-destructive m-0 text-sm">{removeError}</p>
@@ -552,9 +509,10 @@ export function SolanaDetails({ onActiveDetailChange }: ISolanaDetailsProps) {
       >
         {balances.addLabel}
       </Button>
-      {addOpen ? (
+      {addOpen && address ? (
         <SolanaAddAssetModal
           chainId={solChainId}
+          owner={address}
           onClose={() => setAddOpen(false)}
           onAdded={() => {
             void refresh({ quiet: true });

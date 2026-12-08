@@ -94,11 +94,14 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       bodySign:
         "{domain} is requesting a signature on a Solana transaction. Signing does not submit it to the network.",
       bodySignAndSend:
-        "{domain} is requesting to sign and submit a Solana transaction. You pay network fees from this account.",
+        "{domain} is requesting to sign and submit a Solana transaction.",
       networkLabel: "Network",
       accountLabel: "Account",
       feePayerLabel: "Fee payer",
+      relayerFeePayerLabel: "Fee payer (1Shot Relayer)",
       instructionsLabel: "Instructions",
+      relayerFeeInstruction:
+        "Pay network fee: {fee} {symbol} → 1Shot Relayer (added by your wallet)",
       simulationWarning:
         "Simulation failed. The transaction may still fail on-chain.",
       durableNonceWarning:
@@ -348,6 +351,8 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       netReceivedLabel: "You receive",
       solNetworkFeeHint:
         "You pay SOL for the burn transaction and MessageSent account rent — not a relayer USDC fee.",
+      relayerRentHint:
+        "The 1Shot Relayer pays the network fee. You still pay a small amount of SOL as rent for the MessageSent account.",
       quotingLabel: "Fetching quote…",
       submittingLabel: "Submitting burn…",
       pollingLabel: "Waiting for destination mint…",
@@ -513,6 +518,30 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       signingMessage: "Approve with your passkey.",
       submittedMessage: "Submitted to the network.",
       waitingMessage: "Waiting for on-chain confirmation…",
+    },
+    paymentFee: {
+      title: "Network fee (1Shot Relayer)",
+      nativeTitle: "Network fee",
+      estimatedFeeLabel: "Est. fee:",
+      finalFeeLabel: "Final fee:",
+      payWithLabel: "Pay with",
+      selectTokenPlaceholder: "Select payment token",
+      paidOnNotice: "Paid on {chainLabel}",
+      tokenChainLabel: "on {chainLabel}",
+      payWithSummary: "Pay with {symbol} on {chainLabel}",
+      quoteFailedError: "Failed to quote fee",
+      quoteUpdatingLabel: "Updating…",
+      quoteValidLabel: "Quote good for {seconds}s",
+      insufficientTokenError:
+        "Not enough {symbol} to pay the network fee. Choose another option.",
+      amountPlusFeeError:
+        "The amount plus the {fee} {symbol} network fee is more than your balance. Lower the amount or use Max.",
+      blockedFormatNotice:
+        "This transaction's format can't be sponsored by the 1Shot Relayer, so the network fee is paid in {symbol}.",
+      blockedDurableNonceNotice:
+        "Durable-nonce transactions can't be sponsored by the 1Shot Relayer, so the network fee is paid in {symbol}.",
+      blockedTooLargeNotice:
+        "This transaction is too large for the 1Shot Relayer to sponsor, so the network fee is paid in {symbol}.",
     },
     passkeyPrompt: {
       unlock: {
@@ -753,6 +782,15 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       stopTrackingLabel: "Stop tracking",
       stopTrackingBody:
         "Hides this asset in the wallet. Your on-chain token account stays open until you close it.",
+      sendMaxLabel: "Max",
+      sendRecipientRentError:
+        "This address is new to Solana. Send at least {minimum} SOL to open it.",
+      sendSenderRentError:
+        "Solana wallets must keep at least {minimum} SOL or be emptied completely. Lower the amount or use Max.",
+      sendRequirementsLoadError:
+        "Couldn't check the recipient account. Try again.",
+      senderRentReserveError:
+        "This would leave less than Solana's {minimum} SOL minimum in your wallet. Add SOL and try again.",
     },
   },
   dark: false,

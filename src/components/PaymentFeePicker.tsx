@@ -6,15 +6,18 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatUnits } from "viem";
 
+import { samePaymentTokenAddress } from "../lib/implementations/business/utils/PaymentTokenUtils";
 import type {
   IPaymentQuote,
   IPaymentTokenOption,
   ITransactionWork,
 } from "../lib/interfaces/business";
 import type { IFinalRelayerFee } from "../lib/types/domain/RelayerSendUi";
+import { useStyle } from "../style/StyleProvider";
 import { useWallet } from "../wallet/WalletProvider";
 
 import { AssetIcon } from "./AssetIcon";
+import { PaymentFeeLayout } from "./PaymentFeeLayout";
 import { QuoteCountdown } from "./QuoteCountdown";
 import {
   Select,
@@ -77,11 +80,12 @@ function findTokenInList(
   return tokens.find(
     (token) =>
       (chainId === undefined || token.chainId === chainId) &&
-      token.address === address,
+      samePaymentTokenAddress(token.address, address),
   );
 }
 
 function PaymentTokenRow({ token }: { token: IPaymentTokenOption }) {
+  const copy = useStyle().style.copy.paymentFee;
   return (
     <span className="flex min-w-0 items-center gap-2">
       <AssetIcon
@@ -92,10 +96,12 @@ function PaymentTokenRow({ token }: { token: IPaymentTokenOption }) {
       />
       <span>{token.symbol}</span>
       <span className="text-muted-foreground truncate">
-        on {token.chainName}
+        {copy.tokenChainLabel.replace("{chainLabel}", token.chainName)}
       </span>
       <span className="text-muted-foreground">
-        ({formatUnits(token.balance, token.decimals)})
+        ({token.balance === null
+          ? "—"
+          : formatUnits(token.balance, token.decimals)})
       </span>
     </span>
   );
@@ -123,6 +129,7 @@ export function PaymentFeePicker({
   finalFee = null,
 }: IPaymentFeePickerProps) {
   const { transactionService, paymentTokenUtils } = useWallet();
+  const copy = useStyle().style.copy.paymentFee;
   const [preferredToken, setPreferredToken] = useState<
     EVMContractAddress | undefined
   >(undefined);
@@ -197,12 +204,13 @@ export function PaymentFeePicker({
   const stableWorkByChain = useMemo(() => workByChain, [workKey]);
 
   const fetchQuote = useCallback(
-    async (token?: EVMContractAddress) => {
+    async (token?: EVMContractAddress, tokenChainId?: EVMChainId) => {
       if (stableWorkByChain && stableWorkByChain.length > 0) {
         return transactionService.quotePaymentMultichain(
           ownerAddress,
           stableWorkByChain,
           token,
+          tokenChainId,
         );
       }
       if (!stableWork) {
@@ -213,6 +221,7 @@ export function PaymentFeePicker({
         ownerAddress,
         stableWork,
         token,
+        tokenChainId,
       );
     },
     [chainId, ownerAddress, transactionService, stableWork, stableWorkByChain],
@@ -220,7 +229,10 @@ export function PaymentFeePicker({
 
   const getNewQuote = useCallback(async (): Promise<string> => {
     try {
-      const next = await fetchQuote(preferredToken);
+      const next = await fetchQuote(
+        preferredToken,
+        preferredChainId ?? undefined,
+      );
       onQuoteChangeRef.current(next, null);
       setTokenOptions(next.tokens);
       return next.feeFormatted;
@@ -228,11 +240,11 @@ export function PaymentFeePicker({
       // Keep prior quote.tokens / tokenOptions so Pay with stays usable.
       onQuoteChangeRef.current(
         null,
-        err instanceof Error ? err.message : "Failed to quote fee",
+        err instanceof Error ? err.message : copy.quoteFailedError,
       );
       throw err;
     }
-  }, [fetchQuote, preferredToken]);
+  }, [copy.quoteFailedError, fetchQuote, preferredChainId, preferredToken]);
 
   async function onSelectToken(
     token: EVMContractAddress,
@@ -242,13 +254,13 @@ export function PaymentFeePicker({
     try {
       setPreferredToken(token);
       setPreferredChainId(tokenChainId);
-      const next = await fetchQuote(token);
+      const next = await fetchQuote(token, tokenChainId);
       onQuoteChange(next, null);
       setTokenOptions(next.tokens);
     } catch (err: unknown) {
       onQuoteChange(
         null,
-        err instanceof Error ? err.message : "Failed to quote fee",
+        err instanceof Error ? err.message : copy.quoteFailedError,
       );
     } finally {
       setSelectBusy(false);
@@ -286,7 +298,7 @@ export function PaymentFeePicker({
     quote,
   ]);
 
-  const feeLabel = isFinal ? "Final fee:" : "Est. fee:";
+  const feeLabel = isFinal ? copy.finalFeeLabel : copy.estimatedFeeLabel;
   const feeDisplay = isFinal ? finalFee.feeFormatted : null;
   const selectValue = selectedToken
     ? paymentTokenKey(selectedToken)
@@ -311,21 +323,17 @@ export function PaymentFeePicker({
         : null;
 
   return (
-    <div className="mt-4 flex flex-col gap-2 border-t pt-3">
-      <p className="text-muted-foreground text-[0.8rem] font-medium">
-        Network fee (1Shot Relayer)
-      </p>
-      {error ? (
-        <p className="text-destructive text-sm">{error}</p>
-      ) : null}
-      {paidOnLabel ? (
-        <p className="text-muted-foreground text-[0.8rem]">
-          Paid on {paidOnLabel}
-        </p>
-      ) : null}
-      <p className="flex flex-wrap items-center gap-2 text-sm">
-        <span>{feeLabel}</span>
-        <span className="inline-flex flex-wrap items-center gap-1.5">
+    <PaymentFeeLayout
+      title={copy.title}
+      error={error}
+      notice={
+        paidOnLabel
+          ? copy.paidOnNotice.replace("{chainLabel}", paidOnLabel)
+          : null
+      }
+      feeLabel={feeLabel}
+      fee={
+        <>
           {isFinal ? (
             <span>{feeDisplay}</span>
           ) : (
@@ -346,11 +354,11 @@ export function PaymentFeePicker({
               {selectedToken.symbol}
             </>
           ) : null}
-        </span>
-      </p>
-      {showTokenSelect ? (
-        <div className="text-muted-foreground flex flex-col gap-1 text-[0.8rem]">
-          <span>Pay with</span>
+        </>
+      }
+      payWithLabel={showTokenSelect ? copy.payWithLabel : undefined}
+      payWith={
+        showTokenSelect ? (
           <Select
             value={selectValue || undefined}
             disabled={isLoading}
@@ -361,7 +369,7 @@ export function PaymentFeePicker({
             }}
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select payment token">
+              <SelectValue placeholder={copy.selectTokenPlaceholder}>
                 {selectedToken ? <PaymentTokenRow token={selectedToken} /> : null}
               </SelectValue>
             </SelectTrigger>
@@ -370,21 +378,21 @@ export function PaymentFeePicker({
                 <SelectItem
                   key={paymentTokenKey(token)}
                   value={paymentTokenKey(token)}
-                  disabled={token.balance <= 0n}
+                  disabled={token.balance !== null && token.balance <= 0n}
                 >
                   <PaymentTokenRow token={token} />
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-        </div>
-      ) : isFinal && selectedToken ? (
-        <div className="text-muted-foreground text-[0.8rem]">
+        ) : isFinal && selectedToken ? (
           <span>
-            Pay with {selectedToken.symbol} on {selectedToken.chainName}
+            {copy.payWithSummary
+              .replace("{symbol}", selectedToken.symbol)
+              .replace("{chainLabel}", selectedToken.chainName)}
           </span>
-        </div>
-      ) : null}
-    </div>
+        ) : null
+      }
+    />
   );
 }

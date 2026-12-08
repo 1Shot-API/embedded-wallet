@@ -2,10 +2,13 @@ import type {
   EVMAccountAddress,
   EVMChainId,
   SolanaAccountAddress,
+  SolanaATAAddress,
   SolanaChainId,
   SolanaMintAddress,
+  SolanaTransactionHash,
   TransactionHash,
 } from "@1shotapi/ows-types";
+import type { Instruction, KeyPairSigner } from "@solana/kit";
 
 import type { KnownAsset } from "../../types/domain/KnownAsset";
 import type { SupportedChain } from "../../types/domain/SupportedChain";
@@ -25,7 +28,7 @@ export interface ISolanaCctpQuoteParams {
   /** Source USDC mint (catalog). */
   mint: SolanaMintAddress;
   /** Owner USDC ATA (must exist / be tracked). */
-  burnAta: import("@1shotapi/ows-types").SolanaATAAddress;
+  burnAta: SolanaATAAddress;
 }
 
 export interface ISolanaCctpBridgeQuote {
@@ -36,7 +39,7 @@ export interface ISolanaCctpBridgeQuote {
   owner: SolanaAccountAddress;
   mintRecipient: EVMAccountAddress;
   mint: SolanaMintAddress;
-  burnAta: import("@1shotapi/ows-types").SolanaATAAddress;
+  burnAta: SolanaATAAddress;
   sourceUsdc: KnownAsset;
   destChain: SupportedChain;
   minFinalityThreshold: number;
@@ -47,17 +50,43 @@ export interface ISolanaCctpBridgeQuote {
   netReceivedAtoms: bigint;
 }
 
+/** The burn of a quote, for a transaction the relayer sponsors. */
+export interface ISolanaCctpBurnPlan {
+  instructions: readonly Instruction[];
+  /** The one-time account Circle's message is written to; it must sign. */
+  signers: readonly KeyPairSigner[];
+}
+
 /**
- * Solana → EVM CCTP V2 USDC bridge: burn via Alchemy/Kit (no relayer),
- * Circle Forwarding mints on the EVM destination.
+ * Solana → EVM CCTP V2 USDC bridge: the user burns USDC on Solana (paying the
+ * network fee in SOL, or the 1Shot Relayer in a token), and Circle Forwarding
+ * mints on the EVM destination.
  */
 export interface ISolanaBridgeService {
   listDestinations(sourceChainId: SolanaChainId): Promise<SupportedChain[]>;
 
   quote(params: ISolanaCctpQuoteParams): Promise<ISolanaCctpBridgeQuote>;
 
-  execute(
+  /**
+   * Sign and send the burn with the user paying the SOL network fee. Resolves
+   * once it is submitted; follow with `awaitForwarding`.
+   */
+  burn(quote: ISolanaCctpBridgeQuote): Promise<SolanaTransactionHash>;
+
+  /**
+   * The burn at the quote's fees, for a transaction the relayer sponsors.
+   * Nothing is signed. The owner still pays the rent of Circle's message
+   * account in SOL.
+   */
+  buildBurn(quote: ISolanaCctpBridgeQuote): Promise<ISolanaCctpBurnPlan>;
+
+  /**
+   * Record a submitted burn (so it can be resumed) and wait for Circle to
+   * mint on the destination.
+   */
+  awaitForwarding(
     quote: ISolanaCctpBridgeQuote,
+    burnTxHash: SolanaTransactionHash,
     onProgress?: (progress: ICctpPollProgress) => void,
   ): Promise<ICctpBridgeResult>;
 

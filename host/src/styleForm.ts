@@ -133,6 +133,8 @@ export interface IStyleFormState {
   solanaTxSignAndSendLabel: string;
   solanaTxSigningHint: string;
   solanaTxSubmittingHint: string;
+  solanaTxRelayerFeePayerLabel: string;
+  solanaTxRelayerFeeInstruction: string;
 
   // Text — SIWS
   siwsTitle: string;
@@ -232,6 +234,327 @@ export interface IStyleFormState {
   cctpBridgeCancel: string;
   cctpBridgeBack: string;
   cctpBridgeSentTitle: string;
+  paymentFeeTitle: string;
+  paymentFeeNativeTitle: string;
+  paymentFeeEstimatedFeeLabel: string;
+  paymentFeeFinalFeeLabel: string;
+  paymentFeePayWithLabel: string;
+  paymentFeeSelectTokenPlaceholder: string;
+  paymentFeePaidOnNotice: string;
+  paymentFeeTokenChainLabel: string;
+  paymentFeePayWithSummary: string;
+  paymentFeeQuoteFailedError: string;
+  paymentFeeQuoteUpdatingLabel: string;
+  paymentFeeQuoteValidLabel: string;
+  paymentFeeInsufficientTokenError: string;
+  paymentFeeAmountPlusFeeError: string;
+  paymentFeeBlockedFormatNotice: string;
+  paymentFeeBlockedDurableNonceNotice: string;
+  paymentFeeBlockedTooLargeNotice: string;
+  solanaBridgeTitle: string;
+  solanaBridgeBody: string;
+  solanaBridgeConfirmTitle: string;
+  solanaBridgeConfirmBody: string;
+  solanaBridgeAmountLabel: string;
+  solanaBridgeAmountPlaceholder: string;
+  solanaBridgeSourceChainLabel: string;
+  solanaBridgeDestinationLabel: string;
+  solanaBridgeDestinationPlaceholder: string;
+  solanaBridgeSpeedLabel: string;
+  solanaBridgeSpeedFastLabel: string;
+  solanaBridgeSpeedSlowLabel: string;
+  solanaBridgeRecipientLabel: string;
+  solanaBridgeRecipientHint: string;
+  solanaBridgeEvmRecipientPlaceholder: string;
+  solanaBridgeInvalidEvmRecipientError: string;
+  solanaBridgeGetQuoteLabel: string;
+  solanaBridgeConfirmLabel: string;
+  solanaBridgeCancelLabel: string;
+  solanaBridgeBackLabel: string;
+  solanaBridgeRetryLabel: string;
+  solanaBridgeTransferAmountLabel: string;
+  solanaBridgeForwardFeeLabel: string;
+  solanaBridgeProtocolFeeLabel: string;
+  solanaBridgeTotalBurnLabel: string;
+  solanaBridgeNetReceivedLabel: string;
+  solanaBridgeSolNetworkFeeHint: string;
+  solanaBridgeRelayerRentHint: string;
+  solanaBridgeQuotingLabel: string;
+  solanaBridgeSubmittingLabel: string;
+  solanaBridgePollingLabel: string;
+  solanaBridgeSourceHashLabel: string;
+  solanaBridgeDestHashLabel: string;
+  solanaBridgeSuccessTitle: string;
+  solanaBridgeSuccessBody: string;
+  solanaBridgeQuoteFailedError: string;
+  solanaBridgeSubmitFailedError: string;
+  solanaBridgeTimeoutError: string;
+  solanaBridgeInsufficientBalanceError: string;
+  solanaBridgeInvalidAmountError: string;
+  solanaBridgeNoDestinationError: string;
+  solanaBridgeViewOnExplorerLabel: string;
+  solanaBridgeDoneLabel: string;
+  relayerSubmitFinalFeeNotice: string;
+  relayerSubmitSigningMessage: string;
+  relayerSubmitSubmittedMessage: string;
+  relayerSubmitWaitingMessage: string;
+  passkeyNameFieldLabel: string;
+  passkeyNamePlaceholder: string;
+  passkeyNameEmptyError: string;
+  passkeyNameTermsOfServiceUrl: string;
+  passkeyNamePrivacyPolicyUrl: string;
+  sendTransactionAccountLabel: string;
+  sendTransactionContractLabel: string;
+  sendTransactionContractCreationLabel: string;
+  sendTransactionValueLabel: string;
+  sendTransactionDataLabel: string;
+  sendTransactionChainLabel: string;
+  confirmTransferAmountLabel: string;
+  confirmTransferTokenLabel: string;
+  confirmTransferReceiverLabel: string;
+  confirmTransferChainLabel: string;
+  transferTokensBody: string;
+  transferTokensAmountLabel: string;
+  transferTokensAmountPlaceholder: string;
+  transferTokensRecipientLabel: string;
+  transferTokensRecipientPlaceholder: string;
+  transferTokensScanQrLabel: string;
+  transferTokensInvalidAmountError: string;
+  transferTokensInsufficientBalanceError: string;
+  transferTokensInvalidAddressError: string;
+  transferTokensSendFailedError: string;
+  transferTokensSentBody: string;
+  transferTokensHashLabel: string;
+  transferTokensCopyHashLabel: string;
+  transferTokensHashCopiedLabel: string;
+  transferTokensHashCopyFailedLabel: string;
+  sendNativeTokenBody: string;
+  sendNativeTokenAmountLabel: string;
+  sendNativeTokenAmountPlaceholder: string;
+  sendNativeTokenRecipientLabel: string;
+  sendNativeTokenRecipientPlaceholder: string;
+  sendNativeTokenScanQrLabel: string;
+  sendNativeTokenFeeEstimatingLabel: string;
+  sendNativeTokenFeeEstimateFailedError: string;
+  sendNativeTokenYouSendLabel: string;
+  sendNativeTokenTheyReceiveLabel: string;
+  sendNativeTokenInvalidAmountError: string;
+  sendNativeTokenInsufficientBalanceError: string;
+  sendNativeTokenInvalidAddressError: string;
+  sendNativeTokenSendFailedError: string;
+  cctpBridgeAmountLabel: string;
+  cctpBridgeAmountPlaceholder: string;
+  cctpBridgeSourceChainLabel: string;
+  cctpBridgeDestinationLabel: string;
+  cctpBridgeDestinationPlaceholder: string;
+  cctpBridgeSpeedLabel: string;
+  cctpBridgeSpeedFastLabel: string;
+  cctpBridgeSpeedSlowLabel: string;
+  cctpBridgeRecipientLabel: string;
+  cctpBridgeRecipientHint: string;
+  cctpBridgeSolanaRecipientPlaceholder: string;
+  cctpBridgeSolanaRecipientHint: string;
+  cctpBridgeInvalidSolanaRecipientError: string;
+  cctpBridgeRetryLabel: string;
+  cctpBridgeTransferAmountLabel: string;
+  cctpBridgeForwardFeeLabel: string;
+  cctpBridgeProtocolFeeLabel: string;
+  cctpBridgeCctpFeeLabel: string;
+  cctpBridgeRelayerFeeLabel: string;
+  cctpBridgeTotalBurnLabel: string;
+  cctpBridgeNetReceivedLabel: string;
+  cctpBridgeQuotingLabel: string;
+  cctpBridgeSubmittingLabel: string;
+  cctpBridgePollingLabel: string;
+  cctpBridgeSourceHashLabel: string;
+  cctpBridgeDestHashLabel: string;
+  cctpBridgeSuccessBody: string;
+  cctpBridgeQuoteFailedError: string;
+  cctpBridgeSubmitFailedError: string;
+  cctpBridgeTimeoutError: string;
+  cctpBridgeInsufficientBalanceError: string;
+  cctpBridgeInvalidAmountError: string;
+  cctpBridgeNoDestinationError: string;
+  cctpBridgeViewOnExplorerLabel: string;
+  cctpBridgeDoneLabel: string;
+  grantExecutionPermissionBody: string;
+  grantExecutionPermissionHostLabel: string;
+  grantExecutionPermissionToLabel: string;
+  grantExecutionPermissionChainLabel: string;
+  grantExecutionPermissionPermissionTypeLabel: string;
+  grantExecutionPermissionTokenLabel: string;
+  grantExecutionPermissionPeriodAmountLabel: string;
+  grantExecutionPermissionPeriodAmountPlaceholder: string;
+  grantExecutionPermissionPeriodDurationLabel: string;
+  grantExecutionPermissionPeriodDurationPlaceholder: string;
+  grantExecutionPermissionPeriodDurationHint: string;
+  grantExecutionPermissionStartLabel: string;
+  grantExecutionPermissionEndLabel: string;
+  grantExecutionPermissionMemoLabel: string;
+  grantExecutionPermissionMemoPlaceholder: string;
+  grantExecutionPermissionInvalidAmountError: string;
+  grantExecutionPermissionInvalidDurationError: string;
+  grantExecutionPermissionNextLabel: string;
+  grantExecutionPermissionAppendedCaveatKindLabel: string;
+  grantKitScopeTermsErc20TransferKindLabel: string;
+  grantKitScopeTermsErc20StreamingKindLabel: string;
+  grantKitScopeTermsNativeTransferKindLabel: string;
+  grantKitScopeTermsNativeStreamingKindLabel: string;
+  grantKitScopeTermsNativePeriodTransferKindLabel: string;
+  grantKitScopeTermsErc721TransferKindLabel: string;
+  grantKitScopeTermsOwnershipTransferKindLabel: string;
+  grantKitScopeTermsFunctionCallKindLabel: string;
+  grantKitScopeTermsTokenLabel: string;
+  grantKitScopeTermsMaxAmountLabel: string;
+  grantKitScopeTermsStreamDurationLabel: string;
+  grantKitScopeTermsAmountPerPeriodLabel: string;
+  grantKitScopeTermsResetPeriodLabel: string;
+  grantKitScopeTermsStartsLabel: string;
+  grantKitScopeTermsNftContractLabel: string;
+  grantKitScopeTermsTokenIdLabel: string;
+  grantKitScopeTermsContractLabel: string;
+  grantKitScopeTermsNewOwnerLabel: string;
+  grantKitScopeTermsNewOwnerAnyLabel: string;
+  grantKitScopeTermsAllowedContractsLabel: string;
+  grantKitScopeTermsAllowedFunctionsLabel: string;
+  grantKitScopeTermsMaxValueLabel: string;
+  grantKitScopeTermsPinnedParametersLabel: string;
+  grantLiFiSwapPermissionTitle: string;
+  grantLiFiSwapPermissionBody: string;
+  grantLiFiSwapPermissionQuoteNote: string;
+  grantLiFiSwapPermissionPermissionKindLabel: string;
+  grantLiFiSwapPermissionAmountLabel: string;
+  grantLiFiSwapPermissionTransferWindowLabel: string;
+  grantLiFiSwapPermissionEndLabel: string;
+  grantLiFiSwapPermissionViewOnExplorerLabel: string;
+  grantLiFiSwapPermissionHostLabel: string;
+  grantLiFiSwapPermissionToLabel: string;
+  grantLiFiSwapPermissionChainLabel: string;
+  grantLiFiSwapPermissionPermissionTypeLabel: string;
+  grantLiFiSwapPermissionTokenLabel: string;
+  grantLiFiSwapPermissionPeriodAmountLabel: string;
+  grantLiFiSwapPermissionPeriodAmountPlaceholder: string;
+  grantLiFiSwapPermissionPeriodDurationLabel: string;
+  grantLiFiSwapPermissionPeriodDurationPlaceholder: string;
+  grantLiFiSwapPermissionPeriodDurationHint: string;
+  grantLiFiSwapPermissionStartLabel: string;
+  grantLiFiSwapPermissionSlippageLabel: string;
+  grantLiFiSwapPermissionSlippageHint: string;
+  grantLiFiSwapPermissionLifiDiamondLabel: string;
+  grantLiFiSwapPermissionQuoteSignerLabel: string;
+  grantLiFiSwapPermissionOutputAssetLabel: string;
+  grantLiFiSwapPermissionOutputRecipientLabel: string;
+  grantLiFiSwapPermissionDestinationChainLabel: string;
+  grantLiFiSwapPermissionMemoLabel: string;
+  grantLiFiSwapPermissionMemoPlaceholder: string;
+  grantLiFiSwapPermissionInvalidAmountError: string;
+  grantLiFiSwapPermissionInvalidDurationError: string;
+  grantLiFiSwapPermissionInvalidSlippageError: string;
+  grantLiFiSwapPermissionRejectLabel: string;
+  grantLiFiSwapPermissionNextLabel: string;
+  grantLiFiSwapPermissionGrantLabel: string;
+  grantLiFiApprovePermissionTitle: string;
+  grantLiFiApprovePermissionBody: string;
+  grantLiFiApprovePermissionPermissionKindLabel: string;
+  grantLiFiApprovePermissionViewOnExplorerLabel: string;
+  grantLiFiApprovePermissionHostLabel: string;
+  grantLiFiApprovePermissionToLabel: string;
+  grantLiFiApprovePermissionChainLabel: string;
+  grantLiFiApprovePermissionPermissionTypeLabel: string;
+  grantLiFiApprovePermissionTokenLabel: string;
+  grantLiFiApprovePermissionSpenderLabel: string;
+  grantLiFiApprovePermissionMemoLabel: string;
+  grantLiFiApprovePermissionMemoPlaceholder: string;
+  grantLiFiApprovePermissionRejectLabel: string;
+  grantLiFiApprovePermissionNextLabel: string;
+  grantLiFiApprovePermissionGrantLabel: string;
+  cancelDelegationBody: string;
+  cancelDelegationHostLabel: string;
+  cancelDelegationChainLabel: string;
+  cancelDelegationSigningMessage: string;
+  cancelDelegationWaitingMessage: string;
+  passkeyPromptUnlockBody: string;
+  passkeyPromptCreateBody: string;
+  passkeyPromptSignBody: string;
+  passkeyPromptEncryptBody: string;
+  passkeyPromptDecryptBody: string;
+  passkeyPromptRelayerAuthBody: string;
+  passkeyPromptWalletUpgradeTitle: string;
+  passkeyPromptWalletUpgradeBody: string;
+  passkeyPromptApproveTransactionTitle: string;
+  passkeyPromptApproveTransactionBody: string;
+  passkeyPromptAdjustFeeTitle: string;
+  passkeyPromptAdjustFeeBody: string;
+  passkeyPromptBackupBody: string;
+  passkeyPromptExportPrivateKeyBody: string;
+  credentialOfferOfferedHeading: string;
+  credentialOfferPasskeyNote: string;
+  credentialPresentationCredentialDetail: string;
+  credentialPresentationClaimsHeading: string;
+  credentialPresentationPasskeyNote: string;
+  credentialsLoadingBody: string;
+  credentialsLoadFailedError: string;
+  credentialsRefreshFailedError: string;
+  credentialsNotFoundError: string;
+  credentialsOpenFailedError: string;
+  credentialsTypeColumn: string;
+  credentialsIssuerColumn: string;
+  credentialsIssuedColumn: string;
+  credentialsDetailFallbackTitle: string;
+  credentialsIssuerLabel: string;
+  credentialsFormatLabel: string;
+  credentialsIssuedLabel: string;
+  credentialsValidUntilLabel: string;
+  credentialsIdLabel: string;
+  credentialsClaimsLoading: string;
+  credentialsClaimsEmpty: string;
+  delegationsLoadingBody: string;
+  delegationsLoadFailedError: string;
+  delegationsRefreshFailedError: string;
+  delegationsCancelFailedError: string;
+  delegationsNotFoundError: string;
+  delegationsPeriodSummary: string;
+  delegationsPermissionSummary: string;
+  delegationsSwapSummary: string;
+  delegationsApproveSummary: string;
+  balancesEmptyCountLabel: string;
+  balancesCountLabel: string;
+  balancesAddLabel: string;
+  balancesLoadingBody: string;
+  balancesEmptyBody: string;
+  balancesLoadFailedError: string;
+  balancesRefreshFailedError: string;
+  balancesAddFailedError: string;
+  balancesInvalidAddressError: string;
+  balancesAssetColumn: string;
+  balancesChainColumn: string;
+  balancesBalanceColumn: string;
+  balancesViewLabel: string;
+  balancesCloseLabel: string;
+  balancesAddDialogTitle: string;
+  balancesAddDialogBody: string;
+  balancesAddressLabel: string;
+  balancesAddressPlaceholder: string;
+  balancesAddDialogCancelLabel: string;
+  balancesAddDialogSubmitLabel: string;
+  balancesAddConfirmTitle: string;
+  balancesAddConfirmBody: string;
+  balancesAddConfirmRejectLabel: string;
+  balancesAddConfirmAcceptLabel: string;
+  balancesBalanceUnavailable: string;
+  balancesBalanceNonErc20: string;
+  exportPrivateKeyCloseLabel: string;
+  exportPrivateKeyCancelledError: string;
+  exportPrivateKeyFailedError: string;
+  importPrivateKeyCloseLabel: string;
+  importPrivateKeyImportingBody: string;
+  importPrivateKeyCancelledError: string;
+  importPrivateKeyInvalidKeyError: string;
+  importPrivateKeyFailedError: string;
+  advancedOptionsOnboardingLabel: string;
+  advancedOptionsExportLabel: string;
+  advancedOptionsImportLabel: string;
+  advancedOptionsCloseLabel: string;
 
   // Text — Confirm transfer (host ERC-20)
   confirmTransferTitle: string;
@@ -362,6 +685,11 @@ export interface IStyleFormState {
   solanaCloseAtaFailedError: string;
   solanaStopTrackingLabel: string;
   solanaStopTrackingBody: string;
+  solanaSendMaxLabel: string;
+  solanaSendRecipientRentError: string;
+  solanaSendSenderRentError: string;
+  solanaSendRequirementsLoadError: string;
+  solanaSenderRentReserveError: string;
 }
 
 /** Catalog options for the Allowed chains configurator (matches HardcodedChainRepository). */
@@ -490,7 +818,7 @@ export const ACME_PRESET: IStyleFormState = {
   solanaTxBodySign:
     "{domain} is requesting a signature on a Solana transaction. Signing does not submit it to the network.",
   solanaTxBodySignAndSend:
-    "{domain} is requesting to sign and submit a Solana transaction. You pay network fees from this account.",
+    "{domain} is requesting to sign and submit a Solana transaction.",
   solanaTxNetworkLabel: "Network",
   solanaTxAccountLabel: "Account",
   solanaTxFeePayerLabel: "Fee payer",
@@ -500,6 +828,9 @@ export const ACME_PRESET: IStyleFormState = {
   solanaTxSignAndSendLabel: "Confirm",
   solanaTxSigningHint: "Confirm in the signing panel…",
   solanaTxSubmittingHint: "Submitting to the network…",
+  solanaTxRelayerFeePayerLabel: "Fee payer (1Shot Relayer)",
+  solanaTxRelayerFeeInstruction:
+    "Pay network fee: {fee} {symbol} → 1Shot Relayer (added by your wallet)",
   siwsTitle: "Sign-in request",
   siwsBody:
     "{domain} is requesting to sign in with your Solana account. This will not spend tokens or change on-chain balances.",
@@ -587,6 +918,371 @@ export const ACME_PRESET: IStyleFormState = {
   cctpBridgeCancel: "Cancel",
   cctpBridgeBack: "Back",
   cctpBridgeSentTitle: "Bridge complete",
+  paymentFeeTitle: "Network fee (1Shot Relayer)",
+  paymentFeeNativeTitle: "Network fee",
+  paymentFeeEstimatedFeeLabel: "Est. fee:",
+  paymentFeeFinalFeeLabel: "Final fee:",
+  paymentFeePayWithLabel: "Pay with",
+  paymentFeeSelectTokenPlaceholder: "Select payment token",
+  paymentFeePaidOnNotice: "Paid on {chainLabel}",
+  paymentFeeTokenChainLabel: "on {chainLabel}",
+  paymentFeePayWithSummary: "Pay with {symbol} on {chainLabel}",
+  paymentFeeQuoteFailedError: "Failed to quote fee",
+  paymentFeeQuoteUpdatingLabel: "Updating…",
+  paymentFeeQuoteValidLabel: "Quote good for {seconds}s",
+  paymentFeeInsufficientTokenError:
+    "Not enough {symbol} to pay the network fee. Choose another option.",
+  paymentFeeAmountPlusFeeError:
+    "The amount plus the {fee} {symbol} network fee is more than your balance. Lower the amount or use Max.",
+  paymentFeeBlockedFormatNotice:
+    "This transaction's format can't be sponsored by the 1Shot Relayer, so the network fee is paid in {symbol}.",
+  paymentFeeBlockedDurableNonceNotice:
+    "Durable-nonce transactions can't be sponsored by the 1Shot Relayer, so the network fee is paid in {symbol}.",
+  paymentFeeBlockedTooLargeNotice:
+    "This transaction is too large for the 1Shot Relayer to sponsor, so the network fee is paid in {symbol}.",
+  solanaBridgeTitle: "Bridge USDC",
+  solanaBridgeBody:
+    "Send USDC from Solana to an EVM network. You pay SOL for the burn transaction; Circle mints on the destination.",
+  solanaBridgeConfirmTitle: "Confirm bridge",
+  solanaBridgeConfirmBody:
+    "Review the quote, then confirm to burn USDC on Solana. Destination mint uses Circle Forwarding.",
+  solanaBridgeAmountLabel: "Amount",
+  solanaBridgeAmountPlaceholder: "0.0",
+  solanaBridgeSourceChainLabel: "Source",
+  solanaBridgeDestinationLabel: "Destination",
+  solanaBridgeDestinationPlaceholder: "Select network",
+  solanaBridgeSpeedLabel: "Speed",
+  solanaBridgeSpeedFastLabel: "Fast",
+  solanaBridgeSpeedSlowLabel: "Standard",
+  solanaBridgeRecipientLabel: "Recipient",
+  solanaBridgeRecipientHint: "EVM address that receives minted USDC.",
+  solanaBridgeEvmRecipientPlaceholder: "0x…",
+  solanaBridgeInvalidEvmRecipientError: "Enter a valid EVM address.",
+  solanaBridgeGetQuoteLabel: "Get quote",
+  solanaBridgeConfirmLabel: "Confirm bridge",
+  solanaBridgeCancelLabel: "Cancel",
+  solanaBridgeBackLabel: "Back",
+  solanaBridgeRetryLabel: "Retry",
+  solanaBridgeTransferAmountLabel: "Transfer",
+  solanaBridgeForwardFeeLabel: "Forwarding fee",
+  solanaBridgeProtocolFeeLabel: "CCTP protocol fee",
+  solanaBridgeTotalBurnLabel: "Total burned",
+  solanaBridgeNetReceivedLabel: "You receive",
+  solanaBridgeSolNetworkFeeHint:
+    "You pay SOL for the burn transaction and MessageSent account rent — not a relayer USDC fee.",
+  solanaBridgeRelayerRentHint:
+    "The 1Shot Relayer pays the network fee. You still pay a small amount of SOL as rent for the MessageSent account.",
+  solanaBridgeQuotingLabel: "Fetching quote…",
+  solanaBridgeSubmittingLabel: "Submitting burn…",
+  solanaBridgePollingLabel: "Waiting for destination mint…",
+  solanaBridgeSourceHashLabel: "Source transaction",
+  solanaBridgeDestHashLabel: "Destination mint",
+  solanaBridgeSuccessTitle: "Bridge complete",
+  solanaBridgeSuccessBody: "USDC has been minted on the destination network.",
+  solanaBridgeQuoteFailedError: "Could not fetch a bridge quote.",
+  solanaBridgeSubmitFailedError: "Bridge failed.",
+  solanaBridgeTimeoutError:
+    "Destination mint is taking longer than expected. Retry to keep waiting.",
+  solanaBridgeInsufficientBalanceError:
+    "Insufficient USDC for amount and CCTP fees.",
+  solanaBridgeInvalidAmountError: "Enter a valid amount.",
+  solanaBridgeNoDestinationError: "Select a destination network.",
+  solanaBridgeViewOnExplorerLabel: "View on explorer",
+  solanaBridgeDoneLabel: "Done",
+  relayerSubmitFinalFeeNotice:
+    "The transaction fee changed after signing. Review the final fee before submitting.",
+  relayerSubmitSigningMessage: "Approve with your passkey.",
+  relayerSubmitSubmittedMessage: "Submitted to the network.",
+  relayerSubmitWaitingMessage: "Waiting for on-chain confirmation…",
+  passkeyNameFieldLabel: "Account name",
+  passkeyNamePlaceholder: "e.g. My wallet",
+  passkeyNameEmptyError: "Enter a name for your passkey.",
+  passkeyNameTermsOfServiceUrl: "https://1shotapi.com/terms-of-service",
+  passkeyNamePrivacyPolicyUrl: "https://1shotapi.com/privacy-policy",
+  sendTransactionAccountLabel: "Account",
+  sendTransactionContractLabel: "Contract",
+  sendTransactionContractCreationLabel: "(contract creation)",
+  sendTransactionValueLabel: "Value",
+  sendTransactionDataLabel: "Data",
+  sendTransactionChainLabel: "Chain",
+  confirmTransferAmountLabel: "Amount",
+  confirmTransferTokenLabel: "Token",
+  confirmTransferReceiverLabel: "To",
+  confirmTransferChainLabel: "Network",
+  transferTokensBody: "Enter the recipient and amount to send.",
+  transferTokensAmountLabel: "Amount",
+  transferTokensAmountPlaceholder: "0.0",
+  transferTokensRecipientLabel: "Recipient",
+  transferTokensRecipientPlaceholder: "0x… or name.eth",
+  transferTokensScanQrLabel: "Scan QR",
+  transferTokensInvalidAmountError: "Enter a valid amount.",
+  transferTokensInsufficientBalanceError: "Insufficient balance.",
+  transferTokensInvalidAddressError: "Enter a valid address or ENS name.",
+  transferTokensSendFailedError: "Send failed.",
+  transferTokensSentBody: "Your transfer has been submitted to the network.",
+  transferTokensHashLabel: "Transaction hash",
+  transferTokensCopyHashLabel: "Copy hash",
+  transferTokensHashCopiedLabel: "Copied",
+  transferTokensHashCopyFailedLabel: "Copy failed",
+  sendNativeTokenBody:
+    "Enter the recipient and amount. Network fees are paid from your balance.",
+  sendNativeTokenAmountLabel: "Amount",
+  sendNativeTokenAmountPlaceholder: "0.0",
+  sendNativeTokenRecipientLabel: "Recipient",
+  sendNativeTokenRecipientPlaceholder: "0x… or name.eth",
+  sendNativeTokenScanQrLabel: "Scan QR",
+  sendNativeTokenFeeEstimatingLabel: "Estimating…",
+  sendNativeTokenFeeEstimateFailedError: "Could not estimate network fee.",
+  sendNativeTokenYouSendLabel: "You send",
+  sendNativeTokenTheyReceiveLabel: "They receive",
+  sendNativeTokenInvalidAmountError: "Enter a valid amount.",
+  sendNativeTokenInsufficientBalanceError:
+    "Insufficient balance for amount plus network fee.",
+  sendNativeTokenInvalidAddressError: "Enter a valid address or ENS name.",
+  sendNativeTokenSendFailedError: "Send failed.",
+  cctpBridgeAmountLabel: "Amount",
+  cctpBridgeAmountPlaceholder: "0.0",
+  cctpBridgeSourceChainLabel: "Source",
+  cctpBridgeDestinationLabel: "Destination",
+  cctpBridgeDestinationPlaceholder: "Select network",
+  cctpBridgeSpeedLabel: "Speed",
+  cctpBridgeSpeedFastLabel: "Fast",
+  cctpBridgeSpeedSlowLabel: "Standard",
+  cctpBridgeRecipientLabel: "Recipient",
+  cctpBridgeRecipientHint: "Always your wallet on the destination network.",
+  cctpBridgeSolanaRecipientPlaceholder: "Solana address",
+  cctpBridgeSolanaRecipientHint:
+    "USDC mints to this wallet’s associated token account. The ATA must already exist.",
+  cctpBridgeInvalidSolanaRecipientError: "Enter a valid Solana address.",
+  cctpBridgeRetryLabel: "Retry",
+  cctpBridgeTransferAmountLabel: "Transfer",
+  cctpBridgeForwardFeeLabel: "Forwarding fee",
+  cctpBridgeProtocolFeeLabel: "CCTP protocol fee",
+  cctpBridgeCctpFeeLabel: "CCTP fees",
+  cctpBridgeRelayerFeeLabel: "Relayer fee",
+  cctpBridgeTotalBurnLabel: "Total burned",
+  cctpBridgeNetReceivedLabel: "You receive",
+  cctpBridgeQuotingLabel: "Fetching quote…",
+  cctpBridgeSubmittingLabel: "Submitting burn…",
+  cctpBridgePollingLabel: "Waiting for destination mint…",
+  cctpBridgeSourceHashLabel: "Source transaction",
+  cctpBridgeDestHashLabel: "Destination mint",
+  cctpBridgeSuccessBody: "USDC has been minted on the destination network.",
+  cctpBridgeQuoteFailedError: "Could not fetch a bridge quote.",
+  cctpBridgeSubmitFailedError: "Bridge failed.",
+  cctpBridgeTimeoutError:
+    "Destination mint is taking longer than expected. Retry to keep waiting.",
+  cctpBridgeInsufficientBalanceError:
+    "Insufficient USDC for amount, CCTP fees, and relayer fee.",
+  cctpBridgeInvalidAmountError: "Enter a valid amount.",
+  cctpBridgeNoDestinationError: "Select a destination network.",
+  cctpBridgeViewOnExplorerLabel: "View on explorer",
+  cctpBridgeDoneLabel: "Done",
+  grantExecutionPermissionBody:
+    "{domain} wants a periodic ERC-20 spending permission for {to} on {chainName}.",
+  grantExecutionPermissionHostLabel: "App",
+  grantExecutionPermissionToLabel: "Delegate Account",
+  grantExecutionPermissionChainLabel: "Network",
+  grantExecutionPermissionPermissionTypeLabel: "Permission",
+  grantExecutionPermissionTokenLabel: "Token",
+  grantExecutionPermissionPeriodAmountLabel: "Amount per period",
+  grantExecutionPermissionPeriodAmountPlaceholder: "0.0",
+  grantExecutionPermissionPeriodDurationLabel: "Period duration (seconds)",
+  grantExecutionPermissionPeriodDurationPlaceholder: "86400",
+  grantExecutionPermissionPeriodDurationHint:
+    "How often the allowance resets (e.g. 86400 = 1 day).",
+  grantExecutionPermissionStartLabel: "Start Time",
+  grantExecutionPermissionEndLabel: "End Time",
+  grantExecutionPermissionMemoLabel: "Memo",
+  grantExecutionPermissionMemoPlaceholder: "Note for your records",
+  grantExecutionPermissionInvalidAmountError: "Enter a valid period amount.",
+  grantExecutionPermissionInvalidDurationError:
+    "Enter a period duration of at least 1 second.",
+  grantExecutionPermissionNextLabel: "Next",
+  grantExecutionPermissionAppendedCaveatKindLabel: "Additional Restriction",
+  grantKitScopeTermsErc20TransferKindLabel: "Transfer ERC-20 Tokens",
+  grantKitScopeTermsErc20StreamingKindLabel: "Stream ERC-20 Tokens",
+  grantKitScopeTermsNativeTransferKindLabel: "Transfer Native Tokens",
+  grantKitScopeTermsNativeStreamingKindLabel: "Stream Native Tokens",
+  grantKitScopeTermsNativePeriodTransferKindLabel: "Recurring Native Transfers",
+  grantKitScopeTermsErc721TransferKindLabel: "Transfer NFT",
+  grantKitScopeTermsOwnershipTransferKindLabel: "Transfer Contract Ownership",
+  grantKitScopeTermsFunctionCallKindLabel: "Call Contract Functions",
+  grantKitScopeTermsTokenLabel: "Token",
+  grantKitScopeTermsMaxAmountLabel: "Max Amount",
+  grantKitScopeTermsStreamDurationLabel: "Stream Duration",
+  grantKitScopeTermsAmountPerPeriodLabel: "Amount per Period",
+  grantKitScopeTermsResetPeriodLabel: "Reset Period",
+  grantKitScopeTermsStartsLabel: "Starts",
+  grantKitScopeTermsNftContractLabel: "NFT Contract",
+  grantKitScopeTermsTokenIdLabel: "Token ID",
+  grantKitScopeTermsContractLabel: "Contract",
+  grantKitScopeTermsNewOwnerLabel: "New Owner",
+  grantKitScopeTermsNewOwnerAnyLabel: "Set at execution time",
+  grantKitScopeTermsAllowedContractsLabel: "Allowed Contracts",
+  grantKitScopeTermsAllowedFunctionsLabel: "Allowed Functions",
+  grantKitScopeTermsMaxValueLabel: "Max Value",
+  grantKitScopeTermsPinnedParametersLabel: "Pinned Parameters",
+  grantLiFiSwapPermissionTitle: "Permission Request",
+  grantLiFiSwapPermissionBody:
+    "{domain} wants a periodic LiFi swap permission for {to} on {chainName}.",
+  grantLiFiSwapPermissionQuoteNote:
+    "Each swap still requires a signed quote from the quote signer within these terms.",
+  grantLiFiSwapPermissionPermissionKindLabel: "Periodic Swap Permission",
+  grantLiFiSwapPermissionAmountLabel: "Periodic Budget",
+  grantLiFiSwapPermissionTransferWindowLabel: "Budget Refresh Period",
+  grantLiFiSwapPermissionEndLabel: "End Time",
+  grantLiFiSwapPermissionViewOnExplorerLabel: "View on explorer",
+  grantLiFiSwapPermissionHostLabel: "App",
+  grantLiFiSwapPermissionToLabel: "Delegate Account",
+  grantLiFiSwapPermissionChainLabel: "Network",
+  grantLiFiSwapPermissionPermissionTypeLabel: "Permission",
+  grantLiFiSwapPermissionTokenLabel: "Input token",
+  grantLiFiSwapPermissionPeriodAmountLabel: "Spend up to (per period)",
+  grantLiFiSwapPermissionPeriodAmountPlaceholder: "0.0",
+  grantLiFiSwapPermissionPeriodDurationLabel: "Period duration (seconds)",
+  grantLiFiSwapPermissionPeriodDurationPlaceholder: "86400",
+  grantLiFiSwapPermissionPeriodDurationHint:
+    "How often the input budget resets (e.g. 86400 = 1 day).",
+  grantLiFiSwapPermissionStartLabel: "Start Time",
+  grantLiFiSwapPermissionSlippageLabel: "Max slippage",
+  grantLiFiSwapPermissionSlippageHint:
+    "Basis points; 50 = 0.5%. Must be less than 10000.",
+  grantLiFiSwapPermissionLifiDiamondLabel: "Via LiFi Diamond",
+  grantLiFiSwapPermissionQuoteSignerLabel: "Quotes signed by",
+  grantLiFiSwapPermissionOutputAssetLabel: "Output asset",
+  grantLiFiSwapPermissionOutputRecipientLabel: "Deliver to",
+  grantLiFiSwapPermissionDestinationChainLabel: "Destination chain",
+  grantLiFiSwapPermissionMemoLabel: "Memo",
+  grantLiFiSwapPermissionMemoPlaceholder: "Note for your records",
+  grantLiFiSwapPermissionInvalidAmountError: "Enter a valid period amount.",
+  grantLiFiSwapPermissionInvalidDurationError:
+    "Enter a period duration of at least 1 second.",
+  grantLiFiSwapPermissionInvalidSlippageError:
+    "Enter slippage as an integer between 0 and 9999.",
+  grantLiFiSwapPermissionRejectLabel: "Reject",
+  grantLiFiSwapPermissionNextLabel: "Next",
+  grantLiFiSwapPermissionGrantLabel: "Grant",
+  grantLiFiApprovePermissionTitle: "Permission Request",
+  grantLiFiApprovePermissionBody:
+    "{domain} wants permission for {to} to approve the LiFi Diamond to spend a token on {chainName}.",
+  grantLiFiApprovePermissionPermissionKindLabel: "Swap Token Approval",
+  grantLiFiApprovePermissionViewOnExplorerLabel: "View on explorer",
+  grantLiFiApprovePermissionHostLabel: "App",
+  grantLiFiApprovePermissionToLabel: "Delegate Account",
+  grantLiFiApprovePermissionChainLabel: "Network",
+  grantLiFiApprovePermissionPermissionTypeLabel: "Permission",
+  grantLiFiApprovePermissionTokenLabel: "Token",
+  grantLiFiApprovePermissionSpenderLabel: "Spender (LiFi Diamond)",
+  grantLiFiApprovePermissionMemoLabel: "Memo",
+  grantLiFiApprovePermissionMemoPlaceholder: "Note for your records",
+  grantLiFiApprovePermissionRejectLabel: "Reject",
+  grantLiFiApprovePermissionNextLabel: "Next",
+  grantLiFiApprovePermissionGrantLabel: "Grant",
+  cancelDelegationBody:
+    "Cancel this spending permission on {chainName}? This submits an on-chain transaction and requires a small fee.",
+  cancelDelegationHostLabel: "App",
+  cancelDelegationChainLabel: "Network",
+  cancelDelegationSigningMessage: "Confirm in the signing panel…",
+  cancelDelegationWaitingMessage: "Waiting for on-chain confirmation…",
+  passkeyPromptUnlockBody: "Confirm with your passkey to unlock this wallet.",
+  passkeyPromptCreateBody:
+    "Follow the device prompts to create a passkey and unlock this wallet. You may be asked to confirm twice.",
+  passkeyPromptSignBody: "Confirm with your passkey to approve this signature.",
+  passkeyPromptEncryptBody:
+    "Confirm with your passkey to encrypt data for secure storage.",
+  passkeyPromptDecryptBody:
+    "Confirm with your passkey to decrypt stored wallet data.",
+  passkeyPromptRelayerAuthBody: "Confirm with your passkey to authenticate.",
+  passkeyPromptWalletUpgradeTitle: "Authorize upgrading your wallet",
+  passkeyPromptWalletUpgradeBody:
+    "Confirm with your passkey for a one-time smart account upgrade.",
+  passkeyPromptApproveTransactionTitle: "Approve transaction",
+  passkeyPromptApproveTransactionBody:
+    "Confirm with your passkey to authorize this transaction.",
+  passkeyPromptAdjustFeeTitle: "Confirm fee update",
+  passkeyPromptAdjustFeeBody:
+    "Confirm with your passkey to authorize the updated relayer fee for this transaction.",
+  passkeyPromptBackupBody:
+    "Confirm with your passkey to create an encrypted recovery backup.",
+  passkeyPromptExportPrivateKeyBody:
+    "Confirm with your passkey to reveal your private key.",
+  credentialOfferOfferedHeading: "Offered credentials:",
+  credentialOfferPasskeyNote:
+    "You may be asked to verify with your passkey after you continue.",
+  credentialPresentationCredentialDetail:
+    "Credential: {credentialType} from {credentialIssuer}",
+  credentialPresentationClaimsHeading: "Claims to disclose:",
+  credentialPresentationPasskeyNote:
+    "You may be asked to verify with your passkey after you continue.",
+  credentialsLoadingBody: "Loading…",
+  credentialsLoadFailedError: "Failed to load credentials",
+  credentialsRefreshFailedError: "Failed to refresh from relayer",
+  credentialsNotFoundError: "Credential not found in local cache.",
+  credentialsOpenFailedError: "Failed to open credential",
+  credentialsTypeColumn: "Type",
+  credentialsIssuerColumn: "Issuer",
+  credentialsIssuedColumn: "Issued",
+  credentialsDetailFallbackTitle: "Credential",
+  credentialsIssuerLabel: "Issuer",
+  credentialsFormatLabel: "Format",
+  credentialsIssuedLabel: "Issued",
+  credentialsValidUntilLabel: "Valid until",
+  credentialsIdLabel: "Id",
+  credentialsClaimsLoading: "Loading claims…",
+  credentialsClaimsEmpty: "No claims.",
+  delegationsLoadingBody: "Loading…",
+  delegationsLoadFailedError: "Failed to load permissions",
+  delegationsRefreshFailedError: "Failed to refresh from relayer",
+  delegationsCancelFailedError: "Failed to cancel permission",
+  delegationsNotFoundError: "Permission not found in local cache.",
+  delegationsPeriodSummary: "{amount} {symbol} every {duration}",
+  delegationsPermissionSummary: "{permissionType} → {to}",
+  delegationsSwapSummary: "{amount} {symbol} every {duration} → {dest}",
+  delegationsApproveSummary: "Approve {symbol} for LiFi",
+  balancesEmptyCountLabel: "No assets tracked yet.",
+  balancesCountLabel: "{count} asset(s)",
+  balancesAddLabel: "Add asset",
+  balancesLoadingBody: "Loading…",
+  balancesEmptyBody:
+    "Add an asset yourself or accept a host addAsset request to start tracking balances.",
+  balancesLoadFailedError: "Failed to load tracked assets",
+  balancesRefreshFailedError: "Failed to refresh balances",
+  balancesAddFailedError: "Failed to add asset",
+  balancesInvalidAddressError: "Enter a valid 0x address.",
+  balancesAssetColumn: "Asset",
+  balancesChainColumn: "Chain",
+  balancesBalanceColumn: "Balance",
+  balancesViewLabel: "View",
+  balancesCloseLabel: "Close",
+  balancesAddDialogTitle: "Add asset",
+  balancesAddDialogBody:
+    "Track an ERC-20 (or other) contract on the currently selected network.",
+  balancesAddressLabel: "Contract address",
+  balancesAddressPlaceholder: "0x…",
+  balancesAddDialogCancelLabel: "Cancel",
+  balancesAddDialogSubmitLabel: "Add",
+  balancesAddConfirmTitle: "Add asset",
+  balancesAddConfirmBody:
+    "The connected app is requesting to add a custom token to your wallet for tracking. Please verify the contract details before proceeding.",
+  balancesAddConfirmRejectLabel: "Reject",
+  balancesAddConfirmAcceptLabel: "Add",
+  balancesBalanceUnavailable: "—",
+  balancesBalanceNonErc20: "—",
+  exportPrivateKeyCloseLabel: "Close",
+  exportPrivateKeyCancelledError: "Passkey prompt was cancelled or blocked.",
+  exportPrivateKeyFailedError: "Could not export private key.",
+  importPrivateKeyCloseLabel: "Close",
+  importPrivateKeyImportingBody:
+    "Enter your private key in the secure panel, then confirm.",
+  importPrivateKeyCancelledError: "Import was cancelled.",
+  importPrivateKeyInvalidKeyError:
+    "That does not look like a valid private key.",
+  importPrivateKeyFailedError: "Could not import private key.",
+  advancedOptionsOnboardingLabel: "Advanced options",
+  advancedOptionsExportLabel: "Export private key",
+  advancedOptionsImportLabel: "Import private key",
+  advancedOptionsCloseLabel: "Close",
   confirmTransferTitle: "Confirm Transfer",
   confirmTransferBody:
     "{domain} is requesting to send tokens from your wallet. Review the amount and recipient before confirming.",
@@ -713,6 +1409,15 @@ export const ACME_PRESET: IStyleFormState = {
   solanaStopTrackingLabel: "Stop tracking",
   solanaStopTrackingBody:
     "Hides this asset in the wallet. Your on-chain token account stays open until you close it.",
+  solanaSendMaxLabel: "Max",
+  solanaSendRecipientRentError:
+    "This address is new to Solana. Send at least {minimum} SOL to open it.",
+  solanaSendSenderRentError:
+    "Solana wallets must keep at least {minimum} SOL or be emptied completely. Lower the amount or use Max.",
+  solanaSendRequirementsLoadError:
+    "Couldn't check the recipient account. Try again.",
+  solanaSenderRentReserveError:
+    "This would leave less than Solana's {minimum} SOL minimum in your wallet. Add SOL and try again.",
 };
 
 export const OCEAN_PRESET: IStyleFormState = {
@@ -972,6 +1677,11 @@ export const DEFAULTS_PRESET: IStyleFormState = {
   solanaCloseAtaFailedError: "",
   solanaStopTrackingLabel: "",
   solanaStopTrackingBody: "",
+  solanaSendMaxLabel: "",
+  solanaSendRecipientRentError: "",
+  solanaSendSenderRentError: "",
+  solanaSendRequirementsLoadError: "",
+  solanaSenderRentReserveError: "",
 };
 
 function put(
@@ -1130,6 +1840,11 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(passkeyName, "termsAcceptanceJoiner", form.passkeyTermsJoiner);
   put(passkeyName, "privacyPolicyLabel", form.passkeyPrivacyLabel);
   put(passkeyName, "termsAcceptanceError", form.passkeyTermsError);
+  put(passkeyName, "fieldLabel", form.passkeyNameFieldLabel);
+  put(passkeyName, "placeholder", form.passkeyNamePlaceholder);
+  put(passkeyName, "emptyError", form.passkeyNameEmptyError);
+  put(passkeyName, "termsOfServiceUrl", form.passkeyNameTermsOfServiceUrl);
+  put(passkeyName, "privacyPolicyUrl", form.passkeyNamePrivacyPolicyUrl);
   if (Object.keys(passkeyName).length > 0) copy.passkeyName = passkeyName;
 
   const personalSign: Record<string, string> = {};
@@ -1200,6 +1915,16 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(solanaSignAndSend, "signAndSendLabel", form.solanaTxSignAndSendLabel);
   put(solanaSignAndSend, "signingHint", form.solanaTxSigningHint);
   put(solanaSignAndSend, "submittingHint", form.solanaTxSubmittingHint);
+  put(
+    solanaSignAndSend,
+    "relayerFeePayerLabel",
+    form.solanaTxRelayerFeePayerLabel,
+  );
+  put(
+    solanaSignAndSend,
+    "relayerFeeInstruction",
+    form.solanaTxRelayerFeeInstruction,
+  );
   if (Object.keys(solanaSignAndSend).length > 0) {
     copy.solanaSignAndSend = solanaSignAndSend;
   }
@@ -1226,6 +1951,16 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(sendTransaction, "title", form.txTitle);
   put(sendTransaction, "signLabel", form.txSignLabel);
   put(sendTransaction, "rejectLabel", form.txReject);
+  put(sendTransaction, "accountLabel", form.sendTransactionAccountLabel);
+  put(sendTransaction, "contractLabel", form.sendTransactionContractLabel);
+  put(
+    sendTransaction,
+    "contractCreationLabel",
+    form.sendTransactionContractCreationLabel,
+  );
+  put(sendTransaction, "valueLabel", form.sendTransactionValueLabel);
+  put(sendTransaction, "dataLabel", form.sendTransactionDataLabel);
+  put(sendTransaction, "chainLabel", form.sendTransactionChainLabel);
   if (Object.keys(sendTransaction).length > 0) {
     copy.sendTransaction = sendTransaction;
   }
@@ -1268,6 +2003,10 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(confirmTransfer, "confirmLabel", form.confirmTransferConfirm);
   put(confirmTransfer, "rejectLabel", form.confirmTransferReject);
   put(confirmTransfer, "intentLabel", form.confirmTransferIntentLabel);
+  put(confirmTransfer, "amountLabel", form.confirmTransferAmountLabel);
+  put(confirmTransfer, "tokenLabel", form.confirmTransferTokenLabel);
+  put(confirmTransfer, "receiverLabel", form.confirmTransferReceiverLabel);
+  put(confirmTransfer, "chainLabel", form.confirmTransferChainLabel);
   if (Object.keys(confirmTransfer).length > 0) {
     copy.confirmTransfer = confirmTransfer;
   }
@@ -1303,6 +2042,45 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(transferTokens, "sentTitle", form.transferTokensSentTitle);
   put(transferTokens, "viewOnExplorerLabel", form.transferTokensViewExplorer);
   put(transferTokens, "doneLabel", form.transferTokensDone);
+  put(transferTokens, "body", form.transferTokensBody);
+  put(transferTokens, "amountLabel", form.transferTokensAmountLabel);
+  put(
+    transferTokens,
+    "amountPlaceholder",
+    form.transferTokensAmountPlaceholder,
+  );
+  put(transferTokens, "recipientLabel", form.transferTokensRecipientLabel);
+  put(
+    transferTokens,
+    "recipientPlaceholder",
+    form.transferTokensRecipientPlaceholder,
+  );
+  put(transferTokens, "scanQrLabel", form.transferTokensScanQrLabel);
+  put(
+    transferTokens,
+    "invalidAmountError",
+    form.transferTokensInvalidAmountError,
+  );
+  put(
+    transferTokens,
+    "insufficientBalanceError",
+    form.transferTokensInsufficientBalanceError,
+  );
+  put(
+    transferTokens,
+    "invalidAddressError",
+    form.transferTokensInvalidAddressError,
+  );
+  put(transferTokens, "sendFailedError", form.transferTokensSendFailedError);
+  put(transferTokens, "sentBody", form.transferTokensSentBody);
+  put(transferTokens, "hashLabel", form.transferTokensHashLabel);
+  put(transferTokens, "copyHashLabel", form.transferTokensCopyHashLabel);
+  put(transferTokens, "hashCopiedLabel", form.transferTokensHashCopiedLabel);
+  put(
+    transferTokens,
+    "hashCopyFailedLabel",
+    form.transferTokensHashCopyFailedLabel,
+  );
   if (Object.keys(transferTokens).length > 0) {
     copy.transferTokens = transferTokens;
   }
@@ -1313,6 +2091,52 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(sendNativeToken, "cancelLabel", form.sendNativeTokenCancel);
   put(sendNativeToken, "maxLabel", form.sendNativeTokenMax);
   put(sendNativeToken, "feeLabel", form.sendNativeTokenFee);
+  put(sendNativeToken, "body", form.sendNativeTokenBody);
+  put(sendNativeToken, "amountLabel", form.sendNativeTokenAmountLabel);
+  put(
+    sendNativeToken,
+    "amountPlaceholder",
+    form.sendNativeTokenAmountPlaceholder,
+  );
+  put(sendNativeToken, "recipientLabel", form.sendNativeTokenRecipientLabel);
+  put(
+    sendNativeToken,
+    "recipientPlaceholder",
+    form.sendNativeTokenRecipientPlaceholder,
+  );
+  put(sendNativeToken, "scanQrLabel", form.sendNativeTokenScanQrLabel);
+  put(
+    sendNativeToken,
+    "feeEstimatingLabel",
+    form.sendNativeTokenFeeEstimatingLabel,
+  );
+  put(
+    sendNativeToken,
+    "feeEstimateFailedError",
+    form.sendNativeTokenFeeEstimateFailedError,
+  );
+  put(sendNativeToken, "youSendLabel", form.sendNativeTokenYouSendLabel);
+  put(
+    sendNativeToken,
+    "theyReceiveLabel",
+    form.sendNativeTokenTheyReceiveLabel,
+  );
+  put(
+    sendNativeToken,
+    "invalidAmountError",
+    form.sendNativeTokenInvalidAmountError,
+  );
+  put(
+    sendNativeToken,
+    "insufficientBalanceError",
+    form.sendNativeTokenInsufficientBalanceError,
+  );
+  put(
+    sendNativeToken,
+    "invalidAddressError",
+    form.sendNativeTokenInvalidAddressError,
+  );
+  put(sendNativeToken, "sendFailedError", form.sendNativeTokenSendFailedError);
   if (Object.keys(sendNativeToken).length > 0) {
     copy.sendNativeToken = sendNativeToken;
   }
@@ -1347,6 +2171,97 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   );
   put(grantExecutionPermission, "grantLabel", form.grantPermissionGrant);
   put(grantExecutionPermission, "rejectLabel", form.grantPermissionReject);
+  put(grantExecutionPermission, "body", form.grantExecutionPermissionBody);
+  put(
+    grantExecutionPermission,
+    "hostLabel",
+    form.grantExecutionPermissionHostLabel,
+  );
+  put(
+    grantExecutionPermission,
+    "toLabel",
+    form.grantExecutionPermissionToLabel,
+  );
+  put(
+    grantExecutionPermission,
+    "chainLabel",
+    form.grantExecutionPermissionChainLabel,
+  );
+  put(
+    grantExecutionPermission,
+    "permissionTypeLabel",
+    form.grantExecutionPermissionPermissionTypeLabel,
+  );
+  put(
+    grantExecutionPermission,
+    "tokenLabel",
+    form.grantExecutionPermissionTokenLabel,
+  );
+  put(
+    grantExecutionPermission,
+    "periodAmountLabel",
+    form.grantExecutionPermissionPeriodAmountLabel,
+  );
+  put(
+    grantExecutionPermission,
+    "periodAmountPlaceholder",
+    form.grantExecutionPermissionPeriodAmountPlaceholder,
+  );
+  put(
+    grantExecutionPermission,
+    "periodDurationLabel",
+    form.grantExecutionPermissionPeriodDurationLabel,
+  );
+  put(
+    grantExecutionPermission,
+    "periodDurationPlaceholder",
+    form.grantExecutionPermissionPeriodDurationPlaceholder,
+  );
+  put(
+    grantExecutionPermission,
+    "periodDurationHint",
+    form.grantExecutionPermissionPeriodDurationHint,
+  );
+  put(
+    grantExecutionPermission,
+    "startLabel",
+    form.grantExecutionPermissionStartLabel,
+  );
+  put(
+    grantExecutionPermission,
+    "endLabel",
+    form.grantExecutionPermissionEndLabel,
+  );
+  put(
+    grantExecutionPermission,
+    "memoLabel",
+    form.grantExecutionPermissionMemoLabel,
+  );
+  put(
+    grantExecutionPermission,
+    "memoPlaceholder",
+    form.grantExecutionPermissionMemoPlaceholder,
+  );
+  put(
+    grantExecutionPermission,
+    "invalidAmountError",
+    form.grantExecutionPermissionInvalidAmountError,
+  );
+  put(
+    grantExecutionPermission,
+    "invalidDurationError",
+    form.grantExecutionPermissionInvalidDurationError,
+  );
+  put(
+    grantExecutionPermission,
+    "nextLabel",
+    form.grantExecutionPermissionNextLabel,
+  );
+  put(
+    grantExecutionPermission,
+    "appendedCaveatKindLabel",
+    form.grantExecutionPermissionAppendedCaveatKindLabel,
+  );
   if (Object.keys(grantExecutionPermission).length > 0) {
     copy.grantExecutionPermission = grantExecutionPermission;
   }
@@ -1361,6 +2276,11 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
     "insufficientBalanceError",
     form.cancelDelegationInsufficientBalanceError,
   );
+  put(cancelDelegation, "body", form.cancelDelegationBody);
+  put(cancelDelegation, "hostLabel", form.cancelDelegationHostLabel);
+  put(cancelDelegation, "chainLabel", form.cancelDelegationChainLabel);
+  put(cancelDelegation, "signingMessage", form.cancelDelegationSigningMessage);
+  put(cancelDelegation, "waitingMessage", form.cancelDelegationWaitingMessage);
   if (Object.keys(cancelDelegation).length > 0) {
     copy.cancelDelegation = cancelDelegation;
   }
@@ -1410,43 +2330,69 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   const passkeyPrompt: Record<string, Record<string, string>> = {};
   const unlock: Record<string, string> = {};
   put(unlock, "title", form.passkeyPromptUnlockTitle);
+  put(unlock, "body", form.passkeyPromptUnlockBody);
   if (Object.keys(unlock).length > 0) {
     passkeyPrompt.unlock = unlock;
   }
   const create: Record<string, string> = {};
   put(create, "title", form.passkeyPromptCreateTitle);
+  put(create, "body", form.passkeyPromptCreateBody);
   if (Object.keys(create).length > 0) {
     passkeyPrompt.create = create;
   }
   const sign: Record<string, string> = {};
   put(sign, "title", form.passkeyPromptSignTitle);
+  put(sign, "body", form.passkeyPromptSignBody);
   if (Object.keys(sign).length > 0) {
     passkeyPrompt.sign = sign;
   }
   const encrypt: Record<string, string> = {};
   put(encrypt, "title", form.passkeyPromptEncryptTitle);
+  put(encrypt, "body", form.passkeyPromptEncryptBody);
   if (Object.keys(encrypt).length > 0) {
     passkeyPrompt.encrypt = encrypt;
   }
   const decrypt: Record<string, string> = {};
   put(decrypt, "title", form.passkeyPromptDecryptTitle);
+  put(decrypt, "body", form.passkeyPromptDecryptBody);
   if (Object.keys(decrypt).length > 0) {
     passkeyPrompt.decrypt = decrypt;
   }
   const relayerAuth: Record<string, string> = {};
   put(relayerAuth, "title", form.passkeyPromptRelayerTitle);
+  put(relayerAuth, "body", form.passkeyPromptRelayerAuthBody);
   if (Object.keys(relayerAuth).length > 0) {
     passkeyPrompt.relayerAuth = relayerAuth;
   }
   const backup: Record<string, string> = {};
   put(backup, "title", form.passkeyPromptBackupTitle);
+  put(backup, "body", form.passkeyPromptBackupBody);
   if (Object.keys(backup).length > 0) {
     passkeyPrompt.backup = backup;
   }
   const exportPrivateKeyPrompt: Record<string, string> = {};
   put(exportPrivateKeyPrompt, "title", form.passkeyPromptExportPrivateKeyTitle);
+  put(exportPrivateKeyPrompt, "body", form.passkeyPromptExportPrivateKeyBody);
   if (Object.keys(exportPrivateKeyPrompt).length > 0) {
     passkeyPrompt.exportPrivateKey = exportPrivateKeyPrompt;
+  }
+  const walletUpgrade: Record<string, string> = {};
+  put(walletUpgrade, "title", form.passkeyPromptWalletUpgradeTitle);
+  put(walletUpgrade, "body", form.passkeyPromptWalletUpgradeBody);
+  if (Object.keys(walletUpgrade).length > 0) {
+    passkeyPrompt.walletUpgrade = walletUpgrade;
+  }
+  const approveTransaction: Record<string, string> = {};
+  put(approveTransaction, "title", form.passkeyPromptApproveTransactionTitle);
+  put(approveTransaction, "body", form.passkeyPromptApproveTransactionBody);
+  if (Object.keys(approveTransaction).length > 0) {
+    passkeyPrompt.approveTransaction = approveTransaction;
+  }
+  const adjustFee: Record<string, string> = {};
+  put(adjustFee, "title", form.passkeyPromptAdjustFeeTitle);
+  put(adjustFee, "body", form.passkeyPromptAdjustFeeBody);
+  if (Object.keys(adjustFee).length > 0) {
+    passkeyPrompt.adjustFee = adjustFee;
   }
   if (Object.keys(passkeyPrompt).length > 0) {
     copy.passkeyPrompt = passkeyPrompt;
@@ -1457,6 +2403,8 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(credentialOffer, "body", form.credOfferBody);
   put(credentialOffer, "acceptLabel", form.credOfferAccept);
   put(credentialOffer, "rejectLabel", form.credOfferReject);
+  put(credentialOffer, "offeredHeading", form.credentialOfferOfferedHeading);
+  put(credentialOffer, "passkeyNote", form.credentialOfferPasskeyNote);
   if (Object.keys(credentialOffer).length > 0) {
     copy.credentialOffer = credentialOffer;
   }
@@ -1466,6 +2414,21 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(credentialPresentation, "body", form.credPresentBody);
   put(credentialPresentation, "shareLabel", form.credPresentShare);
   put(credentialPresentation, "rejectLabel", form.credPresentReject);
+  put(
+    credentialPresentation,
+    "credentialDetail",
+    form.credentialPresentationCredentialDetail,
+  );
+  put(
+    credentialPresentation,
+    "claimsHeading",
+    form.credentialPresentationClaimsHeading,
+  );
+  put(
+    credentialPresentation,
+    "passkeyNote",
+    form.credentialPresentationPasskeyNote,
+  );
   if (Object.keys(credentialPresentation).length > 0) {
     copy.credentialPresentation = credentialPresentation;
   }
@@ -1480,6 +2443,22 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(credentials, "detailDescription", form.credDetailDescription);
   put(credentials, "claimsHeading", form.credClaimsHeading);
   put(credentials, "closeLabel", form.credClose);
+  put(credentials, "loadingBody", form.credentialsLoadingBody);
+  put(credentials, "loadFailedError", form.credentialsLoadFailedError);
+  put(credentials, "refreshFailedError", form.credentialsRefreshFailedError);
+  put(credentials, "notFoundError", form.credentialsNotFoundError);
+  put(credentials, "openFailedError", form.credentialsOpenFailedError);
+  put(credentials, "typeColumn", form.credentialsTypeColumn);
+  put(credentials, "issuerColumn", form.credentialsIssuerColumn);
+  put(credentials, "issuedColumn", form.credentialsIssuedColumn);
+  put(credentials, "detailFallbackTitle", form.credentialsDetailFallbackTitle);
+  put(credentials, "issuerLabel", form.credentialsIssuerLabel);
+  put(credentials, "formatLabel", form.credentialsFormatLabel);
+  put(credentials, "issuedLabel", form.credentialsIssuedLabel);
+  put(credentials, "validUntilLabel", form.credentialsValidUntilLabel);
+  put(credentials, "idLabel", form.credentialsIdLabel);
+  put(credentials, "claimsLoading", form.credentialsClaimsLoading);
+  put(credentials, "claimsEmpty", form.credentialsClaimsEmpty);
   if (Object.keys(credentials).length > 0) copy.credentials = credentials;
 
   const delegations: Record<string, string> = {};
@@ -1490,6 +2469,15 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(delegations, "refreshLabel", form.delRefresh);
   put(delegations, "cancelLabel", form.delCancel);
   put(delegations, "noMemoLabel", form.delNoMemo);
+  put(delegations, "loadingBody", form.delegationsLoadingBody);
+  put(delegations, "loadFailedError", form.delegationsLoadFailedError);
+  put(delegations, "refreshFailedError", form.delegationsRefreshFailedError);
+  put(delegations, "cancelFailedError", form.delegationsCancelFailedError);
+  put(delegations, "notFoundError", form.delegationsNotFoundError);
+  put(delegations, "periodSummary", form.delegationsPeriodSummary);
+  put(delegations, "permissionSummary", form.delegationsPermissionSummary);
+  put(delegations, "swapSummary", form.delegationsSwapSummary);
+  put(delegations, "approveSummary", form.delegationsApproveSummary);
   if (Object.keys(delegations).length > 0) copy.delegations = delegations;
 
   const balances: Record<string, string> = {};
@@ -1506,6 +2494,32 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(balances, "receiveCloseLabel", form.receiveCloseLabel);
   put(balances, "sendLabel", form.sendLabel);
   put(balances, "bridgeLabel", form.bridgeLabel);
+  put(balances, "emptyCountLabel", form.balancesEmptyCountLabel);
+  put(balances, "countLabel", form.balancesCountLabel);
+  put(balances, "addLabel", form.balancesAddLabel);
+  put(balances, "loadingBody", form.balancesLoadingBody);
+  put(balances, "emptyBody", form.balancesEmptyBody);
+  put(balances, "loadFailedError", form.balancesLoadFailedError);
+  put(balances, "refreshFailedError", form.balancesRefreshFailedError);
+  put(balances, "addFailedError", form.balancesAddFailedError);
+  put(balances, "invalidAddressError", form.balancesInvalidAddressError);
+  put(balances, "assetColumn", form.balancesAssetColumn);
+  put(balances, "chainColumn", form.balancesChainColumn);
+  put(balances, "balanceColumn", form.balancesBalanceColumn);
+  put(balances, "viewLabel", form.balancesViewLabel);
+  put(balances, "closeLabel", form.balancesCloseLabel);
+  put(balances, "addDialogTitle", form.balancesAddDialogTitle);
+  put(balances, "addDialogBody", form.balancesAddDialogBody);
+  put(balances, "addressLabel", form.balancesAddressLabel);
+  put(balances, "addressPlaceholder", form.balancesAddressPlaceholder);
+  put(balances, "addDialogCancelLabel", form.balancesAddDialogCancelLabel);
+  put(balances, "addDialogSubmitLabel", form.balancesAddDialogSubmitLabel);
+  put(balances, "addConfirmTitle", form.balancesAddConfirmTitle);
+  put(balances, "addConfirmBody", form.balancesAddConfirmBody);
+  put(balances, "addConfirmRejectLabel", form.balancesAddConfirmRejectLabel);
+  put(balances, "addConfirmAcceptLabel", form.balancesAddConfirmAcceptLabel);
+  put(balances, "balanceUnavailable", form.balancesBalanceUnavailable);
+  put(balances, "balanceNonErc20", form.balancesBalanceNonErc20);
   if (Object.keys(balances).length > 0) copy.balances = balances;
 
   const cctpBridge: Record<string, string> = {};
@@ -1518,12 +2532,526 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(cctpBridge, "cancelLabel", form.cctpBridgeCancel);
   put(cctpBridge, "backLabel", form.cctpBridgeBack);
   put(cctpBridge, "successTitle", form.cctpBridgeSentTitle);
+  put(cctpBridge, "amountLabel", form.cctpBridgeAmountLabel);
+  put(cctpBridge, "amountPlaceholder", form.cctpBridgeAmountPlaceholder);
+  put(cctpBridge, "sourceChainLabel", form.cctpBridgeSourceChainLabel);
+  put(cctpBridge, "destinationLabel", form.cctpBridgeDestinationLabel);
+  put(
+    cctpBridge,
+    "destinationPlaceholder",
+    form.cctpBridgeDestinationPlaceholder,
+  );
+  put(cctpBridge, "speedLabel", form.cctpBridgeSpeedLabel);
+  put(cctpBridge, "speedFastLabel", form.cctpBridgeSpeedFastLabel);
+  put(cctpBridge, "speedSlowLabel", form.cctpBridgeSpeedSlowLabel);
+  put(cctpBridge, "recipientLabel", form.cctpBridgeRecipientLabel);
+  put(cctpBridge, "recipientHint", form.cctpBridgeRecipientHint);
+  put(
+    cctpBridge,
+    "solanaRecipientPlaceholder",
+    form.cctpBridgeSolanaRecipientPlaceholder,
+  );
+  put(cctpBridge, "solanaRecipientHint", form.cctpBridgeSolanaRecipientHint);
+  put(
+    cctpBridge,
+    "invalidSolanaRecipientError",
+    form.cctpBridgeInvalidSolanaRecipientError,
+  );
+  put(cctpBridge, "retryLabel", form.cctpBridgeRetryLabel);
+  put(cctpBridge, "transferAmountLabel", form.cctpBridgeTransferAmountLabel);
+  put(cctpBridge, "forwardFeeLabel", form.cctpBridgeForwardFeeLabel);
+  put(cctpBridge, "protocolFeeLabel", form.cctpBridgeProtocolFeeLabel);
+  put(cctpBridge, "cctpFeeLabel", form.cctpBridgeCctpFeeLabel);
+  put(cctpBridge, "relayerFeeLabel", form.cctpBridgeRelayerFeeLabel);
+  put(cctpBridge, "totalBurnLabel", form.cctpBridgeTotalBurnLabel);
+  put(cctpBridge, "netReceivedLabel", form.cctpBridgeNetReceivedLabel);
+  put(cctpBridge, "quotingLabel", form.cctpBridgeQuotingLabel);
+  put(cctpBridge, "submittingLabel", form.cctpBridgeSubmittingLabel);
+  put(cctpBridge, "pollingLabel", form.cctpBridgePollingLabel);
+  put(cctpBridge, "sourceHashLabel", form.cctpBridgeSourceHashLabel);
+  put(cctpBridge, "destHashLabel", form.cctpBridgeDestHashLabel);
+  put(cctpBridge, "successBody", form.cctpBridgeSuccessBody);
+  put(cctpBridge, "quoteFailedError", form.cctpBridgeQuoteFailedError);
+  put(cctpBridge, "submitFailedError", form.cctpBridgeSubmitFailedError);
+  put(cctpBridge, "timeoutError", form.cctpBridgeTimeoutError);
+  put(
+    cctpBridge,
+    "insufficientBalanceError",
+    form.cctpBridgeInsufficientBalanceError,
+  );
+  put(cctpBridge, "invalidAmountError", form.cctpBridgeInvalidAmountError);
+  put(cctpBridge, "noDestinationError", form.cctpBridgeNoDestinationError);
+  put(cctpBridge, "viewOnExplorerLabel", form.cctpBridgeViewOnExplorerLabel);
+  put(cctpBridge, "doneLabel", form.cctpBridgeDoneLabel);
   if (Object.keys(cctpBridge).length > 0) copy.cctpBridge = cctpBridge;
+
+  const paymentFee: Record<string, string> = {};
+  put(paymentFee, "title", form.paymentFeeTitle);
+  put(paymentFee, "nativeTitle", form.paymentFeeNativeTitle);
+  put(paymentFee, "estimatedFeeLabel", form.paymentFeeEstimatedFeeLabel);
+  put(paymentFee, "finalFeeLabel", form.paymentFeeFinalFeeLabel);
+  put(paymentFee, "payWithLabel", form.paymentFeePayWithLabel);
+  put(
+    paymentFee,
+    "selectTokenPlaceholder",
+    form.paymentFeeSelectTokenPlaceholder,
+  );
+  put(paymentFee, "paidOnNotice", form.paymentFeePaidOnNotice);
+  put(paymentFee, "tokenChainLabel", form.paymentFeeTokenChainLabel);
+  put(paymentFee, "payWithSummary", form.paymentFeePayWithSummary);
+  put(paymentFee, "quoteFailedError", form.paymentFeeQuoteFailedError);
+  put(paymentFee, "quoteUpdatingLabel", form.paymentFeeQuoteUpdatingLabel);
+  put(paymentFee, "quoteValidLabel", form.paymentFeeQuoteValidLabel);
+  put(
+    paymentFee,
+    "insufficientTokenError",
+    form.paymentFeeInsufficientTokenError,
+  );
+  put(paymentFee, "amountPlusFeeError", form.paymentFeeAmountPlusFeeError);
+  put(paymentFee, "blockedFormatNotice", form.paymentFeeBlockedFormatNotice);
+  put(
+    paymentFee,
+    "blockedDurableNonceNotice",
+    form.paymentFeeBlockedDurableNonceNotice,
+  );
+  put(
+    paymentFee,
+    "blockedTooLargeNotice",
+    form.paymentFeeBlockedTooLargeNotice,
+  );
+  if (Object.keys(paymentFee).length > 0) copy.paymentFee = paymentFee;
+
+  const solanaBridge: Record<string, string> = {};
+  put(solanaBridge, "title", form.solanaBridgeTitle);
+  put(solanaBridge, "body", form.solanaBridgeBody);
+  put(solanaBridge, "confirmTitle", form.solanaBridgeConfirmTitle);
+  put(solanaBridge, "confirmBody", form.solanaBridgeConfirmBody);
+  put(solanaBridge, "amountLabel", form.solanaBridgeAmountLabel);
+  put(solanaBridge, "amountPlaceholder", form.solanaBridgeAmountPlaceholder);
+  put(solanaBridge, "sourceChainLabel", form.solanaBridgeSourceChainLabel);
+  put(solanaBridge, "destinationLabel", form.solanaBridgeDestinationLabel);
+  put(
+    solanaBridge,
+    "destinationPlaceholder",
+    form.solanaBridgeDestinationPlaceholder,
+  );
+  put(solanaBridge, "speedLabel", form.solanaBridgeSpeedLabel);
+  put(solanaBridge, "speedFastLabel", form.solanaBridgeSpeedFastLabel);
+  put(solanaBridge, "speedSlowLabel", form.solanaBridgeSpeedSlowLabel);
+  put(solanaBridge, "recipientLabel", form.solanaBridgeRecipientLabel);
+  put(solanaBridge, "recipientHint", form.solanaBridgeRecipientHint);
+  put(
+    solanaBridge,
+    "evmRecipientPlaceholder",
+    form.solanaBridgeEvmRecipientPlaceholder,
+  );
+  put(
+    solanaBridge,
+    "invalidEvmRecipientError",
+    form.solanaBridgeInvalidEvmRecipientError,
+  );
+  put(solanaBridge, "getQuoteLabel", form.solanaBridgeGetQuoteLabel);
+  put(solanaBridge, "confirmLabel", form.solanaBridgeConfirmLabel);
+  put(solanaBridge, "cancelLabel", form.solanaBridgeCancelLabel);
+  put(solanaBridge, "backLabel", form.solanaBridgeBackLabel);
+  put(solanaBridge, "retryLabel", form.solanaBridgeRetryLabel);
+  put(
+    solanaBridge,
+    "transferAmountLabel",
+    form.solanaBridgeTransferAmountLabel,
+  );
+  put(solanaBridge, "forwardFeeLabel", form.solanaBridgeForwardFeeLabel);
+  put(solanaBridge, "protocolFeeLabel", form.solanaBridgeProtocolFeeLabel);
+  put(solanaBridge, "totalBurnLabel", form.solanaBridgeTotalBurnLabel);
+  put(solanaBridge, "netReceivedLabel", form.solanaBridgeNetReceivedLabel);
+  put(solanaBridge, "solNetworkFeeHint", form.solanaBridgeSolNetworkFeeHint);
+  put(solanaBridge, "relayerRentHint", form.solanaBridgeRelayerRentHint);
+  put(solanaBridge, "quotingLabel", form.solanaBridgeQuotingLabel);
+  put(solanaBridge, "submittingLabel", form.solanaBridgeSubmittingLabel);
+  put(solanaBridge, "pollingLabel", form.solanaBridgePollingLabel);
+  put(solanaBridge, "sourceHashLabel", form.solanaBridgeSourceHashLabel);
+  put(solanaBridge, "destHashLabel", form.solanaBridgeDestHashLabel);
+  put(solanaBridge, "successTitle", form.solanaBridgeSuccessTitle);
+  put(solanaBridge, "successBody", form.solanaBridgeSuccessBody);
+  put(solanaBridge, "quoteFailedError", form.solanaBridgeQuoteFailedError);
+  put(solanaBridge, "submitFailedError", form.solanaBridgeSubmitFailedError);
+  put(solanaBridge, "timeoutError", form.solanaBridgeTimeoutError);
+  put(
+    solanaBridge,
+    "insufficientBalanceError",
+    form.solanaBridgeInsufficientBalanceError,
+  );
+  put(solanaBridge, "invalidAmountError", form.solanaBridgeInvalidAmountError);
+  put(solanaBridge, "noDestinationError", form.solanaBridgeNoDestinationError);
+  put(
+    solanaBridge,
+    "viewOnExplorerLabel",
+    form.solanaBridgeViewOnExplorerLabel,
+  );
+  put(solanaBridge, "doneLabel", form.solanaBridgeDoneLabel);
+  if (Object.keys(solanaBridge).length > 0) copy.solanaBridge = solanaBridge;
+
+  const relayerSubmit: Record<string, string> = {};
+  put(relayerSubmit, "finalFeeNotice", form.relayerSubmitFinalFeeNotice);
+  put(relayerSubmit, "signingMessage", form.relayerSubmitSigningMessage);
+  put(relayerSubmit, "submittedMessage", form.relayerSubmitSubmittedMessage);
+  put(relayerSubmit, "waitingMessage", form.relayerSubmitWaitingMessage);
+  if (Object.keys(relayerSubmit).length > 0) copy.relayerSubmit = relayerSubmit;
+
+  const grantKitScopeTerms: Record<string, string> = {};
+  put(
+    grantKitScopeTerms,
+    "erc20TransferKindLabel",
+    form.grantKitScopeTermsErc20TransferKindLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "erc20StreamingKindLabel",
+    form.grantKitScopeTermsErc20StreamingKindLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "nativeTransferKindLabel",
+    form.grantKitScopeTermsNativeTransferKindLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "nativeStreamingKindLabel",
+    form.grantKitScopeTermsNativeStreamingKindLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "nativePeriodTransferKindLabel",
+    form.grantKitScopeTermsNativePeriodTransferKindLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "erc721TransferKindLabel",
+    form.grantKitScopeTermsErc721TransferKindLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "ownershipTransferKindLabel",
+    form.grantKitScopeTermsOwnershipTransferKindLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "functionCallKindLabel",
+    form.grantKitScopeTermsFunctionCallKindLabel,
+  );
+  put(grantKitScopeTerms, "tokenLabel", form.grantKitScopeTermsTokenLabel);
+  put(
+    grantKitScopeTerms,
+    "maxAmountLabel",
+    form.grantKitScopeTermsMaxAmountLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "streamDurationLabel",
+    form.grantKitScopeTermsStreamDurationLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "amountPerPeriodLabel",
+    form.grantKitScopeTermsAmountPerPeriodLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "resetPeriodLabel",
+    form.grantKitScopeTermsResetPeriodLabel,
+  );
+  put(grantKitScopeTerms, "startsLabel", form.grantKitScopeTermsStartsLabel);
+  put(
+    grantKitScopeTerms,
+    "nftContractLabel",
+    form.grantKitScopeTermsNftContractLabel,
+  );
+  put(grantKitScopeTerms, "tokenIdLabel", form.grantKitScopeTermsTokenIdLabel);
+  put(
+    grantKitScopeTerms,
+    "contractLabel",
+    form.grantKitScopeTermsContractLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "newOwnerLabel",
+    form.grantKitScopeTermsNewOwnerLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "newOwnerAnyLabel",
+    form.grantKitScopeTermsNewOwnerAnyLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "allowedContractsLabel",
+    form.grantKitScopeTermsAllowedContractsLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "allowedFunctionsLabel",
+    form.grantKitScopeTermsAllowedFunctionsLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "maxValueLabel",
+    form.grantKitScopeTermsMaxValueLabel,
+  );
+  put(
+    grantKitScopeTerms,
+    "pinnedParametersLabel",
+    form.grantKitScopeTermsPinnedParametersLabel,
+  );
+  if (Object.keys(grantKitScopeTerms).length > 0) {
+    copy.grantKitScopeTerms = grantKitScopeTerms;
+  }
+
+  const grantLiFiSwapPermission: Record<string, string> = {};
+  put(grantLiFiSwapPermission, "title", form.grantLiFiSwapPermissionTitle);
+  put(grantLiFiSwapPermission, "body", form.grantLiFiSwapPermissionBody);
+  put(
+    grantLiFiSwapPermission,
+    "quoteNote",
+    form.grantLiFiSwapPermissionQuoteNote,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "permissionKindLabel",
+    form.grantLiFiSwapPermissionPermissionKindLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "amountLabel",
+    form.grantLiFiSwapPermissionAmountLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "transferWindowLabel",
+    form.grantLiFiSwapPermissionTransferWindowLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "endLabel",
+    form.grantLiFiSwapPermissionEndLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "viewOnExplorerLabel",
+    form.grantLiFiSwapPermissionViewOnExplorerLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "hostLabel",
+    form.grantLiFiSwapPermissionHostLabel,
+  );
+  put(grantLiFiSwapPermission, "toLabel", form.grantLiFiSwapPermissionToLabel);
+  put(
+    grantLiFiSwapPermission,
+    "chainLabel",
+    form.grantLiFiSwapPermissionChainLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "permissionTypeLabel",
+    form.grantLiFiSwapPermissionPermissionTypeLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "tokenLabel",
+    form.grantLiFiSwapPermissionTokenLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "periodAmountLabel",
+    form.grantLiFiSwapPermissionPeriodAmountLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "periodAmountPlaceholder",
+    form.grantLiFiSwapPermissionPeriodAmountPlaceholder,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "periodDurationLabel",
+    form.grantLiFiSwapPermissionPeriodDurationLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "periodDurationPlaceholder",
+    form.grantLiFiSwapPermissionPeriodDurationPlaceholder,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "periodDurationHint",
+    form.grantLiFiSwapPermissionPeriodDurationHint,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "startLabel",
+    form.grantLiFiSwapPermissionStartLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "slippageLabel",
+    form.grantLiFiSwapPermissionSlippageLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "slippageHint",
+    form.grantLiFiSwapPermissionSlippageHint,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "lifiDiamondLabel",
+    form.grantLiFiSwapPermissionLifiDiamondLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "quoteSignerLabel",
+    form.grantLiFiSwapPermissionQuoteSignerLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "outputAssetLabel",
+    form.grantLiFiSwapPermissionOutputAssetLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "outputRecipientLabel",
+    form.grantLiFiSwapPermissionOutputRecipientLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "destinationChainLabel",
+    form.grantLiFiSwapPermissionDestinationChainLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "memoLabel",
+    form.grantLiFiSwapPermissionMemoLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "memoPlaceholder",
+    form.grantLiFiSwapPermissionMemoPlaceholder,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "invalidAmountError",
+    form.grantLiFiSwapPermissionInvalidAmountError,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "invalidDurationError",
+    form.grantLiFiSwapPermissionInvalidDurationError,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "invalidSlippageError",
+    form.grantLiFiSwapPermissionInvalidSlippageError,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "rejectLabel",
+    form.grantLiFiSwapPermissionRejectLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "nextLabel",
+    form.grantLiFiSwapPermissionNextLabel,
+  );
+  put(
+    grantLiFiSwapPermission,
+    "grantLabel",
+    form.grantLiFiSwapPermissionGrantLabel,
+  );
+  if (Object.keys(grantLiFiSwapPermission).length > 0) {
+    copy.grantLiFiSwapPermission = grantLiFiSwapPermission;
+  }
+
+  const grantLiFiApprovePermission: Record<string, string> = {};
+  put(
+    grantLiFiApprovePermission,
+    "title",
+    form.grantLiFiApprovePermissionTitle,
+  );
+  put(grantLiFiApprovePermission, "body", form.grantLiFiApprovePermissionBody);
+  put(
+    grantLiFiApprovePermission,
+    "permissionKindLabel",
+    form.grantLiFiApprovePermissionPermissionKindLabel,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "viewOnExplorerLabel",
+    form.grantLiFiApprovePermissionViewOnExplorerLabel,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "hostLabel",
+    form.grantLiFiApprovePermissionHostLabel,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "toLabel",
+    form.grantLiFiApprovePermissionToLabel,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "chainLabel",
+    form.grantLiFiApprovePermissionChainLabel,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "permissionTypeLabel",
+    form.grantLiFiApprovePermissionPermissionTypeLabel,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "tokenLabel",
+    form.grantLiFiApprovePermissionTokenLabel,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "spenderLabel",
+    form.grantLiFiApprovePermissionSpenderLabel,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "memoLabel",
+    form.grantLiFiApprovePermissionMemoLabel,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "memoPlaceholder",
+    form.grantLiFiApprovePermissionMemoPlaceholder,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "rejectLabel",
+    form.grantLiFiApprovePermissionRejectLabel,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "nextLabel",
+    form.grantLiFiApprovePermissionNextLabel,
+  );
+  put(
+    grantLiFiApprovePermission,
+    "grantLabel",
+    form.grantLiFiApprovePermissionGrantLabel,
+  );
+  if (Object.keys(grantLiFiApprovePermission).length > 0) {
+    copy.grantLiFiApprovePermission = grantLiFiApprovePermission;
+  }
 
   const exportPrivateKey: Record<string, string> = {};
   put(exportPrivateKey, "title", form.exportPrivateKeyTitle);
   put(exportPrivateKey, "continueLabel", form.exportPrivateKeyContinue);
   put(exportPrivateKey, "cancelLabel", form.exportPrivateKeyCancel);
+  put(exportPrivateKey, "closeLabel", form.exportPrivateKeyCloseLabel);
+  put(exportPrivateKey, "cancelledError", form.exportPrivateKeyCancelledError);
+  put(exportPrivateKey, "failedError", form.exportPrivateKeyFailedError);
   if (Object.keys(exportPrivateKey).length > 0) {
     copy.exportPrivateKey = exportPrivateKey;
   }
@@ -1533,6 +3061,15 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(importPrivateKey, "body", form.importPrivateKeyBody);
   put(importPrivateKey, "continueLabel", form.importPrivateKeyContinue);
   put(importPrivateKey, "cancelLabel", form.importPrivateKeyCancel);
+  put(importPrivateKey, "closeLabel", form.importPrivateKeyCloseLabel);
+  put(importPrivateKey, "importingBody", form.importPrivateKeyImportingBody);
+  put(importPrivateKey, "cancelledError", form.importPrivateKeyCancelledError);
+  put(
+    importPrivateKey,
+    "invalidKeyError",
+    form.importPrivateKeyInvalidKeyError,
+  );
+  put(importPrivateKey, "failedError", form.importPrivateKeyFailedError);
   if (Object.keys(importPrivateKey).length > 0) {
     copy.importPrivateKey = importPrivateKey;
   }
@@ -1546,6 +3083,10 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
     "changeAccountLabel",
     form.advancedOptionsChangeAccountLabel,
   );
+  put(advancedOptions, "onboardingLabel", form.advancedOptionsOnboardingLabel);
+  put(advancedOptions, "exportLabel", form.advancedOptionsExportLabel);
+  put(advancedOptions, "importLabel", form.advancedOptionsImportLabel);
+  put(advancedOptions, "closeLabel", form.advancedOptionsCloseLabel);
   if (Object.keys(advancedOptions).length > 0) {
     copy.advancedOptions = advancedOptions;
   }
@@ -1604,6 +3145,15 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(solana, "closeAtaFailedError", form.solanaCloseAtaFailedError);
   put(solana, "stopTrackingLabel", form.solanaStopTrackingLabel);
   put(solana, "stopTrackingBody", form.solanaStopTrackingBody);
+  put(solana, "sendMaxLabel", form.solanaSendMaxLabel);
+  put(solana, "sendRecipientRentError", form.solanaSendRecipientRentError);
+  put(solana, "sendSenderRentError", form.solanaSendSenderRentError);
+  put(
+    solana,
+    "sendRequirementsLoadError",
+    form.solanaSendRequirementsLoadError,
+  );
+  put(solana, "senderRentReserveError", form.solanaSenderRentReserveError);
   if (Object.keys(solana).length > 0) {
     copy.solana = solana;
   }

@@ -2,6 +2,7 @@ import type {
   EVMAccountAddress,
   EVMChainId,
   EVMContractAddress,
+  UriString,
 } from "@1shotapi/ows-types";
 import type { LocalAccount } from "viem/accounts";
 
@@ -34,7 +35,7 @@ export type ISendViaRelayerArgs = {
   /** Defaults to `chainId`. */
   paymentChainId?: EVMChainId;
   authorizationList?: IRelayerAuthorizationEntry[];
-  relayerUrl: string;
+  relayerUrl: UriString;
   /** Batch relayer vault auth into the coalesced sign ceremony via executeBatch. */
   prefetchRelayerVaultAssertion?: boolean;
   /**
@@ -75,6 +76,7 @@ export interface ITransactionUtils {
     owner: EVMAccountAddress,
     work: ITransactionWork | ITransactionWork[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IPaymentQuote>;
 
   /**
@@ -99,6 +101,7 @@ export interface ITransactionUtils {
       work: ITransactionWork | ITransactionWork[];
     }[],
     preferredToken?: EVMContractAddress,
+    preferredChainId?: EVMChainId,
   ): Promise<IPaymentQuote>;
 
   /**

@@ -1,5 +1,6 @@
 ﻿import {
   SolanaAddressUtils,
+  type Base64String,
   SolanaTransactionHash,
   type SolanaAccountAddress,
   type SolanaATAAddress,
@@ -29,8 +30,16 @@ interface IJsonRpcResponse<T> {
   jsonrpc?: string;
   id?: number | string;
   result?: T;
-  error?: { code?: number; message?: string };
+  error?: {
+    code?: number;
+    message?: string;
+    /** Preflight failures carry the runtime error and program logs here. */
+    data?: { err?: unknown; logs?: string[] | null };
+  };
 }
+
+/** Program log lines kept in a thrown preflight error (the tail is most useful). */
+const MAX_ERROR_LOG_LINES = 5;
 
 /**
  * Alchemy Solana JSON-RPC using the catalog HTTPS URL from
@@ -60,14 +69,30 @@ export class AlchemySolanaRpc implements ISolanaRpc {
     };
   }
 
+  async getMinimumBalanceForRentExemption(
+    chainId: SolanaChainId,
+    dataLength: number,
+  ): Promise<SolanaLamports> {
+    const lamports = await this.rpcCall<number>(
+      chainId,
+      "getMinimumBalanceForRentExemption",
+      [dataLength, { commitment: "confirmed" }],
+    );
+    return makeSolanaLamports(BigInt(lamports));
+  }
+
   async simulateTransaction(
     chainId: SolanaChainId,
-    wireTransactionBase64: string,
+    transaction: Base64String,
   ): Promise<ISolanaSimulateResult> {
     const result = await this.rpcCall<{
-      value: { err: unknown | null; logs?: string[] | null };
+      value: {
+        err: unknown | null;
+        logs?: string[] | null;
+        unitsConsumed?: number | null;
+      };
     }>(chainId, "simulateTransaction", [
-      wireTransactionBase64,
+      transaction,
       {
         encoding: "base64",
         sigVerify: false,
@@ -77,15 +102,32 @@ export class AlchemySolanaRpc implements ISolanaRpc {
     return {
       err: result.value.err ?? null,
       ...(result.value.logs ? { logs: [...result.value.logs] } : {}),
+      ...(typeof result.value.unitsConsumed === "number"
+        ? { unitsConsumed: result.value.unitsConsumed }
+        : {}),
     };
+  }
+
+  async getFeeForMessage(
+    chainId: SolanaChainId,
+    message: Base64String,
+  ): Promise<SolanaLamports | null> {
+    const result = await this.rpcCall<{ value: number | null }>(
+      chainId,
+      "getFeeForMessage",
+      [message, { commitment: "confirmed" }],
+    );
+    return result.value === null
+      ? null
+      : makeSolanaLamports(BigInt(result.value));
   }
 
   async sendRawTransaction(
     chainId: SolanaChainId,
-    wireTransactionBase64: string,
+    transaction: Base64String,
   ): Promise<SolanaTransactionHash> {
     const signature = await this.rpcCall<string>(chainId, "sendTransaction", [
-      wireTransactionBase64,
+      transaction,
       {
         encoding: "base64",
         skipPreflight: false,
@@ -297,14 +339,33 @@ export class AlchemySolanaRpc implements ISolanaRpc {
     }
     const body = (await response.json()) as IJsonRpcResponse<T>;
     if (body.error) {
-      throw new Error(
-        body.error.message ?? `Solana RPC error for ${method}`,
-      );
+      throw new Error(this.describeRpcError(method, body.error));
     }
     if (body.result === undefined) {
       throw new Error(`Solana RPC missing result for ${method}`);
     }
     return body.result;
+  }
+
+  /**
+   * RPC error message plus the runtime error code and the last program logs
+   * from `error.data`, so preflight failures name their cause
+   * (e.g. `{"InsufficientFundsForRent":{"account_index":0}}`).
+   */
+  protected describeRpcError(
+    method: string,
+    error: NonNullable<IJsonRpcResponse<unknown>["error"]>,
+  ): string {
+    const parts = [error.message ?? `Solana RPC error for ${method}`];
+    const err = error.data?.err;
+    if (err != null) {
+      parts.push(JSON.stringify(err));
+    }
+    const logs = error.data?.logs;
+    if (Array.isArray(logs) && logs.length > 0) {
+      parts.push(`Logs: ${logs.slice(-MAX_ERROR_LOG_LINES).join(" | ")}`);
+    }
+    return parts.join(" — ");
   }
 
   protected parseTokenBalances(

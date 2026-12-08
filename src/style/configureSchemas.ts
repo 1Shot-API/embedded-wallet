@@ -99,7 +99,14 @@ export const styleCopySolanaSignAndSendSchema = z.strictObject({
   networkLabel: z.string(),
   accountLabel: z.string(),
   feePayerLabel: z.string(),
+  /** Fee payer heading when the 1Shot Relayer pays the network fee. */
+  relayerFeePayerLabel: z.string(),
   instructionsLabel: z.string(),
+  /**
+   * Instruction the wallet adds to pay the 1Shot Relayer. `{fee}` = amount,
+   * `{symbol}` = payment token.
+   */
+  relayerFeeInstruction: z.string(),
   simulationWarning: z.string(),
   durableNonceWarning: z.string(),
   rejectLabel: z.string(),
@@ -355,6 +362,8 @@ export const styleCopySolanaBridgeSchema = z.strictObject({
   totalBurnLabel: z.string(),
   netReceivedLabel: z.string(),
   solNetworkFeeHint: z.string(),
+  /** Shown instead of `solNetworkFeeHint` when the 1Shot Relayer is paid in a token. */
+  relayerRentHint: z.string(),
   quotingLabel: z.string(),
   submittingLabel: z.string(),
   pollingLabel: z.string(),
@@ -513,6 +522,42 @@ export const styleCopyActivateOfflinePermissionsSchema = z.strictObject({
 });
 
 /** Shared relayer TX confirm phases (estimate → sign → final fee → submit). */
+/** Network fee section: fee estimate and the "Pay with" choice. */
+export const styleCopyPaymentFeeSchema = z.strictObject({
+  /** Heading when the 1Shot Relayer is paid in a token. */
+  title: z.string(),
+  /** Heading when the network fee is paid in the chain's native asset. */
+  nativeTitle: z.string(),
+  estimatedFeeLabel: z.string(),
+  finalFeeLabel: z.string(),
+  payWithLabel: z.string(),
+  selectTokenPlaceholder: z.string(),
+  /** `{chainLabel}` = chain the fee is paid on, when not the transaction's chain. */
+  paidOnNotice: z.string(),
+  /** Suffix after a token symbol. `{chainLabel}` = the token's chain. */
+  tokenChainLabel: z.string(),
+  /** `{symbol}` = payment token, `{chainLabel}` = its chain. */
+  payWithSummary: z.string(),
+  quoteFailedError: z.string(),
+  quoteUpdatingLabel: z.string(),
+  /** `{seconds}` = seconds until the quote refreshes. */
+  quoteValidLabel: z.string(),
+  /** `{symbol}` = payment token the balance cannot cover the fee in. */
+  insufficientTokenError: z.string(),
+  /**
+   * Sending the token the fee is paid in. `{fee}` = fee amount,
+   * `{symbol}` = token.
+   */
+  amountPlusFeeError: z.string(),
+  /**
+   * Why the 1Shot Relayer cannot sponsor a Solana transaction, shown when
+   * the native asset is the only way to pay. `{symbol}` = native asset.
+   */
+  blockedFormatNotice: z.string(),
+  blockedDurableNonceNotice: z.string(),
+  blockedTooLargeNotice: z.string(),
+});
+
 export const styleCopyRelayerSubmitSchema = z.strictObject({
   finalFeeNotice: z.string(),
   signingMessage: z.string(),
@@ -724,6 +769,18 @@ export const styleCopySolanaSchema = z.strictObject({
   closeAtaFailedError: z.string(),
   stopTrackingLabel: z.string(),
   stopTrackingBody: z.string(),
+  /** Native SOL send: fills the amount with balance minus network fee. */
+  sendMaxLabel: z.string(),
+  /** `{minimum}` = rent-exempt minimum in SOL. */
+  sendRecipientRentError: z.string(),
+  /** `{minimum}` = rent-exempt minimum in SOL. */
+  sendSenderRentError: z.string(),
+  sendRequirementsLoadError: z.string(),
+  /**
+   * SPL send / token-account creation would leave SOL below the rent-exempt
+   * minimum. `{minimum}` = minimum in SOL.
+   */
+  senderRentReserveError: z.string(),
 });
 
 export const styleCopyResolvedSchema = z.strictObject({
@@ -758,6 +815,7 @@ export const styleCopyResolvedSchema = z.strictObject({
   cancelDelegation: styleCopyCancelDelegationSchema,
   activateOfflinePermissions: styleCopyActivateOfflinePermissionsSchema,
   relayerSubmit: styleCopyRelayerSubmitSchema,
+  paymentFee: styleCopyPaymentFeeSchema,
   passkeyPrompt: styleCopyPasskeyPromptSchema,
   credentialOffer: styleCopyCredentialOfferSchema,
   credentialPresentation: styleCopyCredentialPresentationSchema,
@@ -862,6 +920,7 @@ export const styleCopyPatchSchema = z.strictObject({
   activateOfflinePermissions:
     styleCopyActivateOfflinePermissionsSchema.partial().optional(),
   relayerSubmit: styleCopyRelayerSubmitSchema.partial().optional(),
+  paymentFee: styleCopyPaymentFeeSchema.partial().optional(),
   passkeyPrompt: passkeyPromptPatchSchema.optional(),
   credentialOffer: styleCopyCredentialOfferSchema.partial().optional(),
   credentialPresentation:
@@ -971,6 +1030,7 @@ export type IStyleCopyActivateOfflinePermissions = z.infer<
 export type IStyleCopyRelayerSubmit = z.infer<
   typeof styleCopyRelayerSubmitSchema
 >;
+export type IStyleCopyPaymentFee = z.infer<typeof styleCopyPaymentFeeSchema>;
 export type IStyleCopyPasskeyPromptEntry = z.infer<
   typeof styleCopyPasskeyPromptEntrySchema
 >;
