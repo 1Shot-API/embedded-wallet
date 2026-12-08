@@ -6,6 +6,7 @@ import {
   EVMAccountAddress,
   SolanaAccountAddress,
   type EVMChainId,
+  UriString,
 } from "@1shotapi/ows-types";
 import { decodeFunctionData, erc20Abi, pad, padHex } from "viem";
 
@@ -36,13 +37,13 @@ function chain(
   return new SupportedChain(
     id,
     network,
-    "https://relayer.example",
+    UriString("https://relayer.example"),
     useRelayer,
     "/logo.png",
     true,
-    "https://rpc.example",
+    UriString("https://rpc.example")  ,
     String(id),
-    "https://explorer.example",
+    UriString("https://explorer.example"),
     dest,
     { name: "Ether", symbol: "ETH", decimals: 18 },
   );

@@ -97,3 +97,26 @@ describe("SolanaSendRequirements.check without a SOL recipient (SPL / token acco
     );
   });
 });
+
+describe("SolanaSendRequirements.sponsored", () => {
+  // The relayer pays the network fee, so the wallet's SOL is not charged one.
+  const balance = lamports(1_000_000n);
+  const sponsored = toNewAccount().sponsored();
+
+  it("lets the whole balance be sent", () => {
+    assert.equal(sponsored.feeLamports, 0n);
+    assert.equal(sponsored.maxSendLamports(balance), balance);
+    assert.equal(sponsored.check(balance, balance), null);
+  });
+
+  it("keeps the rent rules", () => {
+    assert.equal(
+      sponsored.check(balance, lamports(900_000n)),
+      ESolanaSendAmountIssue.SenderBelowRentMinimum,
+    );
+    assert.equal(
+      sponsored.check(balance, lamports(100_000n)),
+      ESolanaSendAmountIssue.RecipientBelowRentMinimum,
+    );
+  });
+});

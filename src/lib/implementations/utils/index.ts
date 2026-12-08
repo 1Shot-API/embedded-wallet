@@ -7,7 +7,8 @@ export { TransactionUtils } from "./TransactionUtils";
 export { HostOriginProvider } from "./HostOriginProvider";
 export { SIWEUtils } from "./SIWEUtils";
 export { SolanaSendRequirements } from "./SolanaSendRequirements";
-export { SolanaSendAmountError } from "./SolanaSendAmountError";
+export { SolanaRelayTxBuilder } from "./SolanaRelayTxBuilder";
+export { SolanaTxUtils } from "./SolanaTxUtils";
 export {
   ChainDisplayUtils,
   type IChainCatalogSortable,

@@ -11,6 +11,7 @@ import type {
 import type {
   Address,
   Instruction,
+  KeyPairSigner,
   TransactionSigner,
 } from "@solana/kit";
 
@@ -92,7 +93,7 @@ export interface IBuildSolanaDepositForBurnWithHookParams {
 export interface ISolanaDepositForBurnWithHookBuilt {
   instruction: Instruction;
   /** Ephemeral MessageSent account — must co-sign the transaction. */
-  messageSentSigner: TransactionSigner & { address: Address };
+  messageSentSigner: KeyPairSigner;
 }
 
 /**

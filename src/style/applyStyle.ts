@@ -126,6 +126,10 @@ export function mergeStyle(
         ...current.copy.relayerSubmit,
         ...patch.copy?.relayerSubmit,
       },
+      paymentFee: {
+        ...current.copy.paymentFee,
+        ...patch.copy?.paymentFee,
+      },
       passkeyPrompt: {
         unlock: {
           ...current.copy.passkeyPrompt.unlock,
@@ -294,6 +298,7 @@ function cloneDefaultStyle(): IResolvedStyle {
         ...DEFAULT_STYLE.copy.activateOfflinePermissions,
       },
       relayerSubmit: { ...DEFAULT_STYLE.copy.relayerSubmit },
+      paymentFee: { ...DEFAULT_STYLE.copy.paymentFee },
       passkeyPrompt: {
         unlock: { ...DEFAULT_STYLE.copy.passkeyPrompt.unlock },
         create: { ...DEFAULT_STYLE.copy.passkeyPrompt.create },

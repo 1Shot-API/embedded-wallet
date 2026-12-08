@@ -36,9 +36,20 @@ export type {
   ISolanaSendResult,
   ISolanaSendSplParams,
   ISolanaSendSplResult,
+  ISolanaAtaPlan,
+  ISolanaSplSendPlan,
   ISolanaService,
 } from "./ISolanaService";
 export { ISolanaServiceType } from "./ISolanaService";
+export type {
+  ISolanaRelayPaymentOption,
+  ISolanaRelayQuote,
+  ISolanaRelaySendCallbacks,
+  ISolanaRelaySendResult,
+  ISolanaRelayService,
+  ISolanaRelayWork,
+} from "./ISolanaRelayService";
+export { ISolanaRelayServiceType } from "./ISolanaRelayService";
 export type {
   IBuildCancelWorkParams,
   ICancelDelegationItem,

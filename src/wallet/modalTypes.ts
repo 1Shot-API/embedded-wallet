@@ -30,13 +30,16 @@ import type {
   ISolanaBridgeOpenRequest,
 } from "../circle/solanaBridgeTypes";
 import type { ISolanaTxSummary } from "../lib/implementations/utils/SolanaTxUtils";
+import type { ISolanaRelayWork } from "../lib/interfaces/business/ISolanaRelayService";
 import type { ITransactionWork } from "../lib/interfaces/business/ITransactionService";
 import type { IClearSigningPresentation } from "../lib/types/domain/ClearSigningPresentation";
 import type { IRelayerPayment } from "../lib/types/domain/RelayerPayment";
 import type { IRelayerSendUiCallbacks } from "../lib/types/domain/RelayerSendUi";
 import type { ISiweFields } from "../lib/types/domain/SiweFields";
 import type { ISiwsFields } from "../lib/types/domain/SiwsFields";
+import type { ESolanaRelayBlocker } from "../lib/types/enum/ESolanaRelayBlocker";
 import type { TokenAmount } from "../lib/types/primitives";
+import type { SolanaLamports } from "../lib/types/primitives/SolanaLamports";
 
 import type { IAddAssetApprovalRequest } from "./registerAddAsset";
 
@@ -259,8 +262,22 @@ export type ModalRequest =
       messageBytesList: readonly Uint8Array[];
       warnings: readonly string[];
       /**
-       * Sign-and-send only: Branding attaches the signature and submits via
-       * Alchemy after the passkey ceremony.
+       * The message failed simulation as the host built it (user pays the
+       * fee in SOL). Not shown while the relayer sponsors the transaction.
+       */
+      simulationWarning: string | null;
+      /** Network fee when paid in SOL; null for sign-only or when unknown. */
+      nativeFeeLamports: SolanaLamports | null;
+      /**
+       * Sign-and-send only: the message as the 1Shot Relayer can sponsor it,
+       * or null when it cannot (`relayBlocker` says why, unless the relayer
+       * is simply unavailable).
+       */
+      relayWork: ISolanaRelayWork | null;
+      relayBlocker: ESolanaRelayBlocker | null;
+      /**
+       * Sign-and-send only, fee paid in SOL: Branding attaches the signature
+       * and submits via Alchemy after the passkey ceremony.
        */
       submit?: (
         messageBytes: Uint8Array,

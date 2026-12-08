@@ -110,6 +110,10 @@ export function ModalHost() {
           summaries={activeModal.summaries}
           messageBytesList={activeModal.messageBytesList}
           warnings={activeModal.warnings}
+          simulationWarning={activeModal.simulationWarning}
+          nativeFeeLamports={activeModal.nativeFeeLamports}
+          relayWork={activeModal.relayWork}
+          relayBlocker={activeModal.relayBlocker}
           submit={activeModal.submit}
           onResolve={activeModal.resolve}
           onReject={activeModal.reject}
