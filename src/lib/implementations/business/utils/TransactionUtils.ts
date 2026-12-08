@@ -37,6 +37,7 @@ import {
 import { styleController } from "../../../../style/styleController";
 import { withCeremonyUiReason } from "../../../../wallet/ceremonyUiOverrideStore";
 import { withCoalescedSignDigest ,type  CoalesceSignDigestOptions } from "../../../../wallet/withCoalescedSignDigest";
+import { sameEvmChainId } from "../../../eip5792/receipt";
 import type {
   IPaymentQuote,
   IPaymentTokenOption,
@@ -2234,19 +2235,19 @@ export class TransactionUtils implements ITransactionUtils {
           paymentChain.relayerUrl,
           params,
         );
-      const workTaskId = taskIds[taskIds.length - 1] ?? taskIds[0];
-      if (!workTaskId) {
-        throw new Error("Relayer did not return a task id");
-      }
+      const workTaskId = await this.workChainTaskId(
+        paymentChain.relayerUrl,
+        taskIds,
+        executionChainId,
+      );
       if (args.waitForReceipt === false) {
         return { relayerTransactionId: workTaskId };
       }
 
       try {
-        const hashes = await Promise.all(
-          taskIds.map((taskId) =>
-            this.pollUntilTerminal(paymentChain.relayerUrl, taskId),
-          ),
+        const executionHash = await this.pollUntilTerminal(
+          paymentChain.relayerUrl,
+          workTaskId,
         );
         if (authorizationList?.length) {
           await this.options.chainRepository.setWalletUpgraded(
@@ -2255,11 +2256,8 @@ export class TransactionUtils implements ITransactionUtils {
             true,
           );
         }
-        // Return the execution-chain hash (second task when payment ≠ execution).
-        const executionHash =
-          hashes[hashes.length - 1] ?? hashes[0]!;
         return {
-          relayerTransactionId: taskIds[taskIds.length - 1] ?? taskIds[0]!,
+          relayerTransactionId: workTaskId,
           transactionHash: executionHash,
         };
       } catch (pollError) {
@@ -2374,6 +2372,36 @@ export class TransactionUtils implements ITransactionUtils {
       ...(publicKey ? { publicKey } : {}),
     });
     return account;
+  }
+
+  /**
+   * The fee task and the work task come back as separate ids. Keep the one
+   * whose relayer chain matches the app chain so the fee hash is never returned.
+   */
+  private async workChainTaskId(
+    relayerUrl: UriString,
+    taskIds: readonly RelayerTransactionId[],
+    executionChainId: EVMChainId,
+  ): Promise<RelayerTransactionId> {
+    if (taskIds.length === 0) {
+      throw new Error("Relayer did not return a task id");
+    }
+    const statuses = await Promise.all(
+      taskIds.map(async (taskId) => ({
+        taskId,
+        status: await this.options.relayerRepository.getStatus(
+          relayerUrl,
+          taskId,
+        ),
+      })),
+    );
+    const match = statuses.find((row) =>
+      sameEvmChainId(row.status.chainId, executionChainId),
+    );
+    if (!match) {
+      throw new Error("Relayer did not return a task for the execution chain");
+    }
+    return match.taskId;
   }
 
   private async pollUntilTerminal(
