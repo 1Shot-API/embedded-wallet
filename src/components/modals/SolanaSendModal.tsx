@@ -20,6 +20,7 @@ import { AddressInput, type AddressInputValue } from "../AddressInput";
 import { Modal } from "../Modal";
 import { SolanaPaymentFeePicker } from "../SolanaPaymentFeePicker";
 import { TokenAmountInput } from "../TokenAmountInput";
+import { TransactionInFlight } from "../TransactionInFlight";
 import { useDebouncedValue } from "../useDebouncedValue";
 import { useSolanaFeePayment } from "../useSolanaFeePayment";
 
@@ -117,6 +118,7 @@ export function SolanaSendModal({
   const { style } = useStyle();
   const transfer = style.copy.transferTokens;
   const solanaCopy = style.copy.solana;
+  const { signingMessage, waitingMessage } = style.copy.relayerSubmit;
   const { addressUtils, solanaService, solanaRelayService, resolveChain } =
     useWallet();
   const payment = useSolanaFeePayment(chainId, fromAddress);
@@ -144,7 +146,11 @@ export function SolanaSendModal({
       .getSendRequirements(chainId, fromAddress, recipientAddress)
       .then((requirements) => {
         if (!cancelled) {
-          setLoaded({ recipient: recipientAddress, requirements, failed: false });
+          setLoaded({
+            recipient: recipientAddress,
+            requirements,
+            failed: false,
+          });
         }
       })
       .catch(() => {
@@ -180,12 +186,18 @@ export function SolanaSendModal({
 
   const amountError = useMemo(
     () =>
-      amountValidationError(amount, balanceLamports, requirements, feeLamports, {
-        invalidAmountError: transfer.invalidAmountError,
-        insufficientBalanceError: transfer.insufficientBalanceError,
-        sendRecipientRentError: solanaCopy.sendRecipientRentError,
-        sendSenderRentError: solanaCopy.sendSenderRentError,
-      }),
+      amountValidationError(
+        amount,
+        balanceLamports,
+        requirements,
+        feeLamports,
+        {
+          invalidAmountError: transfer.invalidAmountError,
+          insufficientBalanceError: transfer.insufficientBalanceError,
+          sendRecipientRentError: solanaCopy.sendRecipientRentError,
+          sendSenderRentError: solanaCopy.sendSenderRentError,
+        },
+      ),
     [amount, balanceLamports, feeLamports, requirements, solanaCopy, transfer],
   );
 
@@ -276,6 +288,7 @@ export function SolanaSendModal({
   };
 
   const awaitingFinalFee = payment.phase === "finalFee";
+  const chainLabel = resolveChain(chainId)?.label ?? solanaCopy.assetName;
 
   if (sentSignature) {
     return (
@@ -287,7 +300,26 @@ export function SolanaSendModal({
     );
   }
 
-  const chainLabel = resolveChain(chainId)?.label ?? solanaCopy.assetName;
+  if (busy && !awaitingFinalFee) {
+    return (
+      <Modal title={transfer.title}>
+        <TransactionInFlight
+          status={
+            payment.phase === "submitting" ? waitingMessage : signingMessage
+          }
+          entries={[
+            {
+              amount: amount.trim(),
+              symbol: solanaCopy.assetSymbol,
+              chainLabel,
+              recipient: recipientAddress ?? recipientText,
+              recipientLabel: transfer.recipientLabel,
+            },
+          ]}
+        />
+      </Modal>
+    );
+  }
 
   return (
     <Modal
