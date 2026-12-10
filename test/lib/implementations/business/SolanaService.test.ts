@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { SolanaChainId } from "@1shotapi/ows-types";
+import { SolanaChainId, SolanaTransactionHash } from "@1shotapi/ows-types";
 import { AccountRole, address } from "@solana/kit";
 import { SYSTEM_PROGRAM_ADDRESS } from "@solana-program/system";
 import {
@@ -17,7 +17,12 @@ import { ESolanaSendAmountIssue } from "@/lib/types/enum/ESolanaSendAmountIssue.
 import { SolanaSendAmountError } from "@/lib/types/error/SolanaSendAmountError.ts";
 import { makeSolanaLamports } from "@/lib/types/primitives/SolanaLamports.ts";
 
-import { BLOCKHASH, OWNER, RECIPIENT, USDC } from "../../../fixtures/solana/relay.ts";
+import {
+  BLOCKHASH,
+  OWNER,
+  RECIPIENT,
+  USDC,
+} from "../../../fixtures/solana/relay.ts";
 
 const chainId = SolanaChainId("solana:devnet");
 const RENT_MIN = makeSolanaLamports(890_880n);
@@ -181,7 +186,6 @@ describe("SolanaService.assertSponsoredSpend", () => {
   });
 });
 
-
 // The fake chain only varies RECIPIENT's token account, so it is the owner here.
 const ataParams = { chainId, owner: RECIPIENT, mint: USDC.mint };
 
@@ -219,7 +223,9 @@ describe("SolanaService.buildCloseAtaInstructions", () => {
     const [close] = instructions;
     assert.equal(close!.programAddress, TOKEN_PROGRAM_ADDRESS);
     assert.deepEqual(
-      close!.accounts!.slice(1).map((account) => [account.address, account.role]),
+      close!
+        .accounts!.slice(1)
+        .map((account) => [account.address, account.role]),
       [
         [address(RECIPIENT), AccountRole.WRITABLE],
         [address(RECIPIENT), AccountRole.READONLY_SIGNER],
@@ -229,7 +235,9 @@ describe("SolanaService.buildCloseAtaInstructions", () => {
 
   it("refuses an account that still holds tokens", async () => {
     await assert.rejects(
-      (await service({ tokenBalance: 1n })).buildCloseAtaInstructions(ataParams),
+      (await service({ tokenBalance: 1n })).buildCloseAtaInstructions(
+        ataParams,
+      ),
       /must be empty/,
     );
   });
@@ -240,6 +248,70 @@ describe("SolanaService.buildCloseAtaInstructions", () => {
         await service({ recipientHasTokenAccount: false })
       ).buildCloseAtaInstructions(ataParams),
       /does not exist/,
+    );
+  });
+});
+
+describe("SolanaService.confirmSignature", () => {
+  const signature = SolanaTransactionHash("relayedSignature");
+
+  function confirmingService(options: {
+    statuses: Array<{
+      err: unknown | null;
+      confirmationStatus: "processed" | "confirmed" | "finalized" | null;
+    } | null>;
+    heights?: bigint[];
+  }) {
+    let statusIndex = 0;
+    let heightIndex = 0;
+    return new SolanaService(
+      {
+        getSignatureStatuses: async () => {
+          const status =
+            options.statuses[
+              Math.min(statusIndex, options.statuses.length - 1)
+            ];
+          statusIndex += 1;
+          return status ?? null;
+        },
+        getBlockHeight: async () => {
+          const heights = options.heights ?? [1n];
+          const height = heights[Math.min(heightIndex, heights.length - 1)]!;
+          heightIndex += 1;
+          return height;
+        },
+      } as unknown as ISolanaRpc,
+      noSigner,
+    );
+  }
+
+  it("returns once the signature is confirmed", async () => {
+    await confirmingService({
+      statuses: [null, { err: null, confirmationStatus: "confirmed" }],
+    }).confirmSignature(chainId, signature, 10n);
+  });
+
+  it("throws when the transaction lands and fails", async () => {
+    await assert.rejects(
+      confirmingService({
+        statuses: [
+          {
+            err: { InstructionError: [0, "Custom"] },
+            confirmationStatus: "confirmed",
+          },
+        ],
+      }).confirmSignature(chainId, signature),
+      /Transaction failed/,
+    );
+  });
+
+  it("throws when the blockhash expires before confirmation", async () => {
+    await assert.rejects(
+      confirmingService({
+        statuses: [null],
+        heights: [11n],
+      }).confirmSignature(chainId, signature, 10n),
+      /expired before it was confirmed/,
     );
   });
 });

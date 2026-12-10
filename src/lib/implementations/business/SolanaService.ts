@@ -42,6 +42,7 @@ import type {
   ISolanaCloseAtaResult,
   ISolanaEnsureAtaParams,
   ISolanaEnsureAtaResult,
+  ISolanaNativeSendHook,
   ISolanaSendParams,
   ISolanaSendResult,
   ISolanaSendSplParams,
@@ -71,6 +72,11 @@ const ESTIMATED_TRANSFER_FEE_LAMPORTS = 5_000n;
  * Used for UI estimates; actual rent is determined on-chain by CreateIdempotent.
  */
 const ATA_RENT_EXEMPT_LAMPORTS = 2_039_280n;
+
+/** How often to ask whether a broadcast signature has confirmed. */
+const CONFIRM_POLL_MS = 1_000;
+/** Stop waiting after this many polls (~90s, past a blockhash lifetime). */
+const CONFIRM_MAX_ATTEMPTS = 90;
 
 /** Token-2022 program id (mint owner when Token Extensions). */
 const TOKEN_2022_PROGRAM_ADDRESS =
@@ -138,7 +144,10 @@ export class SolanaService implements ISolanaService {
     );
   }
 
-  async send(params: ISolanaSendParams): Promise<ISolanaSendResult> {
+  async send(
+    params: ISolanaSendParams,
+    hook?: ISolanaNativeSendHook,
+  ): Promise<ISolanaSendResult> {
     const requirements = await this.getSendRequirements(
       params.chainId,
       params.from,
@@ -156,8 +165,39 @@ export class SolanaService implements ISolanaService {
       params.chainId,
       kitSigner,
       this.transferInstructions(params, kitSigner),
+      hook,
     );
     return { signature, feeLamports: requirements.feeLamports };
+  }
+
+  async confirmSignature(
+    chainId: ISolanaSendParams["chainId"],
+    signature: SolanaTransactionHash,
+    lastValidBlockHeight?: bigint,
+  ): Promise<void> {
+    for (let attempt = 0; attempt < CONFIRM_MAX_ATTEMPTS; attempt += 1) {
+      const status = await this.solanaRpc.getSignatureStatuses(
+        chainId,
+        signature,
+      );
+      if (status?.err != null) {
+        throw new Error(`Transaction failed: ${JSON.stringify(status.err)}`);
+      }
+      if (
+        status?.confirmationStatus === "confirmed" ||
+        status?.confirmationStatus === "finalized"
+      ) {
+        return;
+      }
+      if (lastValidBlockHeight !== undefined) {
+        const height = await this.solanaRpc.getBlockHeight(chainId);
+        if (height > lastValidBlockHeight) {
+          throw new Error("The transaction expired before it was confirmed");
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, CONFIRM_POLL_MS));
+    }
+    throw new Error("Timed out waiting for the transaction to confirm");
   }
 
   buildSendInstructions(params: ISolanaSendParams): readonly Instruction[] {
@@ -207,6 +247,7 @@ export class SolanaService implements ISolanaService {
     chainId: ISolanaSendParams["chainId"],
     feePayer: TransactionPartialSigner,
     instructions: readonly Instruction[],
+    hook?: ISolanaNativeSendHook,
   ): Promise<SolanaTransactionHash> {
     const { blockhash, lastValidBlockHeight } =
       await this.solanaRpc.getLatestBlockhash(chainId);
@@ -224,10 +265,13 @@ export class SolanaService implements ISolanaService {
       (m) => appendTransactionMessageInstructions(instructions, m),
     );
     const signed = await signTransactionMessageWithSigners(message);
-    return this.solanaRpc.sendRawTransaction(
+    const signature = await this.solanaRpc.sendRawTransaction(
       chainId,
       Base64String(getBase64EncodedWireTransaction(signed)),
     );
+    hook?.onBroadcast?.();
+    await this.confirmSignature(chainId, signature, lastValidBlockHeight);
+    return signature;
   }
 
   /**
@@ -260,7 +304,9 @@ export class SolanaService implements ISolanaService {
       const fee = await this.solanaRpc.getFeeForMessage(
         chainId,
         ConversionUtils.bytesToBase64(
-          new Uint8Array(getCompiledTransactionMessageEncoder().encode(compiled)),
+          new Uint8Array(
+            getCompiledTransactionMessageEncoder().encode(compiled),
+          ),
         ),
       );
       if (fee !== null) return fee;
@@ -424,7 +470,10 @@ export class SolanaService implements ISolanaService {
     }) as Instruction;
   }
 
-  async sendSpl(params: ISolanaSendSplParams): Promise<ISolanaSendSplResult> {
+  async sendSpl(
+    params: ISolanaSendSplParams,
+    hook?: ISolanaNativeSendHook,
+  ): Promise<ISolanaSendSplResult> {
     const route = await this.resolveSplRoute(params);
     const requirements = await this.getSpendRequirements(params.chainId);
     await this.assertCanSpend(
@@ -440,6 +489,7 @@ export class SolanaService implements ISolanaService {
       params.chainId,
       kitSigner,
       this.splInstructions(params, route, kitSigner),
+      hook,
     );
 
     return {
@@ -502,12 +552,15 @@ export class SolanaService implements ISolanaService {
       route.sourceAta,
     );
     if (!sourceExists) {
-      throw new Error("Sender token account does not exist — add the asset first");
+      throw new Error(
+        "Sender token account does not exist — add the asset first",
+      );
     }
-    const { amount: tokenBalance } = await this.solanaRpc.getTokenAccountBalance(
-      params.chainId,
-      route.sourceAta,
-    );
+    const { amount: tokenBalance } =
+      await this.solanaRpc.getTokenAccountBalance(
+        params.chainId,
+        route.sourceAta,
+      );
     if (tokenBalance < params.amount) {
       throw new Error("Insufficient token balance");
     }

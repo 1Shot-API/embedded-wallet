@@ -264,13 +264,16 @@ export function SolanaSendModal({
     setBusy(true);
     setSubmitError(null);
     try {
-      const signature = await payment.send(relayWork, async () => {
-        const result = await solanaService.send({
-          chainId,
-          from: fromAddress,
-          to: recipientAddress,
-          amountLamports,
-        });
+      const signature = await payment.send(relayWork, async (hook) => {
+        const result = await solanaService.send(
+          {
+            chainId,
+            from: fromAddress,
+            to: recipientAddress,
+            amountLamports,
+          },
+          hook,
+        );
         return result.signature;
       });
       setSentSignature(signature);

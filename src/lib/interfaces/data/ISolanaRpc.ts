@@ -35,6 +35,12 @@ export interface ISolanaMintInfo {
   tokenProgram: SolanaProgramAddress;
 }
 
+export interface ISolanaSignatureStatus {
+  /** Non-null when the transaction landed and failed. */
+  err: unknown | null;
+  confirmationStatus: "processed" | "confirmed" | "finalized" | null;
+}
+
 export interface ISolanaSignatureInfo {
   signature: SolanaTransactionHash;
   /** Unix seconds when available; null when the RPC omits blockTime. */
@@ -101,6 +107,18 @@ export interface ISolanaRpc {
     chainId: SolanaChainId,
     transaction: Base64String,
   ): Promise<SolanaTransactionHash>;
+
+  /**
+   * Status of a recently submitted signature, or null when the node has not
+   * seen it yet. `confirmationStatus` is null until the cluster has a vote.
+   */
+  getSignatureStatuses(
+    chainId: SolanaChainId,
+    signature: SolanaTransactionHash,
+  ): Promise<ISolanaSignatureStatus | null>;
+
+  /** Current block height at confirmed commitment. */
+  getBlockHeight(chainId: SolanaChainId): Promise<bigint>;
 
   /** True when the account exists on-chain (data length &gt; 0). */
   accountExists(

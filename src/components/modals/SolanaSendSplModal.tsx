@@ -272,15 +272,18 @@ export function SolanaSendSplModal({
           currentPlan.rentLamports,
         );
       }
-      const signature = await payment.send(relayWork, async () => {
-        const result = await solanaService.sendSpl({
-          chainId,
-          from: fromAddress,
-          to: recipientAddress,
-          mint,
-          amount: amountAtoms,
-          decimals: asset.decimals,
-        });
+      const signature = await payment.send(relayWork, async (hook) => {
+        const result = await solanaService.sendSpl(
+          {
+            chainId,
+            from: fromAddress,
+            to: recipientAddress,
+            mint,
+            amount: amountAtoms,
+            decimals: asset.decimals,
+          },
+          hook,
+        );
         return result.signature;
       });
       await recordSentActivity({
