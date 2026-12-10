@@ -1,6 +1,10 @@
 import { OwsUserRejectedError } from "@1shotapi/ows-types";
+import { useState } from "react";
 
+import { isSignCeremonyDenied } from "../../lib/utils/isSignCeremonyDenied";
+import { useStyle } from "../../style/StyleProvider";
 import { Modal } from "../Modal";
+import { TransactionInFlight } from "../TransactionInFlight";
 
 /** Confirm a WalletConnect Bitcoin signature before the passkey ceremony. */
 export function BitcoinHostSignModal({
@@ -10,6 +14,7 @@ export function BitcoinHostSignModal({
   outputs,
   fee,
   signerAddress,
+  submit,
   onResolve,
   onReject,
 }: {
@@ -19,19 +24,67 @@ export function BitcoinHostSignModal({
   outputs?: Array<{ address: string; amount?: string; label?: string }>;
   fee?: string;
   signerAddress?: string;
+  /** Sign and broadcast. When set, the modal stays up until it returns a txid. */
+  submit?: () => Promise<string>;
   onResolve: () => void;
   onReject: (error: unknown) => void;
 }) {
+  const { signingMessage } = useStyle().style.copy.relayerSubmit;
+  const [inFlight, setInFlight] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   const cancel = () => {
     onReject(new OwsUserRejectedError("User rejected the signing request"));
   };
+
+  const confirm = () => {
+    if (!submit) {
+      onResolve();
+      return;
+    }
+    setSubmitError(null);
+    setInFlight(true);
+    void submit()
+      .then(() => {
+        onResolve();
+      })
+      .catch((error: unknown) => {
+        setInFlight(false);
+        if (isSignCeremonyDenied(error)) return;
+        setSubmitError(
+          error instanceof Error ? error.message : "Transaction submit failed",
+        );
+      });
+  };
+
+  if (inFlight) {
+    return (
+      <Modal title={title}>
+        <TransactionInFlight
+          status={signingMessage}
+          entries={(outputs ?? []).map((output) => ({
+            ...(output.amount ? { amount: output.amount } : {}),
+            chainLabel: network?.name,
+            recipient: output.address,
+            ...(output.label ? { recipientLabel: output.label } : {}),
+          }))}
+        />
+      </Modal>
+    );
+  }
+
   return (
     <Modal
       title={title}
       onBackdropDismiss={cancel}
       actions={[
         { label: "Cancel", onClick: cancel, variant: "secondary" },
-        { label: "Confirm", onClick: onResolve, variant: "primary", autoFocus: true },
+        {
+          label: "Confirm",
+          onClick: confirm,
+          variant: "primary",
+          autoFocus: true,
+        },
       ]}
     >
       {network ? (
@@ -50,7 +103,9 @@ export function BitcoinHostSignModal({
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Address
           </p>
-          <p className="break-all text-xs text-muted-foreground">{signerAddress}</p>
+          <p className="break-all text-xs text-muted-foreground">
+            {signerAddress}
+          </p>
         </div>
       ) : null}
       {body ? (
@@ -73,13 +128,18 @@ export function BitcoinHostSignModal({
               <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {output.label ?? "To"}
               </p>
-              <p className="break-all text-xs text-muted-foreground">{output.address}</p>
+              <p className="break-all text-xs text-muted-foreground">
+                {output.address}
+              </p>
             </li>
           ))}
         </ul>
       ) : null}
       {fee ? (
         <p className="mt-4 text-sm text-muted-foreground">Fee {fee}</p>
+      ) : null}
+      {submitError ? (
+        <p className="text-destructive mt-4 m-0 text-sm">{submitError}</p>
       ) : null}
     </Modal>
   );

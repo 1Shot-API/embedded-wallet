@@ -427,6 +427,8 @@ export type ModalRequest =
       outputs?: Array<{ address: string; amount?: string; label?: string }>;
       fee?: string;
       signerAddress?: string;
+      /** Sign and broadcast. Present only when the host asked to broadcast. */
+      submit?: () => Promise<string>;
       resolve: () => void;
       reject: (error: unknown) => void;
     }

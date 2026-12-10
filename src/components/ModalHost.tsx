@@ -58,6 +58,7 @@ export function ModalHost() {
           outputs={activeModal.outputs}
           fee={activeModal.fee}
           signerAddress={activeModal.signerAddress}
+          submit={activeModal.submit}
           onResolve={activeModal.resolve}
           onReject={activeModal.reject}
         />
