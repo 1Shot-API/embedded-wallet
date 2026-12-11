@@ -60,6 +60,11 @@ export interface ISolanaSendSplParams {
   decimals: number;
 }
 
+/** Notified once a native send has been broadcast and is waiting to confirm. */
+export interface ISolanaNativeSendHook {
+  onBroadcast?: () => void;
+}
+
 export interface ISolanaSendSplResult {
   signature: SolanaTransactionHash;
   feeLamports: SolanaLamports;
@@ -132,7 +137,21 @@ export interface ISolanaService {
    * Throws `SolanaSendAmountError` before signing when the amount breaks a
    * balance or rent rule.
    */
-  send(params: ISolanaSendParams): Promise<ISolanaSendResult>;
+  send(
+    params: ISolanaSendParams,
+    hook?: ISolanaNativeSendHook,
+  ): Promise<ISolanaSendResult>;
+
+  /**
+   * Poll until `signature` is confirmed. Throws when the transaction fails,
+   * its blockhash expires, or the poll times out. Omit
+   * `lastValidBlockHeight` when the expiry height is unknown.
+   */
+  confirmSignature(
+    chainId: SolanaChainId,
+    signature: SolanaTransactionHash,
+    lastValidBlockHeight?: bigint,
+  ): Promise<void>;
 
   /**
    * Derive the owner’s ATA for `mint`; CreateIdempotent if missing.
@@ -160,7 +179,10 @@ export interface ISolanaService {
    * Throws `SolanaSendAmountError` when the fee (plus recipient token-account
    * rent, if created) breaks a SOL balance or rent rule.
    */
-  sendSpl(params: ISolanaSendSplParams): Promise<ISolanaSendSplResult>;
+  sendSpl(
+    params: ISolanaSendSplParams,
+    hook?: ISolanaNativeSendHook,
+  ): Promise<ISolanaSendSplResult>;
 
   /**
    * Close the owner’s ATA for `mint` and reclaim rent to `owner`.

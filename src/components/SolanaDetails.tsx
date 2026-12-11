@@ -14,14 +14,12 @@ import { Button } from "@/components/ui/button";
 import solanaLogo from "../assets/images/chains/solana-logo.svg";
 import { openSolanaBridge } from "../circle/openSolanaBridge";
 import { FormatUtils } from "../lib/implementations/utils/FormatUtils";
-import {
-  isSolanaTrackedAsset,
-  type TrackedAsset,
-} from "../lib/types/domain";
+import { isSolanaTrackedAsset, type TrackedAsset } from "../lib/types/domain";
 import { EAssetType } from "../lib/types/enum/EAssetType";
 import type { SolanaLamports } from "../lib/types/primitives/SolanaLamports";
 import { useStyle } from "../style/StyleProvider";
 import { useWalletSessionStore } from "../wallet/sessionStore";
+import { useSolanaTransactionSettled } from "../wallet/useWalletEvent";
 import { useWallet } from "../wallet/WalletProvider";
 
 import { AssetActionButton } from "./AssetActionButton";
@@ -195,6 +193,16 @@ export function SolanaDetails({ onActiveDetailChange }: ISolanaDetailsProps) {
   useEffect(() => {
     void refresh();
   }, [refresh, unlocked]);
+
+  useSolanaTransactionSettled(
+    useCallback(
+      (event) => {
+        if (event.chainId !== solChainId) return;
+        void refresh({ quiet: true });
+      },
+      [refresh, solChainId],
+    ),
+  );
 
   useEffect(() => {
     detailRef.current = null;

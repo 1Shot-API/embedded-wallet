@@ -20,6 +20,7 @@ import { AddressInput, type AddressInputValue } from "../AddressInput";
 import { Modal } from "../Modal";
 import { SolanaPaymentFeePicker } from "../SolanaPaymentFeePicker";
 import { TokenAmountInput } from "../TokenAmountInput";
+import { TransactionInFlight } from "../TransactionInFlight";
 import { useDebouncedValue } from "../useDebouncedValue";
 import { useSolanaFeePayment } from "../useSolanaFeePayment";
 
@@ -70,6 +71,7 @@ export function SolanaSendSplModal({
   const transfer = style.copy.transferTokens;
   const solanaCopy = style.copy.solana;
   const paymentFeeCopy = style.copy.paymentFee;
+  const { signingMessage, waitingMessage } = style.copy.relayerSubmit;
   const {
     addressUtils,
     solanaService,
@@ -155,7 +157,11 @@ export function SolanaSendSplModal({
     !amountError;
 
   useEffect(() => {
-    if (!canPlanRelay || recipientAddress === null || quotedAmountAtoms === null) {
+    if (
+      !canPlanRelay ||
+      recipientAddress === null ||
+      quotedAmountAtoms === null
+    ) {
       return;
     }
     let cancelled = false;
@@ -266,15 +272,18 @@ export function SolanaSendSplModal({
           currentPlan.rentLamports,
         );
       }
-      const signature = await payment.send(relayWork, async () => {
-        const result = await solanaService.sendSpl({
-          chainId,
-          from: fromAddress,
-          to: recipientAddress,
-          mint,
-          amount: amountAtoms,
-          decimals: asset.decimals,
-        });
+      const signature = await payment.send(relayWork, async (hook) => {
+        const result = await solanaService.sendSpl(
+          {
+            chainId,
+            from: fromAddress,
+            to: recipientAddress,
+            mint,
+            amount: amountAtoms,
+            decimals: asset.decimals,
+          },
+          hook,
+        );
         return result.signature;
       });
       await recordSentActivity({
@@ -321,6 +330,27 @@ export function SolanaSendSplModal({
         transactionHash={sentSignature}
         onClose={onClose}
       />
+    );
+  }
+
+  if (busy && !awaitingFinalFee) {
+    return (
+      <Modal title={title}>
+        <TransactionInFlight
+          status={
+            payment.phase === "submitting" ? waitingMessage : signingMessage
+          }
+          entries={[
+            {
+              amount: amount.trim(),
+              symbol: asset.symbol,
+              chainLabel,
+              recipient: recipientAddress ?? recipientText,
+              recipientLabel: transfer.recipientLabel,
+            },
+          ]}
+        />
+      </Modal>
     );
   }
 

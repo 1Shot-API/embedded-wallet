@@ -18,6 +18,7 @@ import type {
   ISolanaParsedTransaction,
   ISolanaRpc,
   ISolanaSignatureInfo,
+  ISolanaSignatureStatus,
   ISolanaSimulateResult,
   ISolanaTokenAccountBalance,
 } from "../../interfaces/data/ISolanaRpc";
@@ -52,10 +53,11 @@ export class AlchemySolanaRpc implements ISolanaRpc {
     chainId: SolanaChainId,
     address: SolanaAccountAddress,
   ): Promise<SolanaLamports> {
-    const result = await this.rpcCall<{ value: number }>(chainId, "getBalance", [
-      address,
-      { commitment: "confirmed" },
-    ]);
+    const result = await this.rpcCall<{ value: number }>(
+      chainId,
+      "getBalance",
+      [address, { commitment: "confirmed" }],
+    );
     return makeSolanaLamports(BigInt(result.value));
   }
 
@@ -137,6 +139,34 @@ export class AlchemySolanaRpc implements ISolanaRpc {
     return SolanaTransactionHash(signature);
   }
 
+  async getSignatureStatuses(
+    chainId: SolanaChainId,
+    signature: SolanaTransactionHash,
+  ): Promise<ISolanaSignatureStatus | null> {
+    const result = await this.rpcCall<{
+      value: Array<{
+        err?: unknown | null;
+        confirmationStatus?: ISolanaSignatureStatus["confirmationStatus"];
+      } | null>;
+    }>(chainId, "getSignatureStatuses", [
+      [String(signature)],
+      { searchTransactionHistory: false },
+    ]);
+    const status = result.value[0];
+    if (!status) return null;
+    return {
+      err: status.err ?? null,
+      confirmationStatus: status.confirmationStatus ?? null,
+    };
+  }
+
+  async getBlockHeight(chainId: SolanaChainId): Promise<bigint> {
+    const height = await this.rpcCall<number>(chainId, "getBlockHeight", [
+      { commitment: "confirmed" },
+    ]);
+    return BigInt(height);
+  }
+
   async accountExists(
     chainId: SolanaChainId,
     address: SolanaAccountAddress | SolanaATAAddress | SolanaMintAddress,
@@ -197,9 +227,7 @@ export class AlchemySolanaRpc implements ISolanaRpc {
       throw new Error(`Account is not an SPL mint: ${mint}`);
     }
     const parsed =
-      value.data &&
-      typeof value.data === "object" &&
-      !Array.isArray(value.data)
+      value.data && typeof value.data === "object" && !Array.isArray(value.data)
         ? value.data.parsed
         : null;
     if (parsed?.type !== "mint") {
@@ -294,7 +322,8 @@ export class AlchemySolanaRpc implements ISolanaRpc {
     return {
       signature,
       blockTime:
-        typeof result.blockTime === "number" && Number.isFinite(result.blockTime)
+        typeof result.blockTime === "number" &&
+        Number.isFinite(result.blockTime)
           ? result.blockTime
           : null,
       err: result.meta?.err ?? null,
