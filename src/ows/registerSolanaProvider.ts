@@ -31,8 +31,10 @@ import type {
   ISolanaRelayService,
   ISolanaRelayWork,
 } from "../lib/interfaces/business/ISolanaRelayService";
+import type { ISolanaService } from "../lib/interfaces/business/ISolanaService";
 import type { ISolanaRpc } from "../lib/interfaces/data/ISolanaRpc";
 import type { IConfigProvider } from "../lib/interfaces/utils/IConfigProvider";
+import type { IEventBus } from "../lib/interfaces/utils/IEventBus";
 import type { IOWSProvider } from "../lib/interfaces/utils/IOWSProvider";
 import type { ESolanaRelayBlocker } from "../lib/types/enum/ESolanaRelayBlocker";
 import { SolanaRelayBlockedError } from "../lib/types/error";
@@ -50,6 +52,7 @@ import {
   SolanaSignTransactionEvent,
   SolanaSignTransactionFailedEvent,
 } from "../lib/types/events/productEvents";
+import { SolanaTransactionSettledEvent } from "../lib/types/events/SolanaTransactionSettledEvent";
 import { loadCachedSolanaAddress, saveCachedAddresses } from "../storage";
 import { styleController } from "../style/styleController";
 import type { ActiveModal } from "../wallet/modalTypes";
@@ -61,7 +64,9 @@ export type RegisterSolanaProviderOptions = {
   ensureOnboardedForSigning: () => Promise<void>;
   configProvider: IConfigProvider;
   solanaRpc: ISolanaRpc;
+  solanaService: ISolanaService;
   solanaRelayService: ISolanaRelayService;
+  eventBus: IEventBus;
   emitAnalytics: (event: OWSAnalyticsEvent) => void;
   ask: <T>(
     build: (handlers: {
@@ -377,42 +382,36 @@ export function registerSolanaProvider(
         const signature = await runWithAnalytics(
           options.emitAnalytics,
           () =>
-            options.ask<SolanaTransactionHash>(
-              ({ id, resolve, reject }) => ({
-                id,
-                kind: "solanaSignAndSend",
-                mode: "signAndSend",
-                chainId,
-                address,
-                summaries,
-                messageBytesList: [messageBytes],
-                warnings,
-                simulationWarning,
-                nativeFeeLamports: nativeFee,
-                relayWork: relay.work,
-                relayBlocker: relay.blocker,
-                submit: (bytes, signatureBytes) =>
-                  options.solanaRpc.sendRawTransaction(
-                    chainId,
-                    txUtils.buildWireTransaction(
-                      bytes,
-                      address,
-                      signatureBytes,
-                    ),
-                  ),
-                resolve: (value) => {
-                  if (typeof value !== "string") {
-                    reject(new Error("Unexpected signature-array result"));
-                    return;
-                  }
-                  // The transaction id: the relayer's signature when it
-                  // sponsored the transaction, otherwise the user's.
-                  submittedSignature = value;
-                  resolve(value);
-                },
-                reject,
-              }),
-            ),
+            options.ask<SolanaTransactionHash>(({ id, resolve, reject }) => ({
+              id,
+              kind: "solanaSignAndSend",
+              mode: "signAndSend",
+              chainId,
+              address,
+              summaries,
+              messageBytesList: [messageBytes],
+              warnings,
+              simulationWarning,
+              nativeFeeLamports: nativeFee,
+              relayWork: relay.work,
+              relayBlocker: relay.blocker,
+              submit: (bytes, signatureBytes) =>
+                options.solanaRpc.sendRawTransaction(
+                  chainId,
+                  txUtils.buildWireTransaction(bytes, address, signatureBytes),
+                ),
+              resolve: (value) => {
+                if (typeof value !== "string") {
+                  reject(new Error("Unexpected signature-array result"));
+                  return;
+                }
+                // The transaction id: the relayer's signature when it
+                // sponsored the transaction, otherwise the user's.
+                submittedSignature = value;
+                resolve(value);
+              },
+              reject,
+            })),
           {
             success: () =>
               new SolanaSignAndSendEvent(
@@ -440,6 +439,14 @@ export function registerSolanaProvider(
           },
         );
 
+        void options.solanaService
+          .confirmSignature(chainId, signature)
+          .then(() => {
+            options.eventBus.emit(new SolanaTransactionSettledEvent(chainId));
+          })
+          .catch((error: unknown) => {
+            console.warn("[oneshot-wallet] Solana confirmation failed", error);
+          });
         return { signature };
       } finally {
         display.release();

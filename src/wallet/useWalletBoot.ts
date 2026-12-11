@@ -398,7 +398,9 @@ export function useWalletBoot({
         ensureOnboardedForSigning,
         configProvider,
         solanaRpc,
+        solanaService,
         solanaRelayService,
+        eventBus,
         emitAnalytics: (event) => eventBus.emitAnalytics(event),
         ask,
       });

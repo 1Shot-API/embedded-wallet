@@ -13,15 +13,12 @@ import {
 } from "../../lib/types/primitives/BitcoinSatoshiAmount";
 import { useStyle } from "../../style/StyleProvider";
 import { useWallet } from "../../wallet/WalletProvider";
-import {
-  AddressInput,
-  type AddressInputValue,
-} from "../AddressInput";
+import { AddressInput, type AddressInputValue } from "../AddressInput";
 import { Modal } from "../Modal";
 import { TokenAmountInput } from "../TokenAmountInput";
+import { TransactionInFlight } from "../TransactionInFlight";
 
 import { SentTransactionModal } from "./SentTransactionModal";
-
 
 export interface IBitcoinSendModalProps {
   chainId: BitcoinChainId;
@@ -69,6 +66,7 @@ export function BitcoinSendModal({
   const { style } = useStyle();
   const transfer = style.copy.transferTokens;
   const bitcoinCopy = style.copy.bitcoin;
+  const { signingMessage } = style.copy.relayerSubmit;
   const { addressUtils, bitcoinService, resolveChain } = useWallet();
 
   const [amount, setAmount] = useState("");
@@ -128,6 +126,8 @@ export function BitcoinSendModal({
     transfer.sendFailedError,
   ]);
 
+  const chainLabel = resolveChain(chainId)?.label ?? bitcoinCopy.assetName;
+
   if (sentTxid) {
     return (
       <SentTransactionModal
@@ -138,7 +138,25 @@ export function BitcoinSendModal({
     );
   }
 
-  const chainLabel = resolveChain(chainId)?.label ?? bitcoinCopy.assetName;
+  if (busy) {
+    return (
+      <Modal title={transfer.title}>
+        <TransactionInFlight
+          status={signingMessage}
+          entries={[
+            {
+              amount: amount.trim(),
+              symbol: bitcoinCopy.assetSymbol,
+              chainLabel,
+              recipient:
+                typeof recipient === "string" ? recipient : recipientText,
+              recipientLabel: transfer.recipientLabel,
+            },
+          ]}
+        />
+      </Modal>
+    );
+  }
 
   return (
     <Modal
@@ -165,9 +183,7 @@ export function BitcoinSendModal({
         {transfer.body.replace("{chainLabel}", chainLabel)}
       </p>
       {balanceLabel ? (
-        <p className="text-muted-foreground m-0 mt-2 text-sm">
-          {balanceLabel}
-        </p>
+        <p className="text-muted-foreground m-0 mt-2 text-sm">{balanceLabel}</p>
       ) : null}
 
       <div className="mt-4 flex flex-col gap-4">

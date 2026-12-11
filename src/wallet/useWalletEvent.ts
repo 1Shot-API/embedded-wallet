@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import type {
   BalanceUpdatedEvent,
   RefreshBalanceRequestedEvent,
+  SolanaTransactionSettledEvent,
   TransactionHistoryUpdatedEvent,
 } from "../lib/types/events";
 
@@ -25,6 +26,16 @@ export function useRefreshBalanceRequested(
   const { eventBus } = useWallet();
   useEffect(() => {
     return eventBus.onRefreshBalanceRequested(handler);
+  }, [eventBus, handler]);
+}
+
+/** Subscribe to SolanaTransactionSettled for the lifetime of the component. */
+export function useSolanaTransactionSettled(
+  handler: (event: SolanaTransactionSettledEvent) => void,
+): void {
+  const { eventBus } = useWallet();
+  useEffect(() => {
+    return eventBus.onSolanaTransactionSettled(handler);
   }, [eventBus, handler]);
 }
 

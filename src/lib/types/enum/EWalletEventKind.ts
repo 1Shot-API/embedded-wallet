@@ -3,4 +3,5 @@ export enum EWalletEventKind {
   RefreshBalanceRequested = "refreshBalanceRequested",
   BalanceUpdated = "balanceUpdated",
   TransactionHistoryUpdated = "transactionHistoryUpdated",
+  SolanaTransactionSettled = "solanaTransactionSettled",
 }

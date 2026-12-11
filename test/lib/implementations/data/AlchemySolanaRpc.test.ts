@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { Base64String, SolanaChainId } from "@1shotapi/ows-types";
+import {
+  Base64String,
+  SolanaChainId,
+  SolanaTransactionHash,
+} from "@1shotapi/ows-types";
 
 import { AlchemySolanaRpc } from "@/lib/implementations/data/AlchemySolanaRpc.ts";
 import type { IChainRepository } from "@/lib/interfaces/data/IChainRepository.ts";
@@ -57,11 +61,51 @@ describe("AlchemySolanaRpc errors", () => {
 
   it("keeps the plain message when error.data is absent", async () => {
     await withFetch(
-      { jsonrpc: "2.0", id: 1, error: { code: -32600, message: "Bad request" } },
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        error: { code: -32600, message: "Bad request" },
+      },
       async () => {
         await assert.rejects(rpc().getLatestBlockhash(chainId), {
           message: "Bad request",
         });
+      },
+    );
+  });
+
+  it("reads a missing signature status as null", async () => {
+    await withFetch(
+      { jsonrpc: "2.0", id: 1, result: { value: [null] } },
+      async () => {
+        assert.equal(
+          await rpc().getSignatureStatuses(
+            chainId,
+            SolanaTransactionHash("sig"),
+          ),
+          null,
+        );
+      },
+    );
+  });
+
+  it("reads a confirmed signature status", async () => {
+    await withFetch(
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        result: {
+          value: [{ err: null, confirmationStatus: "confirmed" }],
+        },
+      },
+      async () => {
+        assert.deepEqual(
+          await rpc().getSignatureStatuses(
+            chainId,
+            SolanaTransactionHash("sig"),
+          ),
+          { err: null, confirmationStatus: "confirmed" },
+        );
       },
     );
   });

@@ -21,9 +21,63 @@ import { Modal } from "../Modal";
 import { RiskWarning } from "../RiskWarning";
 import { SafeAssetImage } from "../SafeAssetImage";
 import { SolanaPaymentFeePicker } from "../SolanaPaymentFeePicker";
+import {
+  TransactionInFlight,
+  type ITransactionInFlightEntry,
+} from "../TransactionInFlight";
 import { useSolanaFeePayment } from "../useSolanaFeePayment";
 
 import { FieldLabel } from "./FieldLabel";
+
+const SOL_DECIMALS = 9;
+/** Matches the consent decoder, which always labels these rows SOL. */
+const SOL_SYMBOL = "SOL";
+
+/** Pending-page rows for a sign-and-send consent sheet. */
+function signAndSendInFlightEntries(
+  summaries: readonly ISolanaTxSummary[],
+  chainLabel: string,
+  subjectLabel: string,
+): ITransactionInFlightEntry[] {
+  const entries: ITransactionInFlightEntry[] = [];
+  for (const summary of summaries) {
+    const hasTransfer = summary.instructions.some(
+      (instruction) =>
+        instruction.kind === "transferSol" && instruction.lamports != null,
+    );
+    if (!hasTransfer) {
+      const labels = summary.instructions
+        .map((instruction) => instruction.label)
+        .filter((label) => label.length > 0);
+      entries.push({
+        chainLabel,
+        ...(labels.length > 0
+          ? { subject: labels.join(", "), subjectLabel }
+          : {}),
+      });
+      continue;
+    }
+    for (const instruction of summary.instructions) {
+      if (instruction.kind === "transferSol" && instruction.lamports != null) {
+        entries.push({
+          amount: formatUnits(instruction.lamports, SOL_DECIMALS),
+          symbol: SOL_SYMBOL,
+          chainLabel,
+          ...(instruction.destination
+            ? { recipient: String(instruction.destination) }
+            : {}),
+        });
+      } else {
+        entries.push({
+          chainLabel,
+          subject: instruction.label,
+          subjectLabel,
+        });
+      }
+    }
+  }
+  return entries;
+}
 
 /**
  * Host/Standard `solana:signTransaction` / `solana:signAndSendTransaction`
@@ -68,7 +122,7 @@ export function SolanaSignAndSendModal({
 }) {
   const { getSigner, resolveChain, configProvider } = useWallet();
   const { style } = useStyle();
-  const { solanaSignAndSend, account: accountCopy } = style.copy;
+  const { solanaSignAndSend, account: accountCopy, relayerSubmit } = style.copy;
   const [phase, setPhase] = useState<"confirm" | "signing" | "submitting">(
     "confirm",
   );
@@ -188,6 +242,20 @@ export function SolanaSignAndSendModal({
           ? solanaSignAndSend.signingHint
           : solanaSignAndSend.submittingHint;
 
+  const sendInFlight =
+    isSend &&
+    !awaitingFinalFee &&
+    (phase === "signing" ||
+      phase === "submitting" ||
+      payment.phase === "signing" ||
+      payment.phase === "submitting");
+  const inFlightStatus =
+    phase === "submitting" || payment.phase === "submitting"
+      ? sponsor
+        ? relayerSubmit.waitingMessage
+        : solanaSignAndSend.submittingHint
+      : relayerSubmit.signingMessage;
+
   return (
     <Modal
       title={title}
@@ -224,126 +292,144 @@ export function SolanaSignAndSendModal({
             : undefined
       }
     >
-      <div className="text-foreground flex flex-col gap-4">
-        <p className="text-muted-foreground m-0 text-sm leading-relaxed text-pretty">
-          {body}
-        </p>
+      {sendInFlight ? (
+        <TransactionInFlight
+          status={inFlightStatus}
+          entries={signAndSendInFlightEntries(
+            summaries,
+            networkDisplay,
+            solanaSignAndSend.instructionsLabel,
+          )}
+        />
+      ) : (
+        <>
+          <div className="text-foreground flex flex-col gap-4">
+            <p className="text-muted-foreground m-0 text-sm leading-relaxed text-pretty">
+              {body}
+            </p>
 
-        <div
-          className={`flex items-center gap-3 ${hostDomain.trim() ? "justify-between" : "justify-start"}`}
-        >
-          <div className="flex shrink-0 items-center gap-2">
-            {chain?.logoUrl ? (
-              <SafeAssetImage
-                src={chain.logoUrl}
-                alt=""
-                className="size-12 rounded-full object-cover"
-              />
-            ) : null}
-            <span
-              className="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide"
-              title={solanaSignAndSend.networkLabel}
+            <div
+              className={`flex items-center gap-3 ${hostDomain.trim() ? "justify-between" : "justify-start"}`}
             >
-              {networkDisplay}
-            </span>
-          </div>
-          {hostDomain.trim() ? (
-            <span
-              className="border-border text-foreground min-w-0 max-w-[55%] truncate rounded-full border px-2.5 py-1 text-sm font-medium"
-              title={hostDomain}
-            >
-              {hostDomain}
-            </span>
-          ) : null}
-        </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {chain?.logoUrl ? (
+                  <SafeAssetImage
+                    src={chain.logoUrl}
+                    alt=""
+                    className="size-12 rounded-full object-cover"
+                  />
+                ) : null}
+                <span
+                  className="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide"
+                  title={solanaSignAndSend.networkLabel}
+                >
+                  {networkDisplay}
+                </span>
+              </div>
+              {hostDomain.trim() ? (
+                <span
+                  className="border-border text-foreground min-w-0 max-w-[55%] truncate rounded-full border px-2.5 py-1 text-sm font-medium"
+                  title={hostDomain}
+                >
+                  {hostDomain}
+                </span>
+              ) : null}
+            </div>
 
-        <div className="flex flex-col gap-1.5">
-          <FieldLabel>{solanaSignAndSend.accountLabel}</FieldLabel>
-          <CopyableText
-            text={String(address)}
-            truncate
-            copyLabel={accountCopy.copyAddressLabel}
-            copiedLabel={accountCopy.addressCopiedLabel}
-            copyFailedLabel={accountCopy.addressCopyFailedLabel}
-          />
-        </div>
-
-        {summaries.map((summary, index) => (
-          <div key={index} className="flex flex-col gap-2">
-            {summaries.length > 1 ? (
-              <p className="text-muted-foreground m-0 text-xs font-medium">
-                Transaction {index + 1} of {summaries.length}
-              </p>
-            ) : null}
             <div className="flex flex-col gap-1.5">
-              <FieldLabel>
-                {sponsor
-                  ? solanaSignAndSend.relayerFeePayerLabel
-                  : solanaSignAndSend.feePayerLabel}
-              </FieldLabel>
+              <FieldLabel>{solanaSignAndSend.accountLabel}</FieldLabel>
               <CopyableText
-                text={String(sponsor ? sponsor.feePayer : summary.feePayer)}
+                text={String(address)}
                 truncate
                 copyLabel={accountCopy.copyAddressLabel}
                 copiedLabel={accountCopy.addressCopiedLabel}
                 copyFailedLabel={accountCopy.addressCopyFailedLabel}
               />
             </div>
-            <div>
-              <FieldLabel>{solanaSignAndSend.instructionsLabel}</FieldLabel>
-              <ul className="border-border m-0 list-none rounded-lg border p-3 pl-3">
-                {summary.instructions.map((ix, ixIndex) => (
-                  <li
-                    key={ixIndex}
-                    className="text-foreground border-border border-b py-1.5 text-sm last:border-b-0"
-                  >
-                    {ix.label}
-                  </li>
-                ))}
-                {sponsor && sponsorFeeAtoms !== null ? (
-                  <li className="text-foreground border-border border-b py-1.5 text-sm last:border-b-0">
-                    {solanaSignAndSend.relayerFeeInstruction
-                      .replaceAll(
-                        "{fee}",
-                        formatUnits(sponsorFeeAtoms, sponsor.token.decimals),
-                      )
-                      .replaceAll("{symbol}", sponsor.token.symbol)}
-                  </li>
+
+            {summaries.map((summary, index) => (
+              <div key={index} className="flex flex-col gap-2">
+                {summaries.length > 1 ? (
+                  <p className="text-muted-foreground m-0 text-xs font-medium">
+                    Transaction {index + 1} of {summaries.length}
+                  </p>
                 ) : null}
-              </ul>
-            </div>
-          </div>
-        ))}
-
-        {isSend ? (
-          <SolanaPaymentFeePicker
-            payment={payment}
-            work={relayWork}
-            nativeFeeLamports={nativeFeeLamports}
-            blocker={relayBlocker}
-          />
-        ) : null}
-
-        {shownWarnings.length > 0 ? (
-          <RiskWarning>
-            {shownWarnings.map((warning) => (
-              <p key={warning} className="m-0">
-                {warning}
-              </p>
+                <div className="flex flex-col gap-1.5">
+                  <FieldLabel>
+                    {sponsor
+                      ? solanaSignAndSend.relayerFeePayerLabel
+                      : solanaSignAndSend.feePayerLabel}
+                  </FieldLabel>
+                  <CopyableText
+                    text={String(sponsor ? sponsor.feePayer : summary.feePayer)}
+                    truncate
+                    copyLabel={accountCopy.copyAddressLabel}
+                    copiedLabel={accountCopy.addressCopiedLabel}
+                    copyFailedLabel={accountCopy.addressCopyFailedLabel}
+                  />
+                </div>
+                <div>
+                  <FieldLabel>{solanaSignAndSend.instructionsLabel}</FieldLabel>
+                  <ul className="border-border m-0 list-none rounded-lg border p-3 pl-3">
+                    {summary.instructions.map((ix, ixIndex) => (
+                      <li
+                        key={ixIndex}
+                        className="text-foreground border-border border-b py-1.5 text-sm last:border-b-0"
+                      >
+                        {ix.label}
+                      </li>
+                    ))}
+                    {sponsor && sponsorFeeAtoms !== null ? (
+                      <li className="text-foreground border-border border-b py-1.5 text-sm last:border-b-0">
+                        {solanaSignAndSend.relayerFeeInstruction
+                          .replaceAll(
+                            "{fee}",
+                            formatUnits(
+                              sponsorFeeAtoms,
+                              sponsor.token.decimals,
+                            ),
+                          )
+                          .replaceAll("{symbol}", sponsor.token.symbol)}
+                      </li>
+                    ) : null}
+                  </ul>
+                </div>
+              </div>
             ))}
-          </RiskWarning>
-        ) : null}
 
-        {submitError ? (
-          <p className="text-destructive m-0 text-sm leading-relaxed">
-            {submitError}
-          </p>
-        ) : null}
-      </div>
+            {isSend ? (
+              <SolanaPaymentFeePicker
+                payment={payment}
+                work={relayWork}
+                nativeFeeLamports={nativeFeeLamports}
+                blocker={relayBlocker}
+              />
+            ) : null}
 
-      {status ? (
-        <p className="text-muted-foreground mt-4 m-0 text-[0.9rem]">{status}</p>
-      ) : null}
+            {shownWarnings.length > 0 ? (
+              <RiskWarning>
+                {shownWarnings.map((warning) => (
+                  <p key={warning} className="m-0">
+                    {warning}
+                  </p>
+                ))}
+              </RiskWarning>
+            ) : null}
+
+            {submitError ? (
+              <p className="text-destructive m-0 text-sm leading-relaxed">
+                {submitError}
+              </p>
+            ) : null}
+          </div>
+
+          {status ? (
+            <p className="text-muted-foreground mt-4 m-0 text-[0.9rem]">
+              {status}
+            </p>
+          ) : null}
+        </>
+      )}
     </Modal>
   );
 }

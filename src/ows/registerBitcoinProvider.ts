@@ -43,7 +43,10 @@ const chainIdSchema = z.enum(["Bitcoin", "BitcoinTestnet"]);
 
 function formatSats(sats: bigint): string {
   const whole = sats / 100_000_000n;
-  const fraction = (sats % 100_000_000n).toString().padStart(8, "0").replace(/0+$/, "");
+  const fraction = (sats % 100_000_000n)
+    .toString()
+    .padStart(8, "0")
+    .replace(/0+$/, "");
   return fraction ? `${whole}.${fraction} BTC` : `${whole} BTC`;
 }
 
@@ -56,7 +59,10 @@ function walletChain(
     : fallback;
 }
 
-function networkBadge(chainId: BitcoinChainId): { name: string; testnet: boolean } {
+function networkBadge(chainId: BitcoinChainId): {
+  name: string;
+  testnet: boolean;
+} {
   const testnet = chainId !== BITCOIN_MAINNET_CHAIN_ID;
   return { name: testnet ? "Bitcoin testnet" : "Bitcoin", testnet };
 }
@@ -65,7 +71,10 @@ function requireThisAccount(
   account: BitcoinAddress | undefined,
   address: BitcoinSegwitAccountAddress,
 ): void {
-  if (account !== undefined && !BitcoinSigningUtils.sameAddress(account, address)) {
+  if (
+    account !== undefined &&
+    !BitcoinSigningUtils.sameAddress(account, address)
+  ) {
     throw new OwsInvalidParamsError("Bitcoin account is not this wallet");
   }
 }
@@ -123,7 +132,10 @@ export function registerBitcoinProvider(
             : BITCOIN_MAINNET_CHAIN_ID;
 
       const signer = await options.owsProvider.getSigner();
-      const { address, publicKey } = await resolveBitcoinSigner(chainId, signer);
+      const { address, publicKey } = await resolveBitcoinSigner(
+        chainId,
+        signer,
+      );
       requireThisAccount(params?.account, address);
       const publicKeyHex = publicKey?.replace(/^0x/i, "");
       return [
@@ -145,6 +157,7 @@ export function registerBitcoinProvider(
     outputs?: Array<{ address: string; amount?: string; label?: string }>;
     fee?: string;
     signerAddress?: string;
+    submit?: () => Promise<string>;
   }) =>
     options.ask<void>(({ id, resolve, reject }) => ({
       id,
@@ -170,7 +183,10 @@ export function registerBitcoinProvider(
       };
       const chainId = walletChain(body.chainId, BITCOIN_MAINNET_CHAIN_ID);
       const signer = await options.owsProvider.getSigner();
-      const { address, publicKey } = await resolveBitcoinSigner(chainId, signer);
+      const { address, publicKey } = await resolveBitcoinSigner(
+        chainId,
+        signer,
+      );
       requireThisAccount(body.account, address);
       if (!publicKey) {
         throw new OwsInvalidParamsError("Bitcoin public key is not available");
@@ -183,18 +199,7 @@ export function registerBitcoinProvider(
         compressedPublicKey: compressed,
         chainId,
       });
-      try {
-        await confirm({
-          title: "Sign Bitcoin transaction",
-          body: "",
-          network: networkBadge(chainId),
-          outputs: spend.outputs.map((output) => ({
-            address: output.address,
-            amount: formatSats(output.amountSats),
-            ...(output.address.startsWith("OP_RETURN") ? { label: "Data" } : {}),
-          })),
-          ...(spend.feeSats !== null ? { fee: formatSats(spend.feeSats) } : {}),
-        });
+      const signPsbt = async () => {
         const indexes = body.signInputs.map((input) => input.index);
         const sighashes = BitcoinSigningUtils.psbtInputSighashes({
           psbtBase64: body.psbt,
@@ -209,7 +214,7 @@ export function registerBitcoinProvider(
             scheme: "secp256k1-ecdsa" as const,
           })),
         );
-        const psbt = BitcoinSigningUtils.psbtWithSignatures({
+        return BitcoinSigningUtils.psbtWithSignatures({
           psbtBase64: body.psbt,
           inputIndexes: indexes,
           compactSignatures: signed.map((result) =>
@@ -218,14 +223,42 @@ export function registerBitcoinProvider(
           compressedPublicKey: compressed,
           sighashTypes: spend.sighashTypes,
         });
-        if (!body.broadcast) return { psbt };
-        const txid = String(
-          await options.bitcoinService.broadcast(
-            chainId,
-            BitcoinSigningUtils.finalizePsbt(psbt),
-          ),
-        ).replace(/^0x/i, "");
-        return { psbt, txid };
+      };
+      const consent = {
+        title: "Sign Bitcoin transaction",
+        body: "",
+        network: networkBadge(chainId),
+        outputs: spend.outputs.map((output) => ({
+          address: output.address,
+          amount: formatSats(output.amountSats),
+          ...(output.address.startsWith("OP_RETURN") ? { label: "Data" } : {}),
+        })),
+        ...(spend.feeSats !== null ? { fee: formatSats(spend.feeSats) } : {}),
+      };
+      try {
+        if (body.broadcast) {
+          let result: { psbt: Base64String; txid: string } | undefined;
+          await confirm({
+            ...consent,
+            submit: async () => {
+              const psbt = await signPsbt();
+              const txid = String(
+                await options.bitcoinService.broadcast(
+                  chainId,
+                  BitcoinSigningUtils.finalizePsbt(psbt),
+                ),
+              ).replace(/^0x/i, "");
+              result = { psbt, txid };
+              return txid;
+            },
+          });
+          if (!result) {
+            throw new Error("Missing broadcast result");
+          }
+          return result;
+        }
+        await confirm(consent);
+        return { psbt: await signPsbt() };
       } finally {
         await options.owsProvider.hideDisplay().catch(() => undefined);
       }
@@ -259,9 +292,15 @@ export function registerBitcoinProvider(
       };
       const chainId = walletChain(body.chainId, BITCOIN_MAINNET_CHAIN_ID);
       const signer = await options.owsProvider.getSigner();
-      const { address, publicKey } = await resolveBitcoinSigner(chainId, signer);
+      const { address, publicKey } = await resolveBitcoinSigner(
+        chainId,
+        signer,
+      );
       requireThisAccount(body.account, address);
-      if (body.address !== undefined && !BitcoinSigningUtils.sameAddress(body.address, address)) {
+      if (
+        body.address !== undefined &&
+        !BitcoinSigningUtils.sameAddress(body.address, address)
+      ) {
         throw new OwsInvalidParamsError("Bitcoin address is not this wallet");
       }
       if (body.protocol === "bip322" && !publicKey) {
@@ -288,13 +327,17 @@ export function registerBitcoinProvider(
             },
           ]);
           if (!signed) {
-            throw new OwsInvalidParamsError("Bitcoin message signing returned no signature");
+            throw new OwsInvalidParamsError(
+              "Bitcoin message signing returned no signature",
+            );
           }
           const proof = BitcoinSigningUtils.bip322SimpleProof({
             message: body.message,
             compressedPublicKey: compressed,
             chainId,
-            compactSignature: ConversionUtils.hexToBytes(HexString(signed.signature)),
+            compactSignature: ConversionUtils.hexToBytes(
+              HexString(signed.signature),
+            ),
           });
           return {
             address,
@@ -310,7 +353,9 @@ export function registerBitcoinProvider(
           },
         ]);
         if (!signed) {
-          throw new OwsInvalidParamsError("Bitcoin message signing returned no signature");
+          throw new OwsInvalidParamsError(
+            "Bitcoin message signing returned no signature",
+          );
         }
         return {
           address,

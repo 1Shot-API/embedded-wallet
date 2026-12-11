@@ -4,6 +4,7 @@ import type { IEventBus } from "../../interfaces/utils/IEventBus";
 import { EWalletEventKind } from "../../types/enum/EWalletEventKind";
 import type { BalanceUpdatedEvent } from "../../types/events/BalanceUpdatedEvent";
 import type { RefreshBalanceRequestedEvent } from "../../types/events/RefreshBalanceRequestedEvent";
+import type { SolanaTransactionSettledEvent } from "../../types/events/SolanaTransactionSettledEvent";
 import type { TransactionHistoryUpdatedEvent } from "../../types/events/TransactionHistoryUpdatedEvent";
 import type { WalletDomainEvent } from "../../types/events/WalletDomainEvent";
 
@@ -41,9 +42,7 @@ export class EventBus implements IEventBus {
     }
   }
 
-  onBalanceUpdated(
-    handler: (event: BalanceUpdatedEvent) => void,
-  ): () => void {
+  onBalanceUpdated(handler: (event: BalanceUpdatedEvent) => void): () => void {
     return this.addListener(
       EWalletEventKind.BalanceUpdated,
       handler as DomainListener,
@@ -64,6 +63,15 @@ export class EventBus implements IEventBus {
   ): () => void {
     return this.addListener(
       EWalletEventKind.TransactionHistoryUpdated,
+      handler as DomainListener,
+    );
+  }
+
+  onSolanaTransactionSettled(
+    handler: (event: SolanaTransactionSettledEvent) => void,
+  ): () => void {
+    return this.addListener(
+      EWalletEventKind.SolanaTransactionSettled,
       handler as DomainListener,
     );
   }

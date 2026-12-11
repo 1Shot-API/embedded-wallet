@@ -8,6 +8,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type {
+  ISolanaNativeSendHook,
   ISolanaRelayPaymentOption,
   ISolanaRelayQuote,
   ISolanaRelayWork,
@@ -17,10 +18,7 @@ import { useStyle } from "../style/StyleProvider";
 import { useWallet } from "../wallet/WalletProvider";
 
 export type SolanaFeePaymentPhase =
-  | "confirm"
-  | "signing"
-  | "finalFee"
-  | "submitting";
+  "confirm" | "signing" | "finalFee" | "submitting";
 
 /** `mint` null pays the network fee in SOL, without the relayer. */
 interface IFeeChoice {
@@ -75,9 +73,10 @@ export function useSolanaFeePayment(
 
   useEffect(() => {
     let cancelled = false;
-    void (relayable
-      ? solanaRelayService.getPaymentOptions(chainId, owner)
-      : Promise.resolve(NO_OPTIONS)
+    void (
+      relayable
+        ? solanaRelayService.getPaymentOptions(chainId, owner)
+        : Promise.resolve(NO_OPTIONS)
     )
       .catch((): ISolanaRelayPaymentOption[] => NO_OPTIONS)
       .then((accepted) => {
@@ -184,12 +183,18 @@ export function useSolanaFeePayment(
   const send = useCallback(
     async (
       work: ISolanaRelayWork | null,
-      sendNative: () => Promise<SolanaTransactionHash>,
+      sendNative: (
+        hook?: ISolanaNativeSendHook,
+      ) => Promise<SolanaTransactionHash>,
       waitForConfirmation = true,
     ): Promise<SolanaTransactionHash> => {
       setPhase("signing");
       try {
-        if (choice?.mint === null) return await sendNative();
+        if (choice?.mint === null) {
+          return await sendNative({
+            onBroadcast: () => setPhase("submitting"),
+          });
+        }
         const quote = quoteFor(work);
         if (work === null || quote === null) {
           throw new Error("The network fee quote is not ready");
