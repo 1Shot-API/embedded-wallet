@@ -777,7 +777,9 @@ export function useHostTestActions({
         const account = await resolveAndStoreAccount(proxy);
         const to = getAddress(destinationRaw) as Address;
         const token = EVMAccountAddress(meta.usdc as `0x${string}`);
-        const activeChainId = `0x${BigInt(chainId).toString(16)}`;
+        const activeChainId = ChainUtils.asEVMChainId(
+          `0x${BigInt(chainId).toString(16)}`,
+        );
         const encodeTransfer = (value: bigint) =>
           encodeFunctionData({
             abi: erc20Abi,
@@ -796,13 +798,13 @@ export function useHostTestActions({
               calls: [
                 {
                   to: token,
-                  data: encodeTransfer(amount),
-                  value: "0x0",
+                  data: HexString(encodeTransfer(amount)),
+                  value: HexString("0x0"),
                 },
                 {
                   to: token,
-                  data: encodeTransfer(0n),
-                  value: "0x0",
+                  data: HexString(encodeTransfer(0n)),
+                  value: HexString("0x0"),
                 },
               ],
             },
