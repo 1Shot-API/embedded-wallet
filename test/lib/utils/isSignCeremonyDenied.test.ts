@@ -24,10 +24,7 @@ describe("isSignCeremonyDenied", () => {
   });
 
   it("recognizes ceremonyCancelled message", () => {
-    assert.equal(
-      isSignCeremonyDenied(new Error("ceremonyCancelled")),
-      true,
-    );
+    assert.equal(isSignCeremonyDenied(new Error("ceremonyCancelled")), true);
   });
 
   it("rejects unrelated errors", () => {
@@ -65,10 +62,7 @@ describe("shouldHideDisplayOnRelayerError", () => {
 
   it("hides on terminal errors for host sends", () => {
     assert.equal(
-      shouldHideDisplayOnRelayerError(
-        new Error("estimate failed"),
-        false,
-      ),
+      shouldHideDisplayOnRelayerError(new Error("estimate failed"), false),
       true,
     );
   });

@@ -63,7 +63,9 @@ function sameAddress(left: string, right: string): boolean {
 }
 
 /** Last 20 bytes of an indexed address topic. */
-export function addressFromTopic(topic: string | undefined): string | undefined {
+export function addressFromTopic(
+  topic: string | undefined,
+): string | undefined {
   if (!topic || topic.length < 42) return undefined;
   return `0x${topic.slice(-40).toLowerCase()}`;
 }

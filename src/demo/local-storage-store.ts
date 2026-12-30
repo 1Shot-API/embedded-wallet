@@ -1,8 +1,9 @@
-import { type CredentialId ,type 
-  ICredentialRepository,type 
-  StoredCredential,type 
-  CredentialFilter,type 
-  CredentialSummary,
+import {
+  type CredentialId,
+  type ICredentialRepository,
+  type StoredCredential,
+  type CredentialFilter,
+  type CredentialSummary,
 } from "@1shotapi/ows-types";
 
 /** localStorage key for demo credentials (shared across wallet iframe loads on one origin). */
@@ -55,8 +56,7 @@ export class LocalStorageCredentialRepository implements ICredentialRepository {
       storage?: CredentialStorageBackend;
     } = {},
   ) {
-    this.storageKey =
-      options.storageKey ?? OWS_MOCK_CREDENTIALS_STORAGE_KEY;
+    this.storageKey = options.storageKey ?? OWS_MOCK_CREDENTIALS_STORAGE_KEY;
     this.storage =
       options.storage ??
       (typeof localStorage !== "undefined"
@@ -95,7 +95,10 @@ export class LocalStorageCredentialRepository implements ICredentialRepository {
 
   async revoke(credentialId: CredentialId): Promise<void> {
     const blob = this.readBlob();
-    if (blob.credentials[credentialId] && !blob.revoked.includes(credentialId)) {
+    if (
+      blob.credentials[credentialId] &&
+      !blob.revoked.includes(credentialId)
+    ) {
       blob.revoked.push(credentialId);
       this.writeBlob(blob);
     }
@@ -109,8 +112,7 @@ export class LocalStorageCredentialRepository implements ICredentialRepository {
 
     try {
       const parsed = JSON.parse(raw) as
-        | StoredBlob
-        | Record<string, StoredCredential>;
+        StoredBlob | Record<string, StoredCredential>;
       if (
         parsed &&
         typeof parsed === "object" &&

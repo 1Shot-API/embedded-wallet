@@ -184,10 +184,7 @@ function OverlayModal({
  * Wallet view shell. Default `presentation="page"` fills the iframe.
  * Use `presentation="overlay"` for floating dialogs (e.g. Relayer passkey).
  */
-export function Modal({
-  presentation = "page",
-  ...props
-}: ModalProps) {
+export function Modal({ presentation = "page", ...props }: ModalProps) {
   if (presentation === "overlay") {
     return <OverlayModal {...props} />;
   }

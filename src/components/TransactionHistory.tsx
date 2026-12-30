@@ -2,10 +2,7 @@ import type {
   EVMAccountAddress,
   SolanaAccountAddress,
 } from "@1shotapi/ows-types";
-import {
-  ArrowDownLeftIcon,
-  ArrowUpRightIcon,
-} from "lucide-react";
+import { ArrowDownLeftIcon, ArrowUpRightIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { FormatUtils } from "../lib/implementations/utils/FormatUtils";
@@ -56,8 +53,7 @@ function formatSignedAmount(activity: AssetActivity, symbol: string): string {
   } catch {
     amount = activity.amount.toString();
   }
-  const sign =
-    activity.kind === EAssetActivityKind.Received ? "+" : "-";
+  const sign = activity.kind === EAssetActivityKind.Received ? "+" : "-";
   return `${sign}${amount} ${symbol}`;
 }
 
@@ -83,10 +79,7 @@ function ActivityIcon({ kind }: { kind: EAssetActivityKind }) {
  * Recent token transfers for a tracked asset (EVM Blockscout / Solana ATA via
  * Alchemy, merged with optimistic local sends).
  */
-export function TransactionHistory({
-  asset,
-  owner,
-}: ITransactionHistoryProps) {
+export function TransactionHistory({ asset, owner }: ITransactionHistoryProps) {
   const { listAssetActivity, resolveChain } = useWallet();
   const [rows, setRows] = useState<AssetActivity[]>([]);
   const [loading, setLoading] = useState(false);
@@ -106,9 +99,7 @@ export function TransactionHistory({
       setRows(next);
     } catch (err: unknown) {
       console.error("[oneshot-wallet] activity load failed", err);
-      setError(
-        err instanceof Error ? err.message : "Failed to load activity",
-      );
+      setError(err instanceof Error ? err.message : "Failed to load activity");
       setRows([]);
     } finally {
       setLoading(false);
@@ -136,9 +127,7 @@ export function TransactionHistory({
 
   const chain = resolveChain(asset.chainId);
   const viewAllUrl =
-    owner !== null && chain
-      ? chain.addressExplorerUrl(owner)
-      : null;
+    owner !== null && chain ? chain.addressExplorerUrl(owner) : null;
 
   return (
     <section className="border-border flex flex-col gap-3 border-t pt-4">
@@ -182,50 +171,50 @@ export function TransactionHistory({
         {rows.length > 0 ? (
           <ul className="flex flex-col gap-1">
             {rows.map((item) => {
-            const explorerUrl = chain?.txExplorerUrl(item.hash);
-            const positive = item.kind === EAssetActivityKind.Received;
-            const content = (
-              <>
-                <div className="bg-muted flex size-9 shrink-0 items-center justify-center rounded-md">
-                  <ActivityIcon kind={item.kind} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-foreground truncate text-sm font-medium">
-                    {activityTitle(item)}
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    {formatWhen(item.timestampMs)}
-                  </p>
-                </div>
-                <p
-                  className={`shrink-0 text-sm font-medium ${
-                    positive ? "text-primary" : "text-foreground"
-                  }`}
-                >
-                  {formatSignedAmount(item, asset.symbol)}
-                </p>
-              </>
-            );
-
-            return (
-              <li key={`${item.hash}-${item.kind}`}>
-                {explorerUrl ? (
-                  <a
-                    href={explorerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:bg-muted/60 flex items-center gap-3 rounded-lg py-2"
-                  >
-                    {content}
-                  </a>
-                ) : (
-                  <div className="flex items-center gap-3 rounded-lg py-2">
-                    {content}
+              const explorerUrl = chain?.txExplorerUrl(item.hash);
+              const positive = item.kind === EAssetActivityKind.Received;
+              const content = (
+                <>
+                  <div className="bg-muted flex size-9 shrink-0 items-center justify-center rounded-md">
+                    <ActivityIcon kind={item.kind} />
                   </div>
-                )}
-              </li>
-            );
-          })}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-foreground truncate text-sm font-medium">
+                      {activityTitle(item)}
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                      {formatWhen(item.timestampMs)}
+                    </p>
+                  </div>
+                  <p
+                    className={`shrink-0 text-sm font-medium ${
+                      positive ? "text-primary" : "text-foreground"
+                    }`}
+                  >
+                    {formatSignedAmount(item, asset.symbol)}
+                  </p>
+                </>
+              );
+
+              return (
+                <li key={`${item.hash}-${item.kind}`}>
+                  {explorerUrl ? (
+                    <a
+                      href={explorerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:bg-muted/60 flex items-center gap-3 rounded-lg py-2"
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <div className="flex items-center gap-3 rounded-lg py-2">
+                      {content}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         ) : null}
       </div>

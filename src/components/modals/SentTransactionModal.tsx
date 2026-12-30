@@ -27,9 +27,7 @@ export function SentTransactionModal({
   const { style } = useStyle();
   const { resolveChain } = useWallet();
   const copy = style.copy.transferTokens;
-  const explorerUrl = resolveChain(chainId)?.txExplorerUrl(
-    transactionHash,
-  );
+  const explorerUrl = resolveChain(chainId)?.txExplorerUrl(transactionHash);
 
   return (
     <Modal

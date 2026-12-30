@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  EVMAccountAddress,
-  EVMTransactionHash,
-} from "@1shotapi/ows-types";
+import { EVMAccountAddress, EVMTransactionHash } from "@1shotapi/ows-types";
 
 import {
   parseInFlight,
@@ -34,7 +31,10 @@ describe("CCTP in-flight persist/resume", () => {
     assert.equal(restored.sourceChainId, EChain.Base);
     assert.equal(restored.destChainId, EChain.Ethereum);
     assert.equal(restored.amountAtoms, 10_000_000n);
-    assert.equal(String(restored.address).toLowerCase(), String(record.address));
+    assert.equal(
+      String(restored.address).toLowerCase(),
+      String(record.address),
+    );
   });
 
   it("returns null for malformed JSON", () => {

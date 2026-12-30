@@ -28,7 +28,6 @@ import type {
 import { RelayerRpcError } from "../../types/error/RelayerRpcError";
 import { makeSolanaLamports } from "../../types/primitives/SolanaLamports";
 
-
 type JsonRpcSuccess<T> = { jsonrpc: "2.0"; id: unknown; result: T };
 type JsonRpcFailure = {
   jsonrpc: "2.0";
@@ -216,9 +215,7 @@ export class OneshotRelayerRepository implements IOneshotRelayerRepository {
       id: result.id,
       status: result.status as IRelayerStatusResult["status"],
       chainId: result.chainId,
-      hash: hashHex
-        ? EVMTransactionHash(hashHex as `0x${string}`)
-        : undefined,
+      hash: hashHex ? EVMTransactionHash(hashHex as `0x${string}`) : undefined,
       message: result.message,
       memo: result.memo,
     };
@@ -353,9 +350,7 @@ export class OneshotRelayerRepository implements IOneshotRelayerRepository {
       );
     }
 
-    const json = (await response.json()) as
-      | JsonRpcSuccess<T>
-      | JsonRpcFailure;
+    const json = (await response.json()) as JsonRpcSuccess<T> | JsonRpcFailure;
 
     if ("error" in json && json.error) {
       throw new RelayerRpcError(
@@ -409,8 +404,11 @@ type RawEstimateResult = {
 };
 
 function stripEstimateFields(params: IRelayer7710Params): IRelayer7710Params {
-  const { context: _context, delegationSecret: _secret, ...estimateParams } =
-    params;
+  const {
+    context: _context,
+    delegationSecret: _secret,
+    ...estimateParams
+  } = params;
   void _context;
   void _secret;
   return estimateParams;
@@ -431,10 +429,7 @@ function mapEstimateResult(result: RawEstimateResult): IRelayerEstimateResult {
   };
 }
 
-function parseTaskId(
-  result: unknown,
-  method: string,
-): RelayerTransactionId {
+function parseTaskId(result: unknown, method: string): RelayerTransactionId {
   const parsed = RelayerTransactionIdSchema.safeParse(result);
   if (!parsed.success) {
     throw new Error(`${method} returned an invalid task id`);

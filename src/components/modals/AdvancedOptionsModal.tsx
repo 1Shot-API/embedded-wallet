@@ -28,7 +28,9 @@ export function AdvancedOptionsModal({
         },
       ]}
     >
-      <p className="text-muted-foreground mb-4 m-0 text-[0.9rem]">{copy.body}</p>
+      <p className="text-muted-foreground mb-4 m-0 text-[0.9rem]">
+        {copy.body}
+      </p>
       <div className="flex flex-col gap-2">
         {allowExport ? (
           <button

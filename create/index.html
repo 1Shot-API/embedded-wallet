@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -60,7 +60,10 @@
       .wallet-mount {
         position: relative;
         width: min(var(--create-wallet-size-x), 100%);
-        height: min(var(--create-wallet-size-y), var(--create-wallet-size-y-max));
+        height: min(
+          var(--create-wallet-size-y),
+          var(--create-wallet-size-y-max)
+        );
         min-height: min(
           var(--create-wallet-mount-min-height),
           var(--create-wallet-size-y-max)
@@ -164,9 +167,7 @@
         />
         <h1>Create your wallet</h1>
       </div>
-      <p class="subtitle">
-        This tab closes automatically when you finish.
-      </p>
+      <p class="subtitle">This tab closes automatically when you finish.</p>
       <div class="wallet-mount">
         <div id="wallet-skeleton" aria-hidden="true">
           <div class="sk-title"></div>

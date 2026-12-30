@@ -76,7 +76,12 @@ export function hydrateBitcoinAddressesFromCachedSecp(
     session.bitcoinTestnetAddress ??
     addressFromSecp256k1PublicKey(pk, BITCOIN_TESTNET_CHAIN_ID);
 
-  session.setAddresses(session.evmAddress, session.solanaAddress, mainnet, testnet);
+  session.setAddresses(
+    session.evmAddress,
+    session.solanaAddress,
+    mainnet,
+    testnet,
+  );
   saveCachedAddresses(
     session.evmAddress,
     session.solanaAddress,
@@ -97,14 +102,27 @@ function derivedBitcoinAddress(
 export function adoptSecp256k1PublicKey(
   signer: OWSSigner,
   publicKey: SECP256K1PublicKey,
-): { mainnet: BitcoinSegwitAccountAddress; testnet: BitcoinSegwitAccountAddress } {
+): {
+  mainnet: BitcoinSegwitAccountAddress;
+  testnet: BitcoinSegwitAccountAddress;
+} {
   const mainnet = derivedBitcoinAddress(publicKey, BITCOIN_MAINNET_CHAIN_ID);
   const testnet = derivedBitcoinAddress(publicKey, BITCOIN_TESTNET_CHAIN_ID);
   signer.setCachedBitcoinSegwitAddress(BITCOIN_MAINNET_CHAIN_ID, mainnet);
   signer.setCachedBitcoinSegwitAddress(BITCOIN_TESTNET_CHAIN_ID, testnet);
   const session = useWalletSessionStore.getState();
-  session.setAddresses(session.evmAddress, session.solanaAddress, mainnet, testnet);
-  saveCachedAddresses(session.evmAddress, session.solanaAddress, mainnet, testnet);
+  session.setAddresses(
+    session.evmAddress,
+    session.solanaAddress,
+    mainnet,
+    testnet,
+  );
+  saveCachedAddresses(
+    session.evmAddress,
+    session.solanaAddress,
+    mainnet,
+    testnet,
+  );
   const raw = (
     publicKey.startsWith("0x") ? publicKey : `0x${publicKey}`
   ) as `0x${string}`;
@@ -121,7 +139,10 @@ export async function secpKeyForAddress(
   signer: OWSSigner,
   chainId: BitcoinChainId,
   address?: BitcoinSegwitAccountAddress,
-): Promise<{ publicKey: SECP256K1PublicKey; address: BitcoinSegwitAccountAddress }> {
+): Promise<{
+  publicKey: SECP256K1PublicKey;
+  address: BitcoinSegwitAccountAddress;
+}> {
   const cached = cachedSecp256k1PublicKey(signer);
   if (cached) {
     const derived = derivedBitcoinAddress(cached, chainId);

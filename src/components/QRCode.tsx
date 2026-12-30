@@ -5,8 +5,6 @@ import { cn } from "@/lib/utils";
 
 import { useStyle } from "../style/StyleProvider";
 
-
-
 export interface IQRCodeProps {
   /** Payload encoded in the QR (e.g. a wallet address). */
   value: string;

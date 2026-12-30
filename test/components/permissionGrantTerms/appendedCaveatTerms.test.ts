@@ -134,8 +134,16 @@ describe("resolveAppendedCaveatRows", () => {
 
   it("chainlink-price-rule shows pair, rule, and trigger", () => {
     const rows = resolveAppendedCaveatRows(chainlinkDip);
-    assert.ok(rows.some((r) => r.label === "Price source" && r.value.includes("ETH/USD")));
-    assert.ok(rows.some((r) => r.label === "Rule" && r.value === "Buy the dip"));
-    assert.ok(rows.some((r) => r.label === "Trigger" && r.value.includes("10%")));
+    assert.ok(
+      rows.some(
+        (r) => r.label === "Price source" && r.value.includes("ETH/USD"),
+      ),
+    );
+    assert.ok(
+      rows.some((r) => r.label === "Rule" && r.value === "Buy the dip"),
+    );
+    assert.ok(
+      rows.some((r) => r.label === "Trigger" && r.value.includes("10%")),
+    );
   });
 });

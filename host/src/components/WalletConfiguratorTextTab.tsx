@@ -16,7 +16,10 @@ export function WalletConfiguratorTextTab({
     <TabsContent value="text" className="mt-4">
       <Accordion type="multiple">
         <WalletConfiguratorTextTabSigningSections form={form} patch={patch} />
-        <WalletConfiguratorTextTabCredentialSections form={form} patch={patch} />
+        <WalletConfiguratorTextTabCredentialSections
+          form={form}
+          patch={patch}
+        />
         <WalletConfiguratorTextTabWalletSections form={form} patch={patch} />
       </Accordion>
     </TabsContent>

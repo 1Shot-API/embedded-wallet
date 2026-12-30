@@ -153,7 +153,9 @@ describe("validateKitScopeRequest", () => {
 
   it("accepts ownership transfer without newOwner", () => {
     assert.equal(
-      validateKitScopeRequest(OWNERSHIP_TRANSFER, { contractAddress: contract }),
+      validateKitScopeRequest(OWNERSHIP_TRANSFER, {
+        contractAddress: contract,
+      }),
       true,
     );
   });

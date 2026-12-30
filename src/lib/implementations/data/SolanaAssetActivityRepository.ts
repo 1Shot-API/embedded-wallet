@@ -87,7 +87,9 @@ export class SolanaAssetActivityRepository implements IAssetActivityRepository {
     const solOwner = SolanaAddressUtils.asAccountAddress(String(owner));
 
     const optimistic: AssetActivity[] = [];
-    for (const row of await this.readOptimistic(config.assetActivityStorageKey)) {
+    for (const row of await this.readOptimistic(
+      config.assetActivityStorageKey,
+    )) {
       if (
         row.chainId === String(asset.chainId) &&
         row.tokenAddress === String(asset.address) &&
@@ -131,9 +133,7 @@ export class SolanaAssetActivityRepository implements IAssetActivityRepository {
     return merged.slice(0, limit);
   }
 
-  async recordSent(
-    params: IRecordSentActivityParams,
-  ): Promise<AssetActivity> {
+  async recordSent(params: IRecordSentActivityParams): Promise<AssetActivity> {
     if (!ChainUtils.isSolanaChainId(params.chainId)) {
       throw new Error("Solana activity repository only records Solana sends");
     }
@@ -222,9 +222,7 @@ export class SolanaAssetActivityRepository implements IAssetActivityRepository {
       byHash.set(String(activity.hash), activity);
     }
 
-    return [...byHash.values()].sort(
-      (a, b) => b.timestampMs - a.timestampMs,
-    );
+    return [...byHash.values()].sort((a, b) => b.timestampMs - a.timestampMs);
   }
 
   private optimisticToActivity(
@@ -232,8 +230,7 @@ export class SolanaAssetActivityRepository implements IAssetActivityRepository {
     trackedAssetId: TrackedAssetId,
   ): AssetActivity | null {
     const hash =
-      parseTransactionHash(row.hash) ??
-      SolanaTransactionHash(row.hash);
+      parseTransactionHash(row.hash) ?? SolanaTransactionHash(row.hash);
     try {
       return new AssetActivity(
         hash,
@@ -259,7 +256,9 @@ export class SolanaAssetActivityRepository implements IAssetActivityRepository {
     this.migratedKeys.add(storageKey);
   }
 
-  private async readOptimistic(storageKey: string): Promise<StoredOptimistic[]> {
+  private async readOptimistic(
+    storageKey: string,
+  ): Promise<StoredOptimistic[]> {
     await this.ensureMigrated(storageKey);
     try {
       const raw = await this.storage.getItem(storageKey);

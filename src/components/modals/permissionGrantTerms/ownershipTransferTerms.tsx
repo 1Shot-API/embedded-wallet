@@ -15,10 +15,7 @@ import {
 export function isOwnershipTransferPermissionValid(
   executionRequest: IExecutionPermissionRequest,
 ): boolean {
-  return isKitScopePermissionGrantValid(
-    OWNERSHIP_TRANSFER,
-    executionRequest,
-  );
+  return isKitScopePermissionGrantValid(OWNERSHIP_TRANSFER, executionRequest);
 }
 
 export function buildOwnershipTransferGrantResult(

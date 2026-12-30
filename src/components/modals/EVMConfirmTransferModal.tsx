@@ -179,66 +179,66 @@ export function EVMConfirmTransferModal({
           ]}
         />
       ) : (
-      <div className="text-foreground flex flex-col gap-5">
-        <p className="text-muted-foreground m-0 text-sm leading-relaxed">
-          {body}
-        </p>
+        <div className="text-foreground flex flex-col gap-5">
+          <p className="text-muted-foreground m-0 text-sm leading-relaxed">
+            {body}
+          </p>
 
-        <RequestingHostBadge domain={request.domain} />
+          <RequestingHostBadge domain={request.domain} />
 
-        <div className="flex items-center gap-4">
-          {request.tokenAddress ? (
-            <AssetIdentityMark
-              chainId={request.chainId}
-              address={request.tokenAddress}
-              symbol={request.tokenSymbol}
-              chainLogoUrl={chain?.logoUrl}
-            />
-          ) : (
-            <SafeAssetImage
-              src={chain?.logoUrl}
-              alt={request.tokenSymbol}
-              className="size-16 shrink-0 rounded-full object-cover"
-              fallback={
-                <div className="bg-muted text-foreground flex size-16 items-center justify-center rounded-full text-2xl font-semibold">
-                  {(request.tokenSymbol.trim()[0] ?? "?").toUpperCase()}
-                </div>
-              }
-            />
-          )}
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-xl font-semibold tracking-tight">
-              {request.amount} {request.tokenSymbol}
-            </span>
-            <span className="bg-muted text-muted-foreground w-fit rounded-full px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide">
-              {request.chainName}
-            </span>
+          <div className="flex items-center gap-4">
+            {request.tokenAddress ? (
+              <AssetIdentityMark
+                chainId={request.chainId}
+                address={request.tokenAddress}
+                symbol={request.tokenSymbol}
+                chainLogoUrl={chain?.logoUrl}
+              />
+            ) : (
+              <SafeAssetImage
+                src={chain?.logoUrl}
+                alt={request.tokenSymbol}
+                className="size-16 shrink-0 rounded-full object-cover"
+                fallback={
+                  <div className="bg-muted text-foreground flex size-16 items-center justify-center rounded-full text-2xl font-semibold">
+                    {(request.tokenSymbol.trim()[0] ?? "?").toUpperCase()}
+                  </div>
+                }
+              />
+            )}
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <span className="text-xl font-semibold tracking-tight">
+                {request.amount} {request.tokenSymbol}
+              </span>
+              <span className="bg-muted text-muted-foreground w-fit rounded-full px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide">
+                {request.chainName}
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div className="flex flex-col gap-1.5">
-          <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-            {counterpartyLabel}
-          </span>
-          <CopyableText
-            text={request.receiver}
-            truncate
-            copyLabel={accountCopy.copyAddressLabel}
-            copiedLabel={accountCopy.addressCopiedLabel}
-            copyFailedLabel={accountCopy.addressCopyFailedLabel}
-          />
-        </div>
-        {attachedValue != null ? (
           <div className="flex flex-col gap-1.5">
             <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-              {clearCopy.nativeValueLabel}
+              {counterpartyLabel}
             </span>
-            <span className="text-sm font-medium">
-              {formatUnits(attachedValue, native.decimals)} {native.symbol}
-            </span>
+            <CopyableText
+              text={request.receiver}
+              truncate
+              copyLabel={accountCopy.copyAddressLabel}
+              copiedLabel={accountCopy.addressCopiedLabel}
+              copyFailedLabel={accountCopy.addressCopyFailedLabel}
+            />
           </div>
-        ) : null}
-      </div>
+          {attachedValue != null ? (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                {clearCopy.nativeValueLabel}
+              </span>
+              <span className="text-sm font-medium">
+                {formatUnits(attachedValue, native.decimals)} {native.symbol}
+              </span>
+            </div>
+          ) : null}
+        </div>
       )}
       {!inFlight && request.useRelayer ? (
         <RelayerConfirmModalChrome

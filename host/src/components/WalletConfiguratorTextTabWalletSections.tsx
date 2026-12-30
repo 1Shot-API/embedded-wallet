@@ -332,7 +332,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="cctp-bridge-destination-placeholder"
             label="Bridge destination placeholder"
             value={form.cctpBridgeDestinationPlaceholder}
-            onChange={(value) => patch("cctpBridgeDestinationPlaceholder", value)}
+            onChange={(value) =>
+              patch("cctpBridgeDestinationPlaceholder", value)
+            }
           />
           <TextField
             id="cctp-bridge-speed-label"
@@ -368,7 +370,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="cctp-bridge-solana-recipient-placeholder"
             label="Bridge solana recipient placeholder"
             value={form.cctpBridgeSolanaRecipientPlaceholder}
-            onChange={(value) => patch("cctpBridgeSolanaRecipientPlaceholder", value)}
+            onChange={(value) =>
+              patch("cctpBridgeSolanaRecipientPlaceholder", value)
+            }
           />
           <BodyField
             id="cctp-bridge-solana-recipient-hint"
@@ -380,7 +384,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="cctp-bridge-invalid-solana-recipient-error"
             label="Bridge invalid solana recipient error"
             value={form.cctpBridgeInvalidSolanaRecipientError}
-            onChange={(value) => patch("cctpBridgeInvalidSolanaRecipientError", value)}
+            onChange={(value) =>
+              patch("cctpBridgeInvalidSolanaRecipientError", value)
+            }
           />
           <TextField
             id="cctp-bridge-retry-label"
@@ -488,7 +494,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="cctp-bridge-insufficient-balance-error"
             label="Bridge insufficient balance error"
             value={form.cctpBridgeInsufficientBalanceError}
-            onChange={(value) => patch("cctpBridgeInsufficientBalanceError", value)}
+            onChange={(value) =>
+              patch("cctpBridgeInsufficientBalanceError", value)
+            }
           />
           <TextField
             id="cctp-bridge-invalid-amount-error"
@@ -716,7 +724,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="send-native-token-amount-placeholder"
             label="Send native token amount placeholder"
             value={form.sendNativeTokenAmountPlaceholder}
-            onChange={(value) => patch("sendNativeTokenAmountPlaceholder", value)}
+            onChange={(value) =>
+              patch("sendNativeTokenAmountPlaceholder", value)
+            }
           />
           <TextField
             id="send-native-token-recipient-label"
@@ -728,7 +738,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="send-native-token-recipient-placeholder"
             label="Send native token recipient placeholder"
             value={form.sendNativeTokenRecipientPlaceholder}
-            onChange={(value) => patch("sendNativeTokenRecipientPlaceholder", value)}
+            onChange={(value) =>
+              patch("sendNativeTokenRecipientPlaceholder", value)
+            }
           />
           <TextField
             id="send-native-token-scan-qr-label"
@@ -740,13 +752,17 @@ export function WalletConfiguratorTextTabWalletSections({
             id="send-native-token-fee-estimating-label"
             label="Send native token fee estimating label"
             value={form.sendNativeTokenFeeEstimatingLabel}
-            onChange={(value) => patch("sendNativeTokenFeeEstimatingLabel", value)}
+            onChange={(value) =>
+              patch("sendNativeTokenFeeEstimatingLabel", value)
+            }
           />
           <TextField
             id="send-native-token-fee-estimate-failed-error"
             label="Send native token fee estimate failed error"
             value={form.sendNativeTokenFeeEstimateFailedError}
-            onChange={(value) => patch("sendNativeTokenFeeEstimateFailedError", value)}
+            onChange={(value) =>
+              patch("sendNativeTokenFeeEstimateFailedError", value)
+            }
           />
           <TextField
             id="send-native-token-you-send-label"
@@ -758,25 +774,33 @@ export function WalletConfiguratorTextTabWalletSections({
             id="send-native-token-they-receive-label"
             label="Send native token they receive label"
             value={form.sendNativeTokenTheyReceiveLabel}
-            onChange={(value) => patch("sendNativeTokenTheyReceiveLabel", value)}
+            onChange={(value) =>
+              patch("sendNativeTokenTheyReceiveLabel", value)
+            }
           />
           <TextField
             id="send-native-token-invalid-amount-error"
             label="Send native token invalid amount error"
             value={form.sendNativeTokenInvalidAmountError}
-            onChange={(value) => patch("sendNativeTokenInvalidAmountError", value)}
+            onChange={(value) =>
+              patch("sendNativeTokenInvalidAmountError", value)
+            }
           />
           <TextField
             id="send-native-token-insufficient-balance-error"
             label="Send native token insufficient balance error"
             value={form.sendNativeTokenInsufficientBalanceError}
-            onChange={(value) => patch("sendNativeTokenInsufficientBalanceError", value)}
+            onChange={(value) =>
+              patch("sendNativeTokenInsufficientBalanceError", value)
+            }
           />
           <TextField
             id="send-native-token-invalid-address-error"
             label="Send native token invalid address error"
             value={form.sendNativeTokenInvalidAddressError}
-            onChange={(value) => patch("sendNativeTokenInvalidAddressError", value)}
+            onChange={(value) =>
+              patch("sendNativeTokenInvalidAddressError", value)
+            }
           />
           <TextField
             id="send-native-token-send-failed-error"
@@ -826,13 +850,17 @@ export function WalletConfiguratorTextTabWalletSections({
             id="grant-permission-justification-label"
             label="Grant permission justification label"
             value={form.grantPermissionJustificationLabel}
-            onChange={(value) => patch("grantPermissionJustificationLabel", value)}
+            onChange={(value) =>
+              patch("grantPermissionJustificationLabel", value)
+            }
           />
           <TextField
             id="grant-permission-view-on-explorer-label"
             label="Grant permission view on explorer label"
             value={form.grantPermissionViewOnExplorerLabel}
-            onChange={(value) => patch("grantPermissionViewOnExplorerLabel", value)}
+            onChange={(value) =>
+              patch("grantPermissionViewOnExplorerLabel", value)
+            }
           />
           <TextField
             id="grant-permission-advanced-label"
@@ -850,109 +878,145 @@ export function WalletConfiguratorTextTabWalletSections({
             id="grant-execution-permission-host-label"
             label="Grant permission host label"
             value={form.grantExecutionPermissionHostLabel}
-            onChange={(value) => patch("grantExecutionPermissionHostLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionHostLabel", value)
+            }
           />
           <TextField
             id="grant-execution-permission-to-label"
             label="Grant permission to label"
             value={form.grantExecutionPermissionToLabel}
-            onChange={(value) => patch("grantExecutionPermissionToLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionToLabel", value)
+            }
           />
           <TextField
             id="grant-execution-permission-chain-label"
             label="Grant permission chain label"
             value={form.grantExecutionPermissionChainLabel}
-            onChange={(value) => patch("grantExecutionPermissionChainLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionChainLabel", value)
+            }
           />
           <TextField
             id="grant-execution-permission-permission-type-label"
             label="Grant permission permission type label"
             value={form.grantExecutionPermissionPermissionTypeLabel}
-            onChange={(value) => patch("grantExecutionPermissionPermissionTypeLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionPermissionTypeLabel", value)
+            }
           />
           <TextField
             id="grant-execution-permission-token-label"
             label="Grant permission token label"
             value={form.grantExecutionPermissionTokenLabel}
-            onChange={(value) => patch("grantExecutionPermissionTokenLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionTokenLabel", value)
+            }
           />
           <TextField
             id="grant-execution-permission-period-amount-label"
             label="Grant permission period amount label"
             value={form.grantExecutionPermissionPeriodAmountLabel}
-            onChange={(value) => patch("grantExecutionPermissionPeriodAmountLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionPeriodAmountLabel", value)
+            }
           />
           <TextField
             id="grant-execution-permission-period-amount-placeholder"
             label="Grant permission period amount placeholder"
             value={form.grantExecutionPermissionPeriodAmountPlaceholder}
-            onChange={(value) => patch("grantExecutionPermissionPeriodAmountPlaceholder", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionPeriodAmountPlaceholder", value)
+            }
           />
           <TextField
             id="grant-execution-permission-period-duration-label"
             label="Grant permission period duration label"
             value={form.grantExecutionPermissionPeriodDurationLabel}
-            onChange={(value) => patch("grantExecutionPermissionPeriodDurationLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionPeriodDurationLabel", value)
+            }
           />
           <TextField
             id="grant-execution-permission-period-duration-placeholder"
             label="Grant permission period duration placeholder"
             value={form.grantExecutionPermissionPeriodDurationPlaceholder}
-            onChange={(value) => patch("grantExecutionPermissionPeriodDurationPlaceholder", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionPeriodDurationPlaceholder", value)
+            }
           />
           <TextField
             id="grant-execution-permission-period-duration-hint"
             label="Grant permission period duration hint"
             value={form.grantExecutionPermissionPeriodDurationHint}
-            onChange={(value) => patch("grantExecutionPermissionPeriodDurationHint", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionPeriodDurationHint", value)
+            }
           />
           <TextField
             id="grant-execution-permission-start-label"
             label="Grant permission start label"
             value={form.grantExecutionPermissionStartLabel}
-            onChange={(value) => patch("grantExecutionPermissionStartLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionStartLabel", value)
+            }
           />
           <TextField
             id="grant-execution-permission-end-label"
             label="Grant permission end label"
             value={form.grantExecutionPermissionEndLabel}
-            onChange={(value) => patch("grantExecutionPermissionEndLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionEndLabel", value)
+            }
           />
           <TextField
             id="grant-execution-permission-memo-label"
             label="Grant permission memo label"
             value={form.grantExecutionPermissionMemoLabel}
-            onChange={(value) => patch("grantExecutionPermissionMemoLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionMemoLabel", value)
+            }
           />
           <TextField
             id="grant-execution-permission-memo-placeholder"
             label="Grant permission memo placeholder"
             value={form.grantExecutionPermissionMemoPlaceholder}
-            onChange={(value) => patch("grantExecutionPermissionMemoPlaceholder", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionMemoPlaceholder", value)
+            }
           />
           <TextField
             id="grant-execution-permission-invalid-amount-error"
             label="Grant permission invalid amount error"
             value={form.grantExecutionPermissionInvalidAmountError}
-            onChange={(value) => patch("grantExecutionPermissionInvalidAmountError", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionInvalidAmountError", value)
+            }
           />
           <TextField
             id="grant-execution-permission-invalid-duration-error"
             label="Grant permission invalid duration error"
             value={form.grantExecutionPermissionInvalidDurationError}
-            onChange={(value) => patch("grantExecutionPermissionInvalidDurationError", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionInvalidDurationError", value)
+            }
           />
           <TextField
             id="grant-execution-permission-next-label"
             label="Grant permission next label"
             value={form.grantExecutionPermissionNextLabel}
-            onChange={(value) => patch("grantExecutionPermissionNextLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionNextLabel", value)
+            }
           />
           <TextField
             id="grant-execution-permission-appended-caveat-kind-label"
             label="Grant permission appended caveat kind label"
             value={form.grantExecutionPermissionAppendedCaveatKindLabel}
-            onChange={(value) => patch("grantExecutionPermissionAppendedCaveatKindLabel", value)}
+            onChange={(value) =>
+              patch("grantExecutionPermissionAppendedCaveatKindLabel", value)
+            }
           />
           <TextField
             id="cancel-delegation-title"
@@ -1030,9 +1094,7 @@ export function WalletConfiguratorTextTabWalletSections({
             id="activate-offline-permissions-body"
             label="Activate offline permissions body"
             value={form.activateOfflinePermissionsBody}
-            onChange={(value) =>
-              patch("activateOfflinePermissionsBody", value)
-            }
+            onChange={(value) => patch("activateOfflinePermissionsBody", value)}
           />
           <TextField
             id="activate-offline-permissions-chains-label"
@@ -1124,7 +1186,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="transfer-tokens-amount-placeholder"
             label="Send token amount placeholder"
             value={form.transferTokensAmountPlaceholder}
-            onChange={(value) => patch("transferTokensAmountPlaceholder", value)}
+            onChange={(value) =>
+              patch("transferTokensAmountPlaceholder", value)
+            }
           />
           <TextField
             id="transfer-tokens-recipient-label"
@@ -1136,7 +1200,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="transfer-tokens-recipient-placeholder"
             label="Send token recipient placeholder"
             value={form.transferTokensRecipientPlaceholder}
-            onChange={(value) => patch("transferTokensRecipientPlaceholder", value)}
+            onChange={(value) =>
+              patch("transferTokensRecipientPlaceholder", value)
+            }
           />
           <TextField
             id="transfer-tokens-scan-qr-label"
@@ -1148,19 +1214,25 @@ export function WalletConfiguratorTextTabWalletSections({
             id="transfer-tokens-invalid-amount-error"
             label="Send token invalid amount error"
             value={form.transferTokensInvalidAmountError}
-            onChange={(value) => patch("transferTokensInvalidAmountError", value)}
+            onChange={(value) =>
+              patch("transferTokensInvalidAmountError", value)
+            }
           />
           <TextField
             id="transfer-tokens-insufficient-balance-error"
             label="Send token insufficient balance error"
             value={form.transferTokensInsufficientBalanceError}
-            onChange={(value) => patch("transferTokensInsufficientBalanceError", value)}
+            onChange={(value) =>
+              patch("transferTokensInsufficientBalanceError", value)
+            }
           />
           <TextField
             id="transfer-tokens-invalid-address-error"
             label="Send token invalid address error"
             value={form.transferTokensInvalidAddressError}
-            onChange={(value) => patch("transferTokensInvalidAddressError", value)}
+            onChange={(value) =>
+              patch("transferTokensInvalidAddressError", value)
+            }
           />
           <TextField
             id="transfer-tokens-send-failed-error"
@@ -1196,7 +1268,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="transfer-tokens-hash-copy-failed-label"
             label="Send token hash copy failed label"
             value={form.transferTokensHashCopyFailedLabel}
-            onChange={(value) => patch("transferTokensHashCopyFailedLabel", value)}
+            onChange={(value) =>
+              patch("transferTokensHashCopyFailedLabel", value)
+            }
           />
           <TextField
             id="passkey-prompt-unlock-title"
@@ -1294,13 +1368,17 @@ export function WalletConfiguratorTextTabWalletSections({
             id="passkey-prompt-export-private-key-body"
             label="Passkey prompt export private key body"
             value={form.passkeyPromptExportPrivateKeyBody}
-            onChange={(value) => patch("passkeyPromptExportPrivateKeyBody", value)}
+            onChange={(value) =>
+              patch("passkeyPromptExportPrivateKeyBody", value)
+            }
           />
           <TextField
             id="passkey-prompt-wallet-upgrade-title"
             label="Passkey prompt wallet upgrade title"
             value={form.passkeyPromptWalletUpgradeTitle}
-            onChange={(value) => patch("passkeyPromptWalletUpgradeTitle", value)}
+            onChange={(value) =>
+              patch("passkeyPromptWalletUpgradeTitle", value)
+            }
           />
           <BodyField
             id="passkey-prompt-wallet-upgrade-body"
@@ -1312,13 +1390,17 @@ export function WalletConfiguratorTextTabWalletSections({
             id="passkey-prompt-approve-transaction-title"
             label="Passkey prompt approve transaction title"
             value={form.passkeyPromptApproveTransactionTitle}
-            onChange={(value) => patch("passkeyPromptApproveTransactionTitle", value)}
+            onChange={(value) =>
+              patch("passkeyPromptApproveTransactionTitle", value)
+            }
           />
           <TextField
             id="passkey-prompt-approve-transaction-body"
             label="Passkey prompt approve transaction body"
             value={form.passkeyPromptApproveTransactionBody}
-            onChange={(value) => patch("passkeyPromptApproveTransactionBody", value)}
+            onChange={(value) =>
+              patch("passkeyPromptApproveTransactionBody", value)
+            }
           />
           <TextField
             id="passkey-prompt-adjust-fee-title"
@@ -1372,7 +1454,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="payment-fee-select-token-placeholder"
             label="Select token placeholder"
             value={form.paymentFeeSelectTokenPlaceholder}
-            onChange={(value) => patch("paymentFeeSelectTokenPlaceholder", value)}
+            onChange={(value) =>
+              patch("paymentFeeSelectTokenPlaceholder", value)
+            }
           />
           <TextField
             id="payment-fee-paid-on-notice"
@@ -1414,7 +1498,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="payment-fee-insufficient-token-error"
             label="Insufficient token error ({symbol})"
             value={form.paymentFeeInsufficientTokenError}
-            onChange={(value) => patch("paymentFeeInsufficientTokenError", value)}
+            onChange={(value) =>
+              patch("paymentFeeInsufficientTokenError", value)
+            }
           />
           <BodyField
             id="payment-fee-amount-plus-fee-error"
@@ -1432,13 +1518,17 @@ export function WalletConfiguratorTextTabWalletSections({
             id="payment-fee-blocked-durable-nonce-notice"
             label="Solana: durable nonce notice ({symbol})"
             value={form.paymentFeeBlockedDurableNonceNotice}
-            onChange={(value) => patch("paymentFeeBlockedDurableNonceNotice", value)}
+            onChange={(value) =>
+              patch("paymentFeeBlockedDurableNonceNotice", value)
+            }
           />
           <BodyField
             id="payment-fee-blocked-too-large-notice"
             label="Solana: too large notice ({symbol})"
             value={form.paymentFeeBlockedTooLargeNotice}
-            onChange={(value) => patch("paymentFeeBlockedTooLargeNotice", value)}
+            onChange={(value) =>
+              patch("paymentFeeBlockedTooLargeNotice", value)
+            }
           />
         </AccordionContent>
       </AccordionItem>
@@ -1498,7 +1588,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="solana-bridge-destination-placeholder"
             label="Destination placeholder"
             value={form.solanaBridgeDestinationPlaceholder}
-            onChange={(value) => patch("solanaBridgeDestinationPlaceholder", value)}
+            onChange={(value) =>
+              patch("solanaBridgeDestinationPlaceholder", value)
+            }
           />
           <TextField
             id="solana-bridge-speed-label"
@@ -1534,13 +1626,17 @@ export function WalletConfiguratorTextTabWalletSections({
             id="solana-bridge-evm-recipient-placeholder"
             label="EVM recipient placeholder"
             value={form.solanaBridgeEvmRecipientPlaceholder}
-            onChange={(value) => patch("solanaBridgeEvmRecipientPlaceholder", value)}
+            onChange={(value) =>
+              patch("solanaBridgeEvmRecipientPlaceholder", value)
+            }
           />
           <TextField
             id="solana-bridge-invalid-evm-recipient-error"
             label="Invalid EVM recipient error"
             value={form.solanaBridgeInvalidEvmRecipientError}
-            onChange={(value) => patch("solanaBridgeInvalidEvmRecipientError", value)}
+            onChange={(value) =>
+              patch("solanaBridgeInvalidEvmRecipientError", value)
+            }
           />
           <TextField
             id="solana-bridge-get-quote-label"
@@ -1576,7 +1672,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="solana-bridge-transfer-amount-label"
             label="Transfer amount label"
             value={form.solanaBridgeTransferAmountLabel}
-            onChange={(value) => patch("solanaBridgeTransferAmountLabel", value)}
+            onChange={(value) =>
+              patch("solanaBridgeTransferAmountLabel", value)
+            }
           />
           <TextField
             id="solana-bridge-forward-fee-label"
@@ -1678,7 +1776,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="solana-bridge-insufficient-balance-error"
             label="Insufficient balance error"
             value={form.solanaBridgeInsufficientBalanceError}
-            onChange={(value) => patch("solanaBridgeInsufficientBalanceError", value)}
+            onChange={(value) =>
+              patch("solanaBridgeInsufficientBalanceError", value)
+            }
           />
           <TextField
             id="solana-bridge-invalid-amount-error"
@@ -1696,7 +1796,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="solana-bridge-view-on-explorer-label"
             label="View on explorer label"
             value={form.solanaBridgeViewOnExplorerLabel}
-            onChange={(value) => patch("solanaBridgeViewOnExplorerLabel", value)}
+            onChange={(value) =>
+              patch("solanaBridgeViewOnExplorerLabel", value)
+            }
           />
           <TextField
             id="solana-bridge-done-label"
@@ -1744,49 +1846,65 @@ export function WalletConfiguratorTextTabWalletSections({
             id="grant-kit-scope-terms-erc20-transfer-kind-label"
             label="ERC-20 transfer kind label"
             value={form.grantKitScopeTermsErc20TransferKindLabel}
-            onChange={(value) => patch("grantKitScopeTermsErc20TransferKindLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsErc20TransferKindLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-erc20-streaming-kind-label"
             label="ERC-20 streaming kind label"
             value={form.grantKitScopeTermsErc20StreamingKindLabel}
-            onChange={(value) => patch("grantKitScopeTermsErc20StreamingKindLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsErc20StreamingKindLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-native-transfer-kind-label"
             label="Native transfer kind label"
             value={form.grantKitScopeTermsNativeTransferKindLabel}
-            onChange={(value) => patch("grantKitScopeTermsNativeTransferKindLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsNativeTransferKindLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-native-streaming-kind-label"
             label="Native streaming kind label"
             value={form.grantKitScopeTermsNativeStreamingKindLabel}
-            onChange={(value) => patch("grantKitScopeTermsNativeStreamingKindLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsNativeStreamingKindLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-native-period-transfer-kind-label"
             label="Native period transfer kind label"
             value={form.grantKitScopeTermsNativePeriodTransferKindLabel}
-            onChange={(value) => patch("grantKitScopeTermsNativePeriodTransferKindLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsNativePeriodTransferKindLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-erc721-transfer-kind-label"
             label="ERC-721 transfer kind label"
             value={form.grantKitScopeTermsErc721TransferKindLabel}
-            onChange={(value) => patch("grantKitScopeTermsErc721TransferKindLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsErc721TransferKindLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-ownership-transfer-kind-label"
             label="Ownership transfer kind label"
             value={form.grantKitScopeTermsOwnershipTransferKindLabel}
-            onChange={(value) => patch("grantKitScopeTermsOwnershipTransferKindLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsOwnershipTransferKindLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-function-call-kind-label"
             label="Function call kind label"
             value={form.grantKitScopeTermsFunctionCallKindLabel}
-            onChange={(value) => patch("grantKitScopeTermsFunctionCallKindLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsFunctionCallKindLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-token-label"
@@ -1798,25 +1916,33 @@ export function WalletConfiguratorTextTabWalletSections({
             id="grant-kit-scope-terms-max-amount-label"
             label="Max amount label"
             value={form.grantKitScopeTermsMaxAmountLabel}
-            onChange={(value) => patch("grantKitScopeTermsMaxAmountLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsMaxAmountLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-stream-duration-label"
             label="Stream duration label"
             value={form.grantKitScopeTermsStreamDurationLabel}
-            onChange={(value) => patch("grantKitScopeTermsStreamDurationLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsStreamDurationLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-amount-per-period-label"
             label="Amount per period label"
             value={form.grantKitScopeTermsAmountPerPeriodLabel}
-            onChange={(value) => patch("grantKitScopeTermsAmountPerPeriodLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsAmountPerPeriodLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-reset-period-label"
             label="Reset period label"
             value={form.grantKitScopeTermsResetPeriodLabel}
-            onChange={(value) => patch("grantKitScopeTermsResetPeriodLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsResetPeriodLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-starts-label"
@@ -1828,7 +1954,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="grant-kit-scope-terms-nft-contract-label"
             label="NFT contract label"
             value={form.grantKitScopeTermsNftContractLabel}
-            onChange={(value) => patch("grantKitScopeTermsNftContractLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsNftContractLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-token-id-label"
@@ -1840,43 +1968,57 @@ export function WalletConfiguratorTextTabWalletSections({
             id="grant-kit-scope-terms-contract-label"
             label="Contract label"
             value={form.grantKitScopeTermsContractLabel}
-            onChange={(value) => patch("grantKitScopeTermsContractLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsContractLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-new-owner-label"
             label="New owner label"
             value={form.grantKitScopeTermsNewOwnerLabel}
-            onChange={(value) => patch("grantKitScopeTermsNewOwnerLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsNewOwnerLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-new-owner-any-label"
             label="New owner any label"
             value={form.grantKitScopeTermsNewOwnerAnyLabel}
-            onChange={(value) => patch("grantKitScopeTermsNewOwnerAnyLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsNewOwnerAnyLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-allowed-contracts-label"
             label="Allowed contracts label"
             value={form.grantKitScopeTermsAllowedContractsLabel}
-            onChange={(value) => patch("grantKitScopeTermsAllowedContractsLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsAllowedContractsLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-allowed-functions-label"
             label="Allowed functions label"
             value={form.grantKitScopeTermsAllowedFunctionsLabel}
-            onChange={(value) => patch("grantKitScopeTermsAllowedFunctionsLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsAllowedFunctionsLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-max-value-label"
             label="Max value label"
             value={form.grantKitScopeTermsMaxValueLabel}
-            onChange={(value) => patch("grantKitScopeTermsMaxValueLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsMaxValueLabel", value)
+            }
           />
           <TextField
             id="grant-kit-scope-terms-pinned-parameters-label"
             label="Pinned parameters label"
             value={form.grantKitScopeTermsPinnedParametersLabel}
-            onChange={(value) => patch("grantKitScopeTermsPinnedParametersLabel", value)}
+            onChange={(value) =>
+              patch("grantKitScopeTermsPinnedParametersLabel", value)
+            }
           />
         </AccordionContent>
       </AccordionItem>
@@ -1900,43 +2042,57 @@ export function WalletConfiguratorTextTabWalletSections({
             id="grant-li-fi-swap-permission-quote-note"
             label="Quote note"
             value={form.grantLiFiSwapPermissionQuoteNote}
-            onChange={(value) => patch("grantLiFiSwapPermissionQuoteNote", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionQuoteNote", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-permission-kind-label"
             label="Permission kind label"
             value={form.grantLiFiSwapPermissionPermissionKindLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionPermissionKindLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionPermissionKindLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-amount-label"
             label="Amount label"
             value={form.grantLiFiSwapPermissionAmountLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionAmountLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionAmountLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-transfer-window-label"
             label="Transfer window label"
             value={form.grantLiFiSwapPermissionTransferWindowLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionTransferWindowLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionTransferWindowLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-end-label"
             label="End label"
             value={form.grantLiFiSwapPermissionEndLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionEndLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionEndLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-view-on-explorer-label"
             label="View on explorer label"
             value={form.grantLiFiSwapPermissionViewOnExplorerLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionViewOnExplorerLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionViewOnExplorerLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-host-label"
             label="Host label"
             value={form.grantLiFiSwapPermissionHostLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionHostLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionHostLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-to-label"
@@ -1948,145 +2104,193 @@ export function WalletConfiguratorTextTabWalletSections({
             id="grant-li-fi-swap-permission-chain-label"
             label="Chain label"
             value={form.grantLiFiSwapPermissionChainLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionChainLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionChainLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-permission-type-label"
             label="Permission type label"
             value={form.grantLiFiSwapPermissionPermissionTypeLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionPermissionTypeLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionPermissionTypeLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-token-label"
             label="Token label"
             value={form.grantLiFiSwapPermissionTokenLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionTokenLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionTokenLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-period-amount-label"
             label="Period amount label"
             value={form.grantLiFiSwapPermissionPeriodAmountLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionPeriodAmountLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionPeriodAmountLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-period-amount-placeholder"
             label="Period amount placeholder"
             value={form.grantLiFiSwapPermissionPeriodAmountPlaceholder}
-            onChange={(value) => patch("grantLiFiSwapPermissionPeriodAmountPlaceholder", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionPeriodAmountPlaceholder", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-period-duration-label"
             label="Period duration label"
             value={form.grantLiFiSwapPermissionPeriodDurationLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionPeriodDurationLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionPeriodDurationLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-period-duration-placeholder"
             label="Period duration placeholder"
             value={form.grantLiFiSwapPermissionPeriodDurationPlaceholder}
-            onChange={(value) => patch("grantLiFiSwapPermissionPeriodDurationPlaceholder", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionPeriodDurationPlaceholder", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-period-duration-hint"
             label="Period duration hint"
             value={form.grantLiFiSwapPermissionPeriodDurationHint}
-            onChange={(value) => patch("grantLiFiSwapPermissionPeriodDurationHint", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionPeriodDurationHint", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-start-label"
             label="Start label"
             value={form.grantLiFiSwapPermissionStartLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionStartLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionStartLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-slippage-label"
             label="Slippage label"
             value={form.grantLiFiSwapPermissionSlippageLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionSlippageLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionSlippageLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-slippage-hint"
             label="Slippage hint"
             value={form.grantLiFiSwapPermissionSlippageHint}
-            onChange={(value) => patch("grantLiFiSwapPermissionSlippageHint", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionSlippageHint", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-lifi-diamond-label"
             label="LI.FI diamond label"
             value={form.grantLiFiSwapPermissionLifiDiamondLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionLifiDiamondLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionLifiDiamondLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-quote-signer-label"
             label="Quote signer label"
             value={form.grantLiFiSwapPermissionQuoteSignerLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionQuoteSignerLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionQuoteSignerLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-output-asset-label"
             label="Output asset label"
             value={form.grantLiFiSwapPermissionOutputAssetLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionOutputAssetLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionOutputAssetLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-output-recipient-label"
             label="Output recipient label"
             value={form.grantLiFiSwapPermissionOutputRecipientLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionOutputRecipientLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionOutputRecipientLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-destination-chain-label"
             label="Destination chain label"
             value={form.grantLiFiSwapPermissionDestinationChainLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionDestinationChainLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionDestinationChainLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-memo-label"
             label="Memo label"
             value={form.grantLiFiSwapPermissionMemoLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionMemoLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionMemoLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-memo-placeholder"
             label="Memo placeholder"
             value={form.grantLiFiSwapPermissionMemoPlaceholder}
-            onChange={(value) => patch("grantLiFiSwapPermissionMemoPlaceholder", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionMemoPlaceholder", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-invalid-amount-error"
             label="Invalid amount error"
             value={form.grantLiFiSwapPermissionInvalidAmountError}
-            onChange={(value) => patch("grantLiFiSwapPermissionInvalidAmountError", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionInvalidAmountError", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-invalid-duration-error"
             label="Invalid duration error"
             value={form.grantLiFiSwapPermissionInvalidDurationError}
-            onChange={(value) => patch("grantLiFiSwapPermissionInvalidDurationError", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionInvalidDurationError", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-invalid-slippage-error"
             label="Invalid slippage error"
             value={form.grantLiFiSwapPermissionInvalidSlippageError}
-            onChange={(value) => patch("grantLiFiSwapPermissionInvalidSlippageError", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionInvalidSlippageError", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-reject-label"
             label="Reject label"
             value={form.grantLiFiSwapPermissionRejectLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionRejectLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionRejectLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-next-label"
             label="Next label"
             value={form.grantLiFiSwapPermissionNextLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionNextLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionNextLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-swap-permission-grant-label"
             label="Grant label"
             value={form.grantLiFiSwapPermissionGrantLabel}
-            onChange={(value) => patch("grantLiFiSwapPermissionGrantLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiSwapPermissionGrantLabel", value)
+            }
           />
         </AccordionContent>
       </AccordionItem>
@@ -2098,7 +2302,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="grant-li-fi-approve-permission-title"
             label="Title"
             value={form.grantLiFiApprovePermissionTitle}
-            onChange={(value) => patch("grantLiFiApprovePermissionTitle", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionTitle", value)
+            }
           />
           <BodyField
             id="grant-li-fi-approve-permission-body"
@@ -2110,79 +2316,105 @@ export function WalletConfiguratorTextTabWalletSections({
             id="grant-li-fi-approve-permission-permission-kind-label"
             label="Permission kind label"
             value={form.grantLiFiApprovePermissionPermissionKindLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionPermissionKindLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionPermissionKindLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-view-on-explorer-label"
             label="View on explorer label"
             value={form.grantLiFiApprovePermissionViewOnExplorerLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionViewOnExplorerLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionViewOnExplorerLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-host-label"
             label="Host label"
             value={form.grantLiFiApprovePermissionHostLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionHostLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionHostLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-to-label"
             label="To label"
             value={form.grantLiFiApprovePermissionToLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionToLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionToLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-chain-label"
             label="Chain label"
             value={form.grantLiFiApprovePermissionChainLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionChainLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionChainLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-permission-type-label"
             label="Permission type label"
             value={form.grantLiFiApprovePermissionPermissionTypeLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionPermissionTypeLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionPermissionTypeLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-token-label"
             label="Token label"
             value={form.grantLiFiApprovePermissionTokenLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionTokenLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionTokenLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-spender-label"
             label="Spender label"
             value={form.grantLiFiApprovePermissionSpenderLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionSpenderLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionSpenderLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-memo-label"
             label="Memo label"
             value={form.grantLiFiApprovePermissionMemoLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionMemoLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionMemoLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-memo-placeholder"
             label="Memo placeholder"
             value={form.grantLiFiApprovePermissionMemoPlaceholder}
-            onChange={(value) => patch("grantLiFiApprovePermissionMemoPlaceholder", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionMemoPlaceholder", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-reject-label"
             label="Reject label"
             value={form.grantLiFiApprovePermissionRejectLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionRejectLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionRejectLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-next-label"
             label="Next label"
             value={form.grantLiFiApprovePermissionNextLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionNextLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionNextLabel", value)
+            }
           />
           <TextField
             id="grant-li-fi-approve-permission-grant-label"
             label="Grant label"
             value={form.grantLiFiApprovePermissionGrantLabel}
-            onChange={(value) => patch("grantLiFiApprovePermissionGrantLabel", value)}
+            onChange={(value) =>
+              patch("grantLiFiApprovePermissionGrantLabel", value)
+            }
           />
         </AccordionContent>
       </AccordionItem>
@@ -2344,7 +2576,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="solana-add-asset-insufficient-sol-error"
             label="Add asset insufficient SOL error"
             value={form.solanaAddAssetInsufficientSolError}
-            onChange={(value) => patch("solanaAddAssetInsufficientSolError", value)}
+            onChange={(value) =>
+              patch("solanaAddAssetInsufficientSolError", value)
+            }
           />
           <TextField
             id="solana-send-spl-title"
@@ -2356,13 +2590,17 @@ export function WalletConfiguratorTextTabWalletSections({
             id="solana-create-recipient-ata-warning"
             label="Create recipient token account warning"
             value={form.solanaCreateRecipientAtaWarning}
-            onChange={(value) => patch("solanaCreateRecipientAtaWarning", value)}
+            onChange={(value) =>
+              patch("solanaCreateRecipientAtaWarning", value)
+            }
           />
           <TextField
             id="solana-insufficient-sol-for-ata-error"
             label="Insufficient SOL for token account error"
             value={form.solanaInsufficientSolForAtaError}
-            onChange={(value) => patch("solanaInsufficientSolForAtaError", value)}
+            onChange={(value) =>
+              patch("solanaInsufficientSolForAtaError", value)
+            }
           />
           <TextField
             id="solana-remove-asset-label"
@@ -2434,7 +2672,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="solana-send-requirements-load-error"
             label="Send requirements load error"
             value={form.solanaSendRequirementsLoadError}
-            onChange={(value) => patch("solanaSendRequirementsLoadError", value)}
+            onChange={(value) =>
+              patch("solanaSendRequirementsLoadError", value)
+            }
           />
           <BodyField
             id="solana-sender-rent-reserve-error"
@@ -2536,7 +2776,9 @@ export function WalletConfiguratorTextTabWalletSections({
             id="import-private-key-invalid-key-error"
             label="Invalid key error"
             value={form.importPrivateKeyInvalidKeyError}
-            onChange={(value) => patch("importPrivateKeyInvalidKeyError", value)}
+            onChange={(value) =>
+              patch("importPrivateKeyInvalidKeyError", value)
+            }
           />
           <TextField
             id="import-private-key-failed-error"

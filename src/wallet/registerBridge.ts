@@ -234,8 +234,7 @@ export function registerBridgeRpc(
         let solRecipient: SolanaAccountAddress | undefined;
         if (solanaRecipient !== undefined) {
           try {
-            solRecipient =
-              SolanaAddressUtils.asAccountAddress(solanaRecipient);
+            solRecipient = SolanaAddressUtils.asAccountAddress(solanaRecipient);
           } catch {
             throw new OwsInvalidParamsError(
               "solanaRecipient must be a valid Solana address",
@@ -292,9 +291,7 @@ async function openSolanaSourceBridge(args: {
     throw new Error("Wallet is locked — unlock before bridge");
   }
 
-  const tracked = await args.options.trackedAssetRepository.list(
-    args.sourceId,
-  );
+  const tracked = await args.options.trackedAssetRepository.list(args.sourceId);
   const row = tracked.find(
     (a) =>
       String(a.address).toLowerCase() ===
@@ -333,9 +330,7 @@ async function openSolanaSourceBridge(args: {
       ? { amountAtoms: args.amountAtoms }
       : {}),
     ...(args.destId ? { destinationChainId: args.destId } : {}),
-    ...(args.transferSpeed !== undefined
-      ? { speed: args.transferSpeed }
-      : {}),
+    ...(args.transferSpeed !== undefined ? { speed: args.transferSpeed } : {}),
     ...(recipient ? { evmRecipient: recipient } : {}),
   });
   return {

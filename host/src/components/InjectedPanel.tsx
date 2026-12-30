@@ -107,7 +107,9 @@ export function InjectedPanel() {
   const connect = async () => {
     const eth = activeProvider();
     if (!eth) {
-      setStatus("No provider — use the extension Inject button on this tab first");
+      setStatus(
+        "No provider — use the extension Inject button on this tab first",
+      );
       return;
     }
     try {
@@ -162,8 +164,8 @@ export function InjectedPanel() {
           <CardDescription>
             No <code>OWSProxy</code> on this page — only{" "}
             <code>window.ethereum</code> / EIP-6963 from the browser extension.
-            Open this host tab, use the extension <strong>Inject</strong> control,
-            then Connect here.
+            Open this host tab, use the extension <strong>Inject</strong>{" "}
+            control, then Connect here.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">

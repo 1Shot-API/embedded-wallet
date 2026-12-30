@@ -127,12 +127,7 @@ export const useWalletSessionStore = create<IWalletSessionState>((set) => ({
   setBootError: (bootError) => set({ bootError }),
   setUnlocked: (unlocked) => set({ unlocked }),
   setWalletCreated: (walletCreated) => set({ walletCreated }),
-  setAddresses: (
-    evmAddress,
-    solanaAddress,
-    bitcoinMainnet,
-    bitcoinTestnet,
-  ) =>
+  setAddresses: (evmAddress, solanaAddress, bitcoinMainnet, bitcoinTestnet) =>
     set((state) => ({
       evmAddress,
       solanaAddress,

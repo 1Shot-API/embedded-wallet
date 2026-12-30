@@ -19,7 +19,6 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-
 export interface IWalletConfiguratorProps {
   /** When false, apply/presets are disabled (wallet not connected yet). */
   ready: boolean;
@@ -83,7 +82,9 @@ export function WalletConfigurator({
       setStatus(`Applied ${sectionLabel}.`);
     } catch (error) {
       setIsError(true);
-      setStatus(error instanceof Error ? error.message : "Configuration failed");
+      setStatus(
+        error instanceof Error ? error.message : "Configuration failed",
+      );
     } finally {
       setBusy(false);
     }
@@ -145,8 +146,8 @@ export function WalletConfigurator({
                   Hide Close Box
                 </Label>
                 <p className="text-muted-foreground text-xs">
-                  Hides the chrome Close (X). Use for Inline hosts where hide
-                  is a no-op.
+                  Hides the chrome Close (X). Use for Inline hosts where hide is
+                  a no-op.
                 </p>
               </div>
               <Switch

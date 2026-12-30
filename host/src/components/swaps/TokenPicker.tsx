@@ -28,13 +28,7 @@ function TokenIcon({
   }
 
   return (
-    <div
-      className={cn(
-        sizeClass,
-        "rounded-full bg-neutral-200",
-      )}
-      aria-hidden
-    />
+    <div className={cn(sizeClass, "rounded-full bg-neutral-200")} aria-hidden />
   );
 }
 
@@ -82,7 +76,10 @@ export function TokenPicker({
           </div>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-1.5">
+      <PopoverContent
+        align="start"
+        className="w-[var(--radix-popover-trigger-width)] p-1.5"
+      >
         <ul className="flex flex-col gap-0.5">
           {tokens.map((entry) => (
             <li key={entry.address}>
@@ -90,12 +87,16 @@ export function TokenPicker({
                 type="button"
                 className={cn(
                   "flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-neutral-100",
-                  token?.address.toLowerCase() === entry.address.toLowerCase() &&
-                    "bg-neutral-100 font-medium",
+                  token?.address.toLowerCase() ===
+                    entry.address.toLowerCase() && "bg-neutral-100 font-medium",
                 )}
                 onClick={() => onSelect(entry.address)}
               >
-                <TokenIcon logoURI={entry.logoURI} symbol={entry.symbol} size="sm" />
+                <TokenIcon
+                  logoURI={entry.logoURI}
+                  symbol={entry.symbol}
+                  size="sm"
+                />
                 <span>{entry.symbol}</span>
               </button>
             </li>

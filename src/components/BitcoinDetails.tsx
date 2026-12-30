@@ -21,11 +21,8 @@ import { hydrateBitcoinAddressesFromCachedSecp } from "../wallet/hydrateBitcoinA
 import { useWalletSessionStore } from "../wallet/sessionStore";
 import { useWallet } from "../wallet/WalletProvider";
 
-
 import { BitcoinSendModal } from "./modals/BitcoinSendModal";
 import { ReceiveModal } from "./modals/ReceiveModal";
-
-
 
 const BTC_DECIMALS = 8;
 

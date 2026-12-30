@@ -108,5 +108,7 @@ export function hostMessage(
           (m) => appendTransactionMessageInstructions(instructions, m),
         ),
   );
-  return new Uint8Array(getCompiledTransactionMessageEncoder().encode(compiled));
+  return new Uint8Array(
+    getCompiledTransactionMessageEncoder().encode(compiled),
+  );
 }

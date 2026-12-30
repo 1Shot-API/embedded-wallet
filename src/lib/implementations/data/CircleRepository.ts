@@ -87,7 +87,9 @@ export function parseInFlight(raw: string): ICctpInFlightBurn | null {
   };
 }
 
-function parseOwsChainId(value: string): ICctpInFlightBurn["sourceChainId"] | null {
+function parseOwsChainId(
+  value: string,
+): ICctpInFlightBurn["sourceChainId"] | null {
   try {
     if (ChainUtils.isSolanaChainId(value)) {
       return ChainUtils.asSolanaChainId(value);
@@ -106,7 +108,11 @@ type IrisFeeAmount = string | number;
 type IrisFeeJson = {
   finalityThreshold?: number;
   minimumFee?: number;
-  forwardFee?: { low?: IrisFeeAmount; med?: IrisFeeAmount; high?: IrisFeeAmount };
+  forwardFee?: {
+    low?: IrisFeeAmount;
+    med?: IrisFeeAmount;
+    high?: IrisFeeAmount;
+  };
 };
 
 type IrisMessagesJson = {
@@ -161,7 +167,8 @@ export class CircleRepository implements ICircleRepository {
         return null;
       }
       const forwardRaw =
-        typeof first.forwardTxHash === "string" && first.forwardTxHash.length > 0
+        typeof first.forwardTxHash === "string" &&
+        first.forwardTxHash.length > 0
           ? first.forwardTxHash
           : null;
       const forwardTxHash = forwardRaw

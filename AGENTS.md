@@ -8,20 +8,20 @@ Prefer **clean code over backwards compatibility**. Do not add legacy redirects,
 
 ## Layout
 
-| Path | Content |
-|------|---------|
-| `/` | Branding Layer (React SPA) |
-| `/signer/` | Signing Layer (`@1shotapi/ows-signer`) |
-| `/create/` | First-party Host for Safari passkey create (`createAccount` RPC) |
-| `/mobile/` | First-party Host PWA + WalletConnect (Inline OWSProxy ↔ Reown WalletKit) |
-| `extension/` | MV3 Chrome/Firefox extension (side-panel Inline OWSProxy + MAIN-world EIP-1193 shim). **Shelved:** `HostOriginProvider` refuses extension embedders; do not loosen that without the redesign in `extension/README.md` |
-| `src/lib/types/primitives/` | Wallet-local branded types (one file each) |
-| `src/lib/types/enum/` | Domain enums (`EAssetType`, `EWalletEventKind`, …) |
-| `src/lib/types/domain/` | Domain DTOs (e.g. `KnownAsset`, `TrackedAsset`, `WalletConfig`) |
-| `src/lib/types/events/` | Domain event classes (one file each) |
-| `src/lib/interfaces/{business,data,utils}/` | Layer interfaces |
-| `src/lib/implementations/{business,data,utils}/` | Layer implementations (`CircleProvider` for AppKit onramp) |
-| `src/assets/` | Static media only (SVGs, images) |
+| Path                                             | Content                                                                                                                                                                                                               |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                              | Branding Layer (React SPA)                                                                                                                                                                                            |
+| `/signer/`                                       | Signing Layer (`@1shotapi/ows-signer`)                                                                                                                                                                                |
+| `/create/`                                       | First-party Host for Safari passkey create (`createAccount` RPC)                                                                                                                                                      |
+| `/mobile/`                                       | First-party Host PWA + WalletConnect (Inline OWSProxy ↔ Reown WalletKit)                                                                                                                                              |
+| `extension/`                                     | MV3 Chrome/Firefox extension (side-panel Inline OWSProxy + MAIN-world EIP-1193 shim). **Shelved:** `HostOriginProvider` refuses extension embedders; do not loosen that without the redesign in `extension/README.md` |
+| `src/lib/types/primitives/`                      | Wallet-local branded types (one file each)                                                                                                                                                                            |
+| `src/lib/types/enum/`                            | Domain enums (`EAssetType`, `EWalletEventKind`, …)                                                                                                                                                                    |
+| `src/lib/types/domain/`                          | Domain DTOs (e.g. `KnownAsset`, `TrackedAsset`, `WalletConfig`)                                                                                                                                                       |
+| `src/lib/types/events/`                          | Domain event classes (one file each)                                                                                                                                                                                  |
+| `src/lib/interfaces/{business,data,utils}/`      | Layer interfaces                                                                                                                                                                                                      |
+| `src/lib/implementations/{business,data,utils}/` | Layer implementations (`CircleProvider` for AppKit onramp)                                                                                                                                                            |
+| `src/assets/`                                    | Static media only (SVGs, images)                                                                                                                                                                                      |
 
 Test Host Layer: `host/` (`npm run dev:host`). Browser extension: `extension/` (`npm run dev:extension`) — see [`extension/README.md`](extension/README.md). Branding / host config via Host RPC `configure`, not in-wallet debug knobs.
 
@@ -51,6 +51,7 @@ When adding or changing UI strings or host-tunable options:
 2. Update `DEFAULT_STYLE` in `src/style/defaults.ts` for every new required copy/theme key.
 3. Expose the same keys in **both** WalletConfigurator playgrounds: `host/` in this repo and `app/playground/` in **1Shot-API-Website-New** (`styleForm.ts` + `WalletConfigurator.tsx`).
 4. Optional top-level `destinationUrl` is a URL for transaction status update webhooks from the [1Shot Relayer](https://1shotapi.com/docs/relayer/get-started/overview).
+
 ### Domain layers (assets example)
 
 - **Utils:** `IBlockchainProvider` / `AddressUtils` (from `@1shotapi/ows-wallet-utils`) / `SupportedChainsBlockchainProvider`, `IEventBus` / `EventBus`, `ITransactionUtils` / `TransactionUtils`, `IConfigProvider` / `ConfigProvider`, `IChainRepository` / `HardcodedChainRepository`
@@ -75,7 +76,9 @@ export class BridgeService implements IBridgeService {
 }
 
 // Avoid
-export type BridgeServiceOptions = { chainRepository: IChainRepository; /* … */ };
+export type BridgeServiceOptions = {
+  chainRepository: IChainRepository; /* … */
+};
 export class BridgeService {
   constructor(private readonly options: BridgeServiceOptions) {}
 }

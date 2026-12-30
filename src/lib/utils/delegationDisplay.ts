@@ -65,7 +65,9 @@ export function formatPermissionAmount(
   }
 }
 
-export function parsePeriodDurationSeconds(durationText: string): number | null {
+export function parsePeriodDurationSeconds(
+  durationText: string,
+): number | null {
   const trimmed = durationText.trim();
   if (!trimmed) return null;
   const n = Number(trimmed);
@@ -256,7 +258,12 @@ export function readPermissionStartText(data: Record<string, unknown>): string {
 
 /** Human-readable max slippage from basis points (e.g. 50 → "0.5%"). */
 export function formatSlippageBpsLabel(bps: number): string | null {
-  if (!Number.isFinite(bps) || bps < 0 || bps >= 10_000 || !Number.isInteger(bps)) {
+  if (
+    !Number.isFinite(bps) ||
+    bps < 0 ||
+    bps >= 10_000 ||
+    !Number.isInteger(bps)
+  ) {
     return null;
   }
   const pct = bps / 100;

@@ -32,9 +32,7 @@ export class SIWSUtils {
     const uri = String(input.uri ?? `https://${domainHost}`);
     const version = input.version?.trim() || "1";
     const chainId =
-      input.chainId ??
-      params.sessionChainId ??
-      SOLANA_MAINNET_CHAIN_ID;
+      input.chainId ?? params.sessionChainId ?? SOLANA_MAINNET_CHAIN_ID;
     const nonce = input.nonce?.trim() || this.randomSiwsNonce();
     const issuedAt = String(
       input.issuedAt ?? ISO8601DateTime(new Date().toISOString()),
@@ -48,18 +46,14 @@ export class SIWSUtils {
       chainId,
       nonce,
       issuedAt,
-      ...(input.statement !== undefined
-        ? { statement: input.statement }
-        : {}),
+      ...(input.statement !== undefined ? { statement: input.statement } : {}),
       ...(input.expirationTime !== undefined
         ? { expirationTime: String(input.expirationTime) }
         : {}),
       ...(input.notBefore !== undefined
         ? { notBefore: String(input.notBefore) }
         : {}),
-      ...(input.requestId !== undefined
-        ? { requestId: input.requestId }
-        : {}),
+      ...(input.requestId !== undefined ? { requestId: input.requestId } : {}),
       ...(input.resources !== undefined
         ? { resources: input.resources.map(String) }
         : {}),

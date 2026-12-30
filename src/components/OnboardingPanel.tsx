@@ -10,7 +10,6 @@ import { useWallet } from "../wallet/WalletProvider";
 import { BrandLogo } from "./BrandLogo";
 import { CloseWalletButton } from "./CloseWalletButton";
 
-
 function taglineLines(tagline: string): string[] {
   return tagline
     .split(/\n+/)
@@ -75,10 +74,7 @@ export function OnboardingPanel() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 py-8 text-center">
-        <BrandLogo
-          logoUrl={logoUrl}
-          className="mb-6 size-[4.5rem]"
-        />
+        <BrandLogo logoUrl={logoUrl} className="mb-6 size-[4.5rem]" />
 
         <h1 className="text-foreground m-0 text-[1.35rem] font-bold tracking-tight">
           {productName}

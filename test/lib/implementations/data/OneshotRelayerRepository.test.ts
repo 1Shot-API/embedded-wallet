@@ -56,17 +56,20 @@ async function withRelayer(
 
 describe("OneshotRelayerRepository Solana", () => {
   it("parses capabilities and reuses them", async () => {
-    await withRelayer([{ result: { [CHAIN]: CAPABILITY } }], async (requests) => {
-      const repository = new OneshotRelayerRepository();
-      const first = await repository.getSolanaCapabilities(URL, CHAIN);
-      const second = await repository.getSolanaCapabilities(URL, CHAIN);
-      assert.equal(requests.length, 1);
-      assert.deepEqual(requests[0]!.params, [CHAIN]);
-      assert.equal(first, second);
-      assert.equal(first!.feePayer, CAPABILITY.feePayer);
-      assert.equal(first!.limits.maxComputeUnitPrice, 1_000_000n);
-      assert.equal(first!.tokens[0]!.decimals, 6);
-    });
+    await withRelayer(
+      [{ result: { [CHAIN]: CAPABILITY } }],
+      async (requests) => {
+        const repository = new OneshotRelayerRepository();
+        const first = await repository.getSolanaCapabilities(URL, CHAIN);
+        const second = await repository.getSolanaCapabilities(URL, CHAIN);
+        assert.equal(requests.length, 1);
+        assert.deepEqual(requests[0]!.params, [CHAIN]);
+        assert.equal(first, second);
+        assert.equal(first!.feePayer, CAPABILITY.feePayer);
+        assert.equal(first!.limits.maxComputeUnitPrice, 1_000_000n);
+        assert.equal(first!.tokens[0]!.decimals, 6);
+      },
+    );
   });
 
   it("returns null for an unsponsored chain and asks again next time", async () => {
@@ -75,7 +78,10 @@ describe("OneshotRelayerRepository Solana", () => {
       async (requests) => {
         const repository = new OneshotRelayerRepository();
         assert.equal(await repository.getSolanaCapabilities(URL, CHAIN), null);
-        assert.notEqual(await repository.getSolanaCapabilities(URL, CHAIN), null);
+        assert.notEqual(
+          await repository.getSolanaCapabilities(URL, CHAIN),
+          null,
+        );
         assert.equal(requests.length, 2);
       },
     );
@@ -97,8 +103,12 @@ describe("OneshotRelayerRepository Solana", () => {
         },
       ],
       async (requests) => {
-        const estimate = await new OneshotRelayerRepository()
-          .estimateSolanaTransaction(URL, CHAIN, "AA==");
+        const estimate =
+          await new OneshotRelayerRepository().estimateSolanaTransaction(
+            URL,
+            CHAIN,
+            "AA==",
+          );
         assert.equal(estimate.success, false);
         assert.equal(estimate.error, "BlockhashNotFound");
         assert.equal(estimate.feeLamports, 10_020n);

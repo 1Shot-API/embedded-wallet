@@ -22,7 +22,9 @@ import {
   type KnownAssetAddress,
   type KnownAssetChainId,
   type SolanaKnownAsset,
- KnownAsset, isSolanaKnownAsset } from "../../types/domain/KnownAsset";
+  KnownAsset,
+  isSolanaKnownAsset,
+} from "../../types/domain/KnownAsset";
 import { NewTrackedAsset } from "../../types/domain/TrackedAsset";
 import { EAssetType } from "../../types/enum/EAssetType";
 import { EChain } from "../../types/enum/EChain";
@@ -92,7 +94,8 @@ const BY_KEY = new Map(
 
 // Include native (chain logo) rows in the known-asset icon resolver.
 registerKnownAssetIconResolver(
-  (chainId, address) => BY_KEY.get(makeTrackedAssetId(chainId, address))?.iconUrl,
+  (chainId, address) =>
+    BY_KEY.get(makeTrackedAssetId(chainId, address))?.iconUrl,
 );
 
 /**
@@ -158,8 +161,7 @@ export class HardcodedKnownAssetRepository implements IKnownAssetRepository {
     if (ChainUtils.isSolanaChainId(chainId)) {
       return (
         SOLANA_KNOWN_ASSETS.find(
-          (asset) =>
-            asset.useCCTPBridge && asset.chainId === chainId,
+          (asset) => asset.useCCTPBridge && asset.chainId === chainId,
         ) ?? null
       );
     }
@@ -207,10 +209,7 @@ export class HardcodedKnownAssetRepository implements IKnownAssetRepository {
     const evmChainId = ChainUtils.asEVMChainId(chainId);
     const contract = EVMContractAddress(String(address) as `0x${string}`);
     const known = await this.getKnownAsset(evmChainId, contract);
-    if (
-      known?.type === EAssetType.Erc20 ||
-      known?.type === EAssetType.Native
-    ) {
+    if (known?.type === EAssetType.Erc20 || known?.type === EAssetType.Native) {
       return NewTrackedAsset.fromKnown(known);
     }
 

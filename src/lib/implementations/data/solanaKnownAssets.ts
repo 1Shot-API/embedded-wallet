@@ -5,7 +5,10 @@ import {
 } from "@1shotapi/ows-types";
 
 import usdcIcon from "../../../assets/images/tokens/CircleUSDC.svg";
-import { type SolanaKnownAsset, KnownAsset } from "../../types/domain/KnownAsset";
+import {
+  type SolanaKnownAsset,
+  KnownAsset,
+} from "../../types/domain/KnownAsset";
 import { EAssetType } from "../../types/enum/EAssetType";
 
 /** Mainnet Circle USDC mint. */

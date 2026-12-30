@@ -26,10 +26,7 @@ export function isErc20StreamingPermissionValid(
 export function buildErc20StreamingGrantResult(
   executionRequest: IExecutionPermissionRequest,
 ) {
-  return buildKitScopePermissionGrantResult(
-    ERC20_STREAMING,
-    executionRequest,
-  );
+  return buildKitScopePermissionGrantResult(ERC20_STREAMING, executionRequest);
 }
 
 export function Erc20StreamingPermissionTerms({

@@ -1,9 +1,10 @@
-import { SignHelper ,type 
-  OWSSigner,type 
-  PersonalSignApprovalRequest,type 
-  SendTransactionApprovalRequest,type 
-  SignHelperChainRpc,type 
-  SignTypedDataApprovalRequest,
+import {
+  SignHelper,
+  type OWSSigner,
+  type PersonalSignApprovalRequest,
+  type SendTransactionApprovalRequest,
+  type SignHelperChainRpc,
+  type SignTypedDataApprovalRequest,
 } from "@1shotapi/ows-signer-utils";
 import type { EVMSignatureHex, EVMTransactionHash } from "@1shotapi/ows-types";
 import type { OWSWallet } from "@1shotapi/ows-wallet-utils";

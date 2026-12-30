@@ -29,7 +29,10 @@ import type { ISolanaRpc } from "@/lib/interfaces/data/ISolanaRpc.ts";
 import type { IOWSProvider } from "@/lib/interfaces/utils/IOWSProvider.ts";
 import type { ITransactionUtils } from "@/lib/interfaces/utils/ITransactionUtils.ts";
 import { ESolanaRelayBlocker } from "@/lib/types/enum/ESolanaRelayBlocker.ts";
-import { SolanaRelayBlockedError, SolanaRelayTaskError } from "@/lib/types/error";
+import {
+  SolanaRelayBlockedError,
+  SolanaRelayTaskError,
+} from "@/lib/types/error";
 import { makeSolanaLamports } from "@/lib/types/primitives/SolanaLamports.ts";
 
 import {
@@ -206,9 +209,8 @@ describe("SolanaRelayService.quote", () => {
 
   it("uses a host's own limit without simulating", async () => {
     const { service, calls } = harness();
-    const { getSetComputeUnitLimitInstruction } = await import(
-      "@solana-program/compute-budget"
-    );
+    const { getSetComputeUnitLimitInstruction } =
+      await import("@solana-program/compute-budget");
     const work = await service.workFromHostMessage(
       CHAIN,
       OWNER,
@@ -243,7 +245,9 @@ describe("SolanaRelayService.quote", () => {
     await assert.rejects(
       (async () => {
         const { service, work } = harness({
-          estimates: [estimateOf({ success: false, error: "no token account" })],
+          estimates: [
+            estimateOf({ success: false, error: "no token account" }),
+          ],
         });
         return service.quote(work, OPTION);
       })(),
@@ -286,9 +290,8 @@ describe("SolanaRelayService.send", () => {
 
   it("adds the signatures of keypairs the wallet holds", async () => {
     const { address, generateKeyPairSigner } = await import("@solana/kit");
-    const { getTransferSolInstruction } = await import(
-      "@solana-program/system"
-    );
+    const { getTransferSolInstruction } =
+      await import("@solana-program/system");
     const { service, calls } = harness();
     const newAccount = await generateKeyPairSigner();
     const work = service.workFromInstructions(
@@ -397,12 +400,15 @@ describe("SolanaRelayService.send", () => {
         statuses: [{ status, message: "reason" }],
       });
       const quote = await service.quote(work, OPTION);
-      await assert.rejects(service.send(work, quote, true), (error: unknown) => {
-        assert.ok(error instanceof SolanaRelayTaskError);
-        assert.equal(error.landed, landed);
-        assert.equal(error.relayerMessage, "reason");
-        return true;
-      });
+      await assert.rejects(
+        service.send(work, quote, true),
+        (error: unknown) => {
+          assert.ok(error instanceof SolanaRelayTaskError);
+          assert.equal(error.landed, landed);
+          assert.equal(error.relayerMessage, "reason");
+          return true;
+        },
+      );
     }
   });
 });

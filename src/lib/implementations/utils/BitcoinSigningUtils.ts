@@ -108,7 +108,9 @@ export class BitcoinSigningUtils {
   static parseMemo(memo: string | undefined): Uint8Array | undefined {
     if (memo === undefined || memo === "") return undefined;
     if (!/^(?:[0-9a-fA-F]{2})+$/.test(memo)) {
-      throw new OwsInvalidParamsError("Bitcoin memo must be hex without a 0x prefix");
+      throw new OwsInvalidParamsError(
+        "Bitcoin memo must be hex without a 0x prefix",
+      );
     }
     if (memo.length / 2 > BitcoinSigningUtils.MAX_MEMO_BYTES) {
       throw new OwsInvalidParamsError("Bitcoin memo must be at most 80 bytes");
@@ -133,7 +135,9 @@ export class BitcoinSigningUtils {
    * Recoverable secp256k1 signature is `r || s || v` with `v` in {27, 28}.
    * Bitcoin message verification wants the compressed header first: 31 or 32.
    */
-  static messageSignatureHex(recoverableSignature: Uint8Array): UnprefixedHexString {
+  static messageSignatureHex(
+    recoverableSignature: Uint8Array,
+  ): UnprefixedHexString {
     if (recoverableSignature.length !== 65) {
       throw new Error("Bitcoin message signature must be 65 bytes");
     }
@@ -168,7 +172,9 @@ export class BitcoinSigningUtils {
       if (!BitcoinSigningUtils.sameAddress(input.address, args.walletAddress)) {
         throw new OwsInvalidParamsError("PSBT input is not this wallet");
       }
-      sighashTypes.push(BitcoinSigningUtils.standardSighash(input.sighashTypes));
+      sighashTypes.push(
+        BitcoinSigningUtils.standardSighash(input.sighashTypes),
+      );
       const txInput = tx.getInput(input.index);
       const script = txInput.witnessUtxo?.script;
       const amount = txInput.witnessUtxo?.amount;
@@ -189,7 +195,9 @@ export class BitcoinSigningUtils {
     for (let index = 0; index < tx.outputsLength; index++) {
       const output = tx.getOutput(index);
       if (output.amount === undefined || !output.script) {
-        throw new OwsInvalidParamsError("PSBT output is not a standard address");
+        throw new OwsInvalidParamsError(
+          "PSBT output is not a standard address",
+        );
       }
       const amountSats = BigInt(output.amount);
       let address: string | undefined;
@@ -200,7 +208,9 @@ export class BitcoinSigningUtils {
       }
       address = address ?? BitcoinSigningUtils.opReturnText(output.script);
       if (!address) {
-        throw new OwsInvalidParamsError("PSBT output is not a standard address");
+        throw new OwsInvalidParamsError(
+          "PSBT output is not a standard address",
+        );
       }
       outputs.push({ address, amountSats });
       outputSum += amountSats;
@@ -230,7 +240,9 @@ export class BitcoinSigningUtils {
       const input = tx.getInput(index);
       const amount = input.witnessUtxo?.amount;
       if (amount === undefined) {
-        throw new OwsInvalidParamsError(`PSBT input ${index} is missing witnessUtxo`);
+        throw new OwsInvalidParamsError(
+          `PSBT input ${index} is missing witnessUtxo`,
+        );
       }
       return tx.preimageWitnessV0(
         index,
@@ -300,7 +312,9 @@ export class BitcoinSigningUtils {
     const tx = new btc.Transaction({ allowUnknownOutputs: hasMemo });
     for (const input of args.inputs) {
       tx.addInput({
-        txid: ConversionUtils.unprefixedHexToBytes(UnprefixedHexString(input.txid)),
+        txid: ConversionUtils.unprefixedHexToBytes(
+          UnprefixedHexString(input.txid),
+        ),
         index: input.vout,
         witnessUtxo: { script, amount: input.valueSats },
       });
@@ -386,7 +400,10 @@ export class BitcoinSigningUtils {
   ): IBip322Proof {
     const sighash = BitcoinSigningUtils.bip322SimpleSighash(args);
     const witness = BitcoinSigningUtils.encodeWitnessStack([
-      BitcoinSigningUtils.derWithSighash(args.compactSignature, btc.SigHash.ALL),
+      BitcoinSigningUtils.derWithSighash(
+        args.compactSignature,
+        btc.SigHash.ALL,
+      ),
       BitcoinSigningUtils.keyBytes(args.compressedPublicKey),
     ]);
     const ascii = `smp${ConversionUtils.bytesToBase64(witness)}`;
@@ -414,11 +431,17 @@ export class BitcoinSigningUtils {
     return btc.Transaction.fromPSBT(ConversionUtils.base64ToBytes(psbtBase64));
   }
 
-  private static sighashAt(types: number[] | undefined, position: number): number {
+  private static sighashAt(
+    types: number[] | undefined,
+    position: number,
+  ): number {
     return types?.[position] ?? btc.SigHash.ALL;
   }
 
-  private static derWithSighash(compact: Uint8Array, sighashType: number): Uint8Array {
+  private static derWithSighash(
+    compact: Uint8Array,
+    sighashType: number,
+  ): Uint8Array {
     return ConversionUtils.concatBytes(
       secp256k1.Signature.fromCompact(compact).toDERRawBytes(),
       Uint8Array.of(sighashType),
@@ -452,7 +475,9 @@ export class BitcoinSigningUtils {
       bitcoinNetworkForChainId(chainId),
     );
     if (!p2w.script || !p2w.hash) {
-      throw new Error("Bitcoin public key did not produce a native SegWit script");
+      throw new Error(
+        "Bitcoin public key did not produce a native SegWit script",
+      );
     }
     return {
       script: p2w.script,

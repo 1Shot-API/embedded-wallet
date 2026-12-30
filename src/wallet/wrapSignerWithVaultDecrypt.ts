@@ -55,7 +55,10 @@ export function wrapSignerWithVaultDecrypt(
       confirmButtonText: options?.confirmButtonText,
       denyButtonText: options?.denyButtonText,
       ...(options?.credentialId
-        ? { credentialId: options.credentialId as ExecuteBatchParams["credentialId"] }
+        ? {
+            credentialId:
+              options.credentialId as ExecuteBatchParams["credentialId"],
+          }
         : {}),
     } as ExecuteBatchParams);
 

@@ -33,8 +33,7 @@ export function App() {
   const createHost = isCreateHostEmbed();
   const showOnboarding = !unlocked && !walletCreated;
   const showCreateHostShell = createHost && showOnboarding;
-  const swipeDismissEnabled =
-    embedded && !style.features.hideCloseBox;
+  const swipeDismissEnabled = embedded && !style.features.hideCloseBox;
   const swipeHandlers = useSwipeDownToDismiss(swipeDismissEnabled, () => {
     void requestHide();
   });

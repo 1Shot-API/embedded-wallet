@@ -5,7 +5,10 @@ import {
 } from "@1shotapi/ows-types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { type IPaymentQuote ,type  ITransactionWork } from "../../lib/interfaces/business";
+import {
+  type IPaymentQuote,
+  type ITransactionWork,
+} from "../../lib/interfaces/business";
 import type { IRelayerSendUiCallbacks } from "../../lib/types/domain/RelayerSendUi";
 import { isSignCeremonyDenied } from "../../lib/utils/isSignCeremonyDenied";
 import { useStyle } from "../../style/StyleProvider";
@@ -104,8 +107,7 @@ export function CancelDelegationModal({
 
   const chainNames = useMemo(
     () =>
-      [...new Set(chainGroups.map((g) => g.chainName))].join(", ") ||
-      "unknown",
+      [...new Set(chainGroups.map((g) => g.chainName))].join(", ") || "unknown",
     [chainGroups],
   );
 
@@ -124,8 +126,7 @@ export function CancelDelegationModal({
   const selectedBalance =
     quote?.tokens.find(
       (t) =>
-        t.chainId === quote.paymentChainId &&
-        t.address === quote.selectedToken,
+        t.chainId === quote.paymentChainId && t.address === quote.selectedToken,
     )?.balance ?? null;
 
   const insufficientBalance =
@@ -363,7 +364,10 @@ export function CancelDelegationModal({
             </RiskWarning>
           ) : null}
           {localError ? (
-            <p className="text-destructive m-0 mt-2 text-[0.85rem]" role="alert">
+            <p
+              className="text-destructive m-0 mt-2 text-[0.85rem]"
+              role="alert"
+            >
               {localError}
             </p>
           ) : null}

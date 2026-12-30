@@ -1,4 +1,8 @@
-import type { CredentialId, CredentialSummary, StoredCredential } from "@1shotapi/ows-types";
+import type {
+  CredentialId,
+  CredentialSummary,
+  StoredCredential,
+} from "@1shotapi/ows-types";
 import {
   flexRender,
   getCoreRowModel,
@@ -32,13 +36,9 @@ import { useWallet } from "../../wallet/WalletProvider";
 
 import { CredentialDetailDialog } from "./CredentialDetailDialog";
 
-
 const PAGE_SIZE = 5;
 
-function fillTemplate(
-  template: string,
-  vars: Record<string, string>,
-): string {
+function fillTemplate(template: string, vars: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => vars[key] ?? "");
 }
 
@@ -70,9 +70,7 @@ export function CredentialsTab() {
       setRows(listed);
       await refreshCredentialCount();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : copy.loadFailedError,
-      );
+      setError(err instanceof Error ? err.message : copy.loadFailedError);
     } finally {
       setLoading(false);
     }
@@ -90,9 +88,7 @@ export function CredentialsTab() {
       await refreshCredentialsFromRelayer();
       await reload();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : copy.refreshFailedError,
-      );
+      setError(err instanceof Error ? err.message : copy.refreshFailedError);
     } finally {
       setRefreshing(false);
     }
@@ -110,9 +106,7 @@ export function CredentialsTab() {
         setDetail(full);
         setDetailOpen(true);
       } catch (err: unknown) {
-        setError(
-          err instanceof Error ? err.message : copy.openFailedError,
-        );
+        setError(err instanceof Error ? err.message : copy.openFailedError);
       }
     },
     [getCredential, copy.notFoundError, copy.openFailedError],

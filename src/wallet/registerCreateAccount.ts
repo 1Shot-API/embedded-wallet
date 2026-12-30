@@ -1,4 +1,8 @@
-import type { COSEPublicKey, CredentialId, EVMAccountAddress } from "@1shotapi/ows-types";
+import type {
+  COSEPublicKey,
+  CredentialId,
+  EVMAccountAddress,
+} from "@1shotapi/ows-types";
 import type { OWSWallet } from "@1shotapi/ows-wallet-utils";
 import { z } from "zod";
 

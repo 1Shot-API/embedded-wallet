@@ -212,14 +212,15 @@ export function WalletActions({
     }));
   }, [chainId]);
 
-  const bridgeDestinationOptions = useMemo((): readonly IChainSelectorOption[] => {
-    return bridgeDestinations.map((chain) => ({
-      value: chain.value,
-      label: chain.label,
-      isTestnet: chain.networkType === "testnet",
-      weight: chain.weight,
-    }));
-  }, [bridgeDestinations]);
+  const bridgeDestinationOptions =
+    useMemo((): readonly IChainSelectorOption[] => {
+      return bridgeDestinations.map((chain) => ({
+        value: chain.value,
+        label: chain.label,
+        isTestnet: chain.networkType === "testnet",
+        weight: chain.weight,
+      }));
+    }, [bridgeDestinations]);
 
   const bridgeAmountValid = isBridgeAmountValid(bridgeAmount);
   const bridgeDisabled = !ready || busy || !bridgeAmountValid;
@@ -379,9 +380,7 @@ export function WalletActions({
           disabled={!ready || busy}
           onClick={onLoadSiwe}
           title={
-            isSolana
-              ? "proxy.solana.signIn — Sign-In With Solana"
-              : undefined
+            isSolana ? "proxy.solana.signIn — Sign-In With Solana" : undefined
           }
         >
           {isSolana ? "SIWS" : "SIWE"}
@@ -431,7 +430,11 @@ export function WalletActions({
           value={usdcMode}
           disabled={!ready || busy}
           onValueChange={(value) => {
-            if (value === "balance" || value === "send" || value === "approve") {
+            if (
+              value === "balance" ||
+              value === "send" ||
+              value === "approve"
+            ) {
               onUsdcModeChange(value);
             }
           }}
@@ -464,8 +467,8 @@ export function WalletActions({
             onChange={(event) => onUsdcApproveTokenChange(event.target.value)}
           />
           <p className="text-muted-foreground m-0 text-xs">
-            Empty uses this chain&apos;s {tokenSymbol}. The ERC-7730 registry has
-            no {tokenSymbol} approve descriptor, so that shows the generic
+            Empty uses this chain&apos;s {tokenSymbol}. The ERC-7730 registry
+            has no {tokenSymbol} approve descriptor, so that shows the generic
             dialog.
             {approvePreset ? (
               <>
@@ -474,7 +477,9 @@ export function WalletActions({
                   type="button"
                   className="text-foreground underline underline-offset-2 disabled:opacity-50"
                   disabled={!ready || busy}
-                  onClick={() => onUsdcApproveTokenChange(approvePreset.address)}
+                  onClick={() =>
+                    onUsdcApproveTokenChange(approvePreset.address)
+                  }
                 >
                   Use {approvePreset.label}
                 </button>{" "}
@@ -501,9 +506,7 @@ export function WalletActions({
               placeholder="0x…"
               value={usdcDestination}
               disabled={!ready}
-              onChange={(event) =>
-                onUsdcDestinationChange(event.target.value)
-              }
+              onChange={(event) => onUsdcDestinationChange(event.target.value)}
             />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -573,8 +576,8 @@ export function WalletActions({
       <div className="flex flex-col gap-1.5">
         <Label>Focus mode</Label>
         <p className="text-muted-foreground text-xs">
-          Host-controlled shell: lock the wallet to one chain + asset, or restore
-          general mode.
+          Host-controlled shell: lock the wallet to one chain + asset, or
+          restore general mode.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button

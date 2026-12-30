@@ -103,11 +103,7 @@ function initialPhase(request: ICctpBridgeOpenRequest): BridgePhase {
 /**
  * Gasless CCTP USDC bridge. Setup → quote → confirm → relayer burn → Iris mint.
  */
-export function CCTPBridge({
-  request,
-  onResolve,
-  onReject,
-}: ICCTPBridgeProps) {
+export function CCTPBridge({ request, onResolve, onReject }: ICCTPBridgeProps) {
   const { style } = useStyle();
   const copy = style.copy.cctpBridge;
   const {
@@ -196,7 +192,8 @@ export function CCTPBridge({
   }, [destChainId]);
 
   const destIsSolana =
-    resolvedDestChainId != null && ChainUtils.isSolanaChainId(resolvedDestChainId);
+    resolvedDestChainId != null &&
+    ChainUtils.isSolanaChainId(resolvedDestChainId);
 
   /** Analytics events still type dest as EVM — omit Solana destinations. */
   const analyticsDestChainId = useMemo(() => {
@@ -235,15 +232,16 @@ export function CCTPBridge({
     try {
       // ATA may not exist until Circle mints — derive + track only (no CreateAta).
       // RelayerAuth comes from the burn ceremony prefetch.
-      await addSolanaTrackedAsset(destSol, destUsdc.address as SolanaMintAddress, {
-        createAtaIfMissing: false,
-      });
+      await addSolanaTrackedAsset(
+        destSol,
+        destUsdc.address as SolanaMintAddress,
+        {
+          createAtaIfMissing: false,
+        },
+      );
     } catch (err: unknown) {
       destTrackedRef.current = false;
-      console.warn(
-        "[cctp-bridge] failed to track Solana USDC after burn",
-        err,
-      );
+      console.warn("[cctp-bridge] failed to track Solana USDC after burn", err);
     }
   }, [
     addSolanaTrackedAsset,
@@ -535,9 +533,7 @@ export function CCTPBridge({
   const requiredUsdc = useMemo(() => {
     if (!irisQuote || !paymentQuote || !sourceUsdc) return null;
     const burn = usdcAmountFromAtoms(irisQuote.totalBurn);
-    const same =
-      paymentQuote.selectedToken ===
-      sourceUsdc.address;
+    const same = paymentQuote.selectedToken === sourceUsdc.address;
     if (!same) {
       return burn;
     }
@@ -545,7 +541,9 @@ export function CCTPBridge({
       paymentQuote.feeAtoms,
       sourceUsdc.decimals,
     );
-    return usdcAmountFromAtoms(usdcAmountToAtoms(burn) + usdcAmountToAtoms(fee));
+    return usdcAmountFromAtoms(
+      usdcAmountToAtoms(burn) + usdcAmountToAtoms(fee),
+    );
   }, [irisQuote, paymentQuote, sourceUsdc]);
 
   const insufficient =
@@ -594,12 +592,15 @@ export function CCTPBridge({
     setPhase("polling");
     setError(null);
     try {
-      const hash = await bridgeService.pollUntilForwarded(record, (progress) => {
-        setBurnTxHash(progress.burnTxHash);
-        if (progress.forwardTxHash) {
-          setForwardTxHash(progress.forwardTxHash);
-        }
-      });
+      const hash = await bridgeService.pollUntilForwarded(
+        record,
+        (progress) => {
+          setBurnTxHash(progress.burnTxHash);
+          if (progress.forwardTxHash) {
+            setForwardTxHash(progress.forwardTxHash);
+          }
+        },
+      );
       setForwardTxHash(hash);
       setPhase("success");
       void requestBalanceRefresh(

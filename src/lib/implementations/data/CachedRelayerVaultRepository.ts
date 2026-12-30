@@ -64,7 +64,6 @@ import {
   toRelayerAssertionRequest,
 } from "./utils/RelayerCredentialsClient";
 
-
 export type { IVaultStore, IVaultSnapshot };
 
 /** Logical id for the single replaceable tracked-assets vault blob. */
@@ -91,14 +90,13 @@ const vaultEvmTrackedAssetRowSchema = vaultTrackedAssetRowBaseSchema.extend({
 });
 
 /** SPL rows: Solana CAIP-2 chain id + base58 mint, plus the user's ATA when known. */
-const vaultSolanaTrackedAssetRowSchema =
-  vaultTrackedAssetRowBaseSchema.extend({
-    chainId: SolanaChainIdSchema,
-    address: SolanaMintAddressSchema,
-    type: z.literal(EAssetType.Spl).catch(EAssetType.Spl),
-    ataAddress: SolanaATAAddressSchema.nullish(),
-    ataRentPaid: z.boolean().nullish(),
-  });
+const vaultSolanaTrackedAssetRowSchema = vaultTrackedAssetRowBaseSchema.extend({
+  chainId: SolanaChainIdSchema,
+  address: SolanaMintAddressSchema,
+  type: z.literal(EAssetType.Spl).catch(EAssetType.Spl),
+  ataAddress: SolanaATAAddressSchema.nullish(),
+  ataRentPaid: z.boolean().nullish(),
+});
 
 /**
  * One row of the relayer `trackedAssets` blob, as written by
@@ -246,7 +244,10 @@ export class CachedRelayerVaultRepository
         previousBlobId,
       );
     } catch (error: unknown) {
-      console.warn("[vault] local credential store ok; relayer upload failed", error);
+      console.warn(
+        "[vault] local credential store ok; relayer upload failed",
+        error,
+      );
     }
   }
 
@@ -282,7 +283,10 @@ export class CachedRelayerVaultRepository
       try {
         await this.deleteRelayerBlob(blobId);
       } catch (error: unknown) {
-        console.warn("[vault] failed to delete credential blob on relayer", error);
+        console.warn(
+          "[vault] failed to delete credential blob on relayer",
+          error,
+        );
       }
     }
   }
@@ -290,7 +294,10 @@ export class CachedRelayerVaultRepository
   async revoke(credentialId: CredentialId): Promise<void> {
     await this.ensureBlobLoaded();
     const blob = this.readBlob();
-    if (blob.credentials[credentialId] && !blob.revoked.includes(credentialId)) {
+    if (
+      blob.credentials[credentialId] &&
+      !blob.revoked.includes(credentialId)
+    ) {
       blob.revoked.push(credentialId);
       await this.writeBlob(blob);
     }
@@ -303,7 +310,10 @@ export class CachedRelayerVaultRepository
         delete next.blobIds[credentialId];
         await this.writeBlob(next);
       } catch (error: unknown) {
-        console.warn("[vault] failed to revoke credential blob on relayer", error);
+        console.warn(
+          "[vault] failed to revoke credential blob on relayer",
+          error,
+        );
       }
     }
   }
@@ -371,7 +381,9 @@ export class CachedRelayerVaultRepository
 
   async listDelegations(): Promise<IDelegationSummary[]> {
     await this.ensureBlobLoaded();
-    return this.summarizeDelegations(Object.values(this.readBlob().delegations));
+    return this.summarizeDelegations(
+      Object.values(this.readBlob().delegations),
+    );
   }
 
   async deleteDelegation(delegationId: DelegationIdType): Promise<void> {
@@ -399,7 +411,10 @@ export class CachedRelayerVaultRepository
     try {
       await this.deleteRelayerBlobs(remoteBlobIds);
     } catch (error: unknown) {
-      console.warn("[vault] failed to delete delegation blob(s) on relayer", error);
+      console.warn(
+        "[vault] failed to delete delegation blob(s) on relayer",
+        error,
+      );
     }
   }
 
@@ -542,7 +557,10 @@ export class CachedRelayerVaultRepository
     try {
       await this.uploadTrackedAssetsWithAssertion(challengeId, assertion);
     } catch (error: unknown) {
-      console.warn("[vault] tracked-assets upload after ceremony failed", error);
+      console.warn(
+        "[vault] tracked-assets upload after ceremony failed",
+        error,
+      );
       this.cacheRelayerVaultAssertion(challengeId, assertion);
     }
   }
@@ -819,9 +837,7 @@ export class CachedRelayerVaultRepository
     const { ids } = await this.client.storeCredentials({
       ...assertion,
       items: [{ payload: JSON.stringify(wrapper), encrypted: false }],
-      ...(previousBlobId
-        ? { deleteCredentialBlobIds: [previousBlobId] }
-        : {}),
+      ...(previousBlobId ? { deleteCredentialBlobIds: [previousBlobId] } : {}),
     });
     const id = ids[0];
     if (!id) {
@@ -1127,13 +1143,11 @@ export class CachedRelayerVaultRepository
     const record = raw as Record<string, unknown>;
     const caveats = (
       record.caveats as ReadonlyArray<Record<string, unknown>>
-    ).map(
-      (c): IDelegationCaveat => ({
-        enforcer: EVMContractAddress(this.asHex(c.enforcer)),
-        terms: HexString(this.asHex(c.terms)),
-        args: HexString(this.asHex(c.args)),
-      }),
-    );
+    ).map((c): IDelegationCaveat => ({
+      enforcer: EVMContractAddress(this.asHex(c.enforcer)),
+      terms: HexString(this.asHex(c.terms)),
+      args: HexString(this.asHex(c.args)),
+    }));
     return {
       delegate: EVMAccountAddress(this.asHex(record.delegate)),
       delegator: EVMAccountAddress(this.asHex(record.delegator)),
@@ -1195,7 +1209,10 @@ export class CachedRelayerVaultRepository
       const parsed: unknown = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return null;
       const record = parsed as Record<string, unknown>;
-      if (record.type === "credential" && this.isStoredCredential(record.data)) {
+      if (
+        record.type === "credential" &&
+        this.isStoredCredential(record.data)
+      ) {
         return {
           type: "credential",
           timestamp: UnixTimestamp(
@@ -1206,7 +1223,10 @@ export class CachedRelayerVaultRepository
           data: record.data,
         };
       }
-      if (record.type === "delegation" && this.isStoredDelegation(record.data)) {
+      if (
+        record.type === "delegation" &&
+        this.isStoredDelegation(record.data)
+      ) {
         return {
           type: "delegation",
           timestamp: UnixTimestamp(

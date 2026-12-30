@@ -82,7 +82,8 @@ export function requiresConnectedOrigin(method: string): boolean {
  */
 export function isOriginBoundMethod(method: string): boolean {
   return (
-    INTERACTIVE_METHODS.has(method) || CONNECTION_SCOPED_READ_METHODS.has(method)
+    INTERACTIVE_METHODS.has(method) ||
+    CONNECTION_SCOPED_READ_METHODS.has(method)
   );
 }
 
@@ -151,7 +152,8 @@ export function isInpageMessage(
 
 export function isContentMessage(
   data: unknown,
-): data is ContentToInpageResponse | ContentToInpageEvent | ContentToInpageConfig {
+): data is
+  ContentToInpageResponse | ContentToInpageEvent | ContentToInpageConfig {
   if (!data || typeof data !== "object") return false;
   const msg = data as Partial<ContentToInpageResponse>;
   return (

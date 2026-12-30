@@ -41,7 +41,9 @@ describe("AnkrBitcoinRpc mainnet fallback", () => {
       const balance = await rpc().getBalance(BITCOIN_MAINNET_CHAIN_ID, address);
       assert.equal(balance.confirmed, 10n);
       assert.equal(
-        urls.some((url) => url.startsWith("https://mempool.space/api/address/")),
+        urls.some((url) =>
+          url.startsWith("https://mempool.space/api/address/"),
+        ),
         true,
       );
       assert.equal(
@@ -55,7 +57,8 @@ describe("AnkrBitcoinRpc mainnet fallback", () => {
 
   it("does not fall back when Ankr returns another error", async () => {
     const original = globalThis.fetch;
-    globalThis.fetch = (async () => new Response("nope", { status: 500 })) as typeof fetch;
+    globalThis.fetch = (async () =>
+      new Response("nope", { status: 500 })) as typeof fetch;
     try {
       await assert.rejects(
         () => rpc().getBalance(BITCOIN_MAINNET_CHAIN_ID, address),

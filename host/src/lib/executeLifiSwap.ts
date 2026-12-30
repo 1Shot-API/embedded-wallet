@@ -36,9 +36,7 @@ async function sendTransaction(
   account: string,
   tx: { to: string; data: string; value?: string; chainId: number },
 ): Promise<EVMTransactionHash> {
-  const chainId = EVMChainId(
-    `0x${tx.chainId.toString(16)}` as `0x${string}`,
-  );
+  const chainId = EVMChainId(`0x${tx.chainId.toString(16)}` as `0x${string}`);
 
   return (await provider.request({
     method: "eth_sendTransaction",

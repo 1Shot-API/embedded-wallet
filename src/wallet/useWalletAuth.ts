@@ -70,20 +70,23 @@ export function useWalletAuth({
    * cannot start a second passkey ceremony after `saveWalletCreated` flips
    * `isWalletCreated()` but before `unlocked` is true.
    */
-  const runWhileUnlockInFlight = useCallback(async (work: () => Promise<void>) => {
-    if (unlockInFlightRef.current) {
-      await work();
-      return;
-    }
-    unlockInFlightRef.current = (async () => {
-      await work();
-    })();
-    try {
-      await unlockInFlightRef.current;
-    } finally {
-      unlockInFlightRef.current = undefined;
-    }
-  }, []);
+  const runWhileUnlockInFlight = useCallback(
+    async (work: () => Promise<void>) => {
+      if (unlockInFlightRef.current) {
+        await work();
+        return;
+      }
+      unlockInFlightRef.current = (async () => {
+        await work();
+      })();
+      try {
+        await unlockInFlightRef.current;
+      } finally {
+        unlockInFlightRef.current = undefined;
+      }
+    },
+    [],
+  );
 
   const refreshAddresses = useCallback(async () => {
     const signer = signerRef.current;
@@ -96,12 +99,8 @@ export function useWalletAuth({
 
     // Account switch (or unlock after Change Account): drop stale BTC before
     // hydrate/derive — session BTC is not credential-scoped.
-    if (
-      String(evm).toLowerCase() !== String(previousEvm).toLowerCase()
-    ) {
-      useWalletSessionStore
-        .getState()
-        .setAddresses(evm, solana, null, null);
+    if (String(evm).toLowerCase() !== String(previousEvm).toLowerCase()) {
+      useWalletSessionStore.getState().setAddresses(evm, solana, null, null);
     }
 
     hydrateBitcoinAddressesFromCachedSecp(signer);
@@ -202,7 +201,8 @@ export function useWalletAuth({
       logLabel: "login",
     });
 
-    const credentialId = result.credentialId ?? signerRef.current?.getCredentialId();
+    const credentialId =
+      result.credentialId ?? signerRef.current?.getCredentialId();
     if (!credentialId) {
       throw new Error("Passkey login succeeded but credential id missing");
     }
@@ -248,7 +248,9 @@ export function useWalletAuth({
         });
         await refreshAddresses();
         saveCosePublicKey(COSEPublicKey(cosePublicKey));
-        await credentialRepository.registerPasskey(COSEPublicKey(cosePublicKey));
+        await credentialRepository.registerPasskey(
+          COSEPublicKey(cosePublicKey),
+        );
         try {
           await refreshCredentialCount();
         } catch (error: unknown) {
@@ -264,7 +266,9 @@ export function useWalletAuth({
       const address = await signer.evm.getAccountAddress();
       const { hostDomain } = await configProvider.getConfig();
       eventBus.emitAnalytics(new AccountCreatedEvent(hostDomain, address));
-      console.info("[create-handoff] adoptCreatedCredential unlocked + registered");
+      console.info(
+        "[create-handoff] adoptCreatedCredential unlocked + registered",
+      );
     },
     [
       configProvider,
@@ -285,9 +289,7 @@ export function useWalletAuth({
    */
   const createPasskeyRegistrationOnly = useCallback(
     async (accountName?: string): Promise<IPasskeyRegistrationResult> => {
-      const name =
-        accountName ??
-        (await promptPasskeyName());
+      const name = accountName ?? (await promptPasskeyName());
       if (!name) {
         throw new OwsUserRejectedError("User cancelled passkey creation");
       }
@@ -300,8 +302,7 @@ export function useWalletAuth({
         // is published; local Vite aliases sibling prf-wallet packages in the meantime.
         deferKeyDerivation: true,
       } as Parameters<OWSSigner["createCredential"]>[1]);
-      const credentialId =
-        created.credentialId ?? signer.getCredentialId();
+      const credentialId = created.credentialId ?? signer.getCredentialId();
       if (!credentialId) {
         throw new Error("Passkey created but credential id missing");
       }
@@ -338,8 +339,7 @@ export function useWalletAuth({
           rpName: "Open Wallet",
           userDisplayName: accountName,
         });
-        const credentialId =
-          created.credentialId ?? signer.getCredentialId();
+        const credentialId = created.credentialId ?? signer.getCredentialId();
         if (!credentialId) {
           throw new Error("Passkey created but credential id missing");
         }
@@ -391,7 +391,9 @@ export function useWalletAuth({
     if (needsFirstPartyPasskeyCreate()) {
       const { hostDomain } = await configProvider.getConfig();
       try {
-        console.info("[create-handoff] diverting createNewWalletFromUi → /create");
+        console.info(
+          "[create-handoff] diverting createNewWalletFromUi → /create",
+        );
         const { credentialId, cosePublicKey } =
           await createAccountViaFirstPartyTab();
         await adoptCreatedCredential(credentialId, cosePublicKey);
@@ -400,10 +402,7 @@ export function useWalletAuth({
           eventBus.emitAnalytics(new AccountCreateCancelledEvent(hostDomain));
         } else {
           eventBus.emitAnalytics(
-            new AccountCreateFailedEvent(
-              hostDomain,
-              analyticsErrorCode(error),
-            ),
+            new AccountCreateFailedEvent(hostDomain, analyticsErrorCode(error)),
           );
         }
         throw error;

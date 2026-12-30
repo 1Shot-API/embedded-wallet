@@ -35,7 +35,11 @@ export class SupportedChain {
   ) {}
 
   public txExplorerUrl(transactionHash: string): UriString {
-    return SupportedChain.withExplorerPath(this.blockExplorerUrl, "tx", transactionHash);
+    return SupportedChain.withExplorerPath(
+      this.blockExplorerUrl,
+      "tx",
+      transactionHash,
+    );
   }
 
   public addressExplorerUrl(address: string): UriString {

@@ -20,7 +20,10 @@ declare global {
 type EthereumProvider = {
   request: (args: { method: string; params?: unknown }) => Promise<unknown>;
   on: (event: string, listener: (...args: unknown[]) => void) => void;
-  removeListener: (event: string, listener: (...args: unknown[]) => void) => void;
+  removeListener: (
+    event: string,
+    listener: (...args: unknown[]) => void,
+  ) => void;
   providers?: EthereumProvider[];
   is1Shot?: boolean;
   isMetaMask?: boolean;
@@ -44,7 +47,13 @@ function nextId(): string {
 }
 
 function postToContent(
-  message: InpageToContentRequest | { source: typeof INPAGE_SOURCE; version: typeof PROTOCOL_VERSION; type: "ready" },
+  message:
+    | InpageToContentRequest
+    | {
+        source: typeof INPAGE_SOURCE;
+        version: typeof PROTOCOL_VERSION;
+        type: "ready";
+      },
 ): void {
   window.postMessage(message, "*");
 }

@@ -19,16 +19,10 @@ import { useDebouncedLifiQuote } from "@/hooks/useDebouncedLifiQuote";
 import { executeLifiSwap } from "@/lib/executeLifiSwap";
 
 import { ExchangeCard } from "./swaps/ExchangeCard";
-import {
-  SwapAmountField,
-  SwapReceivePreview,
-} from "./swaps/SwapAmountField";
+import { SwapAmountField, SwapReceivePreview } from "./swaps/SwapAmountField";
 import { SwapNetworkPrompt } from "./swaps/SwapNetworkPrompt";
 import { SwapSettingsPopover } from "./swaps/SwapSettingsPopover";
-import {
-  SwapErrorBanner,
-  SwapSuccessBanner,
-} from "./swaps/SwapSuccessBanner";
+import { SwapErrorBanner, SwapSuccessBanner } from "./swaps/SwapSuccessBanner";
 import { TokenPicker } from "./swaps/TokenPicker";
 
 function networkLabel(hexChainId: string): string {
@@ -158,7 +152,10 @@ export function SwapsPanelContent({
     fromToken,
     quote?.action.fromToken.logoURI,
   );
-  const toDisplayLogo = tokenDisplayLogo(toToken, quote?.action.toToken.logoURI);
+  const toDisplayLogo = tokenDisplayLogo(
+    toToken,
+    quote?.action.toToken.logoURI,
+  );
 
   const clearSwapFeedback = () => {
     setSwapError(null);
@@ -280,9 +277,7 @@ export function SwapsPanelContent({
               : null,
         });
       } catch (error) {
-        setSwapError(
-          error instanceof Error ? error.message : "Swap failed.",
-        );
+        setSwapError(error instanceof Error ? error.message : "Swap failed.");
       } finally {
         setSwapping(false);
       }
@@ -342,53 +337,63 @@ export function SwapsPanelContent({
           }
           aria-hidden={needsNetworkSwitch}
         >
-        <div className="flex items-stretch gap-1">
-          <TokenPicker
-            label="From"
+          <div className="flex items-stretch gap-1">
+            <TokenPicker
+              label="From"
+              token={
+                fromToken
+                  ? {
+                      ...fromToken,
+                      logoURI: fromDisplayLogo ?? fromToken.logoURI,
+                    }
+                  : undefined
+              }
+              tokens={chainTokens}
+              chainLogo={chainLogo}
+              disabled={swapFormDisabled}
+              onSelect={handleFromTokenChange}
+            />
+            <TokenPicker
+              label="To"
+              token={
+                toToken
+                  ? { ...toToken, logoURI: toDisplayLogo ?? toToken.logoURI }
+                  : undefined
+              }
+              tokens={chainTokens}
+              chainLogo={chainLogo}
+              disabled={swapFormDisabled}
+              onSelect={handleToTokenChange}
+            />
+          </div>
+
+          <SwapAmountField
             token={
               fromToken
-                ? { ...fromToken, logoURI: fromDisplayLogo ?? fromToken.logoURI }
+                ? {
+                    ...fromToken,
+                    logoURI: fromDisplayLogo ?? fromToken.logoURI,
+                  }
                 : undefined
             }
-            tokens={chainTokens}
-            chainLogo={chainLogo}
+            amount={amount}
+            amountError={amountError}
             disabled={swapFormDisabled}
-            onSelect={handleFromTokenChange}
+            onAmountChange={handleAmountChange}
           />
-          <TokenPicker
-            label="To"
-            token={
-              toToken
-                ? { ...toToken, logoURI: toDisplayLogo ?? toToken.logoURI }
-                : undefined
+
+          <SwapReceivePreview
+            quoting={quoting && completedSwap == null && !needsNetworkSwitch}
+            quoteError={
+              completedSwap == null && !needsNetworkSwitch ? quoteError : null
             }
-            tokens={chainTokens}
-            chainLogo={chainLogo}
-            disabled={swapFormDisabled}
-            onSelect={handleToTokenChange}
+            receiveAmount={receiveAmount}
+            receiveSymbol={
+              quote?.action.toToken.symbol ?? toToken?.symbol ?? null
+            }
+            minReceiveAmount={minReceiveAmount}
+            routeTool={quote?.tool}
           />
-        </div>
-
-        <SwapAmountField
-          token={
-            fromToken
-              ? { ...fromToken, logoURI: fromDisplayLogo ?? fromToken.logoURI }
-              : undefined
-          }
-          amount={amount}
-          amountError={amountError}
-          disabled={swapFormDisabled}
-          onAmountChange={handleAmountChange}
-        />
-
-        <SwapReceivePreview
-          quoting={quoting && completedSwap == null && !needsNetworkSwitch}
-          quoteError={completedSwap == null && !needsNetworkSwitch ? quoteError : null}
-          receiveAmount={receiveAmount}
-          receiveSymbol={quote?.action.toToken.symbol ?? toToken?.symbol ?? null}
-          minReceiveAmount={minReceiveAmount}
-          routeTool={quote?.tool}
-        />
         </div>
 
         {completedSwap ? (
@@ -409,15 +414,19 @@ export function SwapsPanelContent({
             onClick={handleExchange}
             className="h-12 w-full rounded-xl bg-[#2563eb] text-base font-semibold text-white transition-colors hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {swapping ? "Exchanging…" : quoting ? "Fetching quote…" : "Exchange"}
+            {swapping
+              ? "Exchanging…"
+              : quoting
+                ? "Fetching quote…"
+                : "Exchange"}
           </button>
         ) : null}
       </ExchangeCard>
 
       <p className="max-w-[420px] text-center text-xs leading-relaxed text-neutral-500">
-        Same-chain swaps on the mainnets listed in the network settings.
-        Routes depend on LI.FI network support. Transactions are signed and
-        sent through the 1Shot wallet with gas abstraction.
+        Same-chain swaps on the mainnets listed in the network settings. Routes
+        depend on LI.FI network support. Transactions are signed and sent
+        through the 1Shot wallet with gas abstraction.
       </p>
     </div>
   );

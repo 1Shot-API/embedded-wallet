@@ -8,7 +8,6 @@ import { useStyle } from "../../style/StyleProvider";
 import { AddAssetView } from "./AddAssetView";
 import { AssetList } from "./AssetList";
 
-
 export interface IBalancesTabProps {
   onView: (asset: TrackedAsset) => void;
 }

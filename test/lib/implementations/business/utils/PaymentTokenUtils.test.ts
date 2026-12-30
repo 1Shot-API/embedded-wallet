@@ -225,8 +225,7 @@ describe("PaymentTokenUtils relayer filter", () => {
 
     const relayerRepository = {
       async getCapabilities(_relayerUrl: string, chainId: EVMChainId) {
-        const address =
-          chainId === EChain.Ethereum ? capabilityUsdc : ARC_USDC;
+        const address = chainId === EChain.Ethereum ? capabilityUsdc : ARC_USDC;
         return {
           feeCollector: EVMAccountAddress(
             "0x0000000000000000000000000000000000000002",
@@ -344,10 +343,11 @@ describe("PaymentTokenUtils relayer filter", () => {
       ]),
     );
 
-    const unpinned = await utils.resolvePayment(OWNER, [
-      EChain.Base,
-      EChain.Ethereum,
-    ], shared);
+    const unpinned = await utils.resolvePayment(
+      OWNER,
+      [EChain.Base, EChain.Ethereum],
+      shared,
+    );
     assert.equal(unpinned?.paymentChainId, EChain.Base);
 
     const pinned = await utils.resolvePayment(

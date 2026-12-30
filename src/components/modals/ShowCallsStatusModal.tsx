@@ -50,10 +50,7 @@ export function ShowCallsStatusModal({
         },
       ]}
     >
-      <LabeledBlock
-        label={txCopy.chainLabel}
-        content={request.chainName}
-      />
+      <LabeledBlock label={txCopy.chainLabel} content={request.chainName} />
       <LabeledBlock
         label="Status"
         content={statusLabel(request.status, copy)}

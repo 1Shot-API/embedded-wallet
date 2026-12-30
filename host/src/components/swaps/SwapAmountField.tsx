@@ -1,13 +1,7 @@
 import type { ISwapToken } from "@/constants/swapTokens";
 import { cn } from "@/lib/utils";
 
-function TokenIcon({
-  logoURI,
-  symbol,
-}: {
-  logoURI?: string;
-  symbol?: string;
-}) {
+function TokenIcon({ logoURI, symbol }: { logoURI?: string; symbol?: string }) {
   if (logoURI) {
     return (
       <img
@@ -18,7 +12,9 @@ function TokenIcon({
     );
   }
 
-  return <div className="size-8 shrink-0 rounded-full bg-neutral-200" aria-hidden />;
+  return (
+    <div className="size-8 shrink-0 rounded-full bg-neutral-200" aria-hidden />
+  );
 }
 
 export function SwapAmountField({
@@ -79,8 +75,7 @@ export function SwapReceivePreview({
   minReceiveAmount: string | null;
   routeTool?: string;
 }) {
-  const showPreview =
-    quoting || quoteError != null || receiveAmount != null;
+  const showPreview = quoting || quoteError != null || receiveAmount != null;
 
   if (!showPreview) {
     return null;

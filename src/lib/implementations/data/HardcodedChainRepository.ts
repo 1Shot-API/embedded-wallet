@@ -5,7 +5,6 @@ import {
   UriString,
 } from "@1shotapi/ows-types";
 
-
 import arbitrumLogo from "../../../assets/images/chains/arbitrum-logo.png";
 import arcLogo from "../../../assets/images/chains/arc-logo.png";
 import binanceLogo from "../../../assets/images/chains/binance-logo.png";
@@ -395,7 +394,10 @@ export class HardcodedChainRepository implements IChainRepository {
 
   async get(chainId: OWSChainId): Promise<SupportedChain | null> {
     const key = String(chainId).toLowerCase();
-    return CATALOG.find((chain) => String(chain.chainId).toLowerCase() === key) ?? null;
+    return (
+      CATALOG.find((chain) => String(chain.chainId).toLowerCase() === key) ??
+      null
+    );
   }
 
   setAllowedChains(chainIds: OWSChainId[] | null): void {
@@ -433,7 +435,9 @@ export class HardcodedChainRepository implements IChainRepository {
     address: EVMAccountAddress,
   ): Promise<boolean | null> {
     try {
-      const raw = localStorage.getItem(this.upgradeStorageKey(chainId, address));
+      const raw = localStorage.getItem(
+        this.upgradeStorageKey(chainId, address),
+      );
       if (raw === "true") return true;
       if (raw === "false") return false;
       return null;

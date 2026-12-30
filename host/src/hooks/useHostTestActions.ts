@@ -12,7 +12,13 @@ import {
   type OWSChainId,
   type SolanaChainId,
 } from "@1shotapi/ows-types";
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import {
   createPublicClient,
   custom,
@@ -102,9 +108,7 @@ function normalizeHostChainId(value: string): OWSChainId {
   return ChainUtils.asEVMChainId(`0x${BigInt(value).toString(16)}`);
 }
 
-async function resolveAccount(
-  proxy: OWSProxy,
-): Promise<EVMAccountAddress> {
+async function resolveAccount(proxy: OWSProxy): Promise<EVMAccountAddress> {
   let accounts = await proxy.ethereum.request({ method: "eth_accounts" });
   if (accounts.length === 0) {
     accounts = await proxy.ethereum.request({
@@ -356,9 +360,7 @@ export function useHostTestActions({
         );
       } catch (error) {
         reportStatus(
-          error instanceof Error
-            ? error.message
-            : "getBitcoinBalance failed",
+          error instanceof Error ? error.message : "getBitcoinBalance failed",
           true,
         );
       } finally {
@@ -529,7 +531,9 @@ export function useHostTestActions({
           wireTransaction: wire,
         });
         setSignature(signedWireBase64);
-        reportStatus("Solana transaction signed (Host holds wire; not submitted)");
+        reportStatus(
+          "Solana transaction signed (Host holds wire; not submitted)",
+        );
       } catch (error) {
         reportStatus(
           error instanceof Error
@@ -574,15 +578,16 @@ export function useHostTestActions({
       return;
     }
 
-    const address =
-      account ?? "0x0000000000000000000000000000000000000001";
+    const address = account ?? "0x0000000000000000000000000000000000000001";
     const params = buildSiweParams(
       EVMAccountAddress(address as `0x${string}`),
       chainId,
     );
     if (signMode === "message") {
       setMessage(buildSiwePersonalMessage(params));
-      reportStatus("Loaded SIWE personal_sign message — click Sign to approve.");
+      reportStatus(
+        "Loaded SIWE personal_sign message — click Sign to approve.",
+      );
       return;
     }
     setTypedDataJson(JSON.stringify(buildSiweTypedData(params), null, 2));
@@ -867,7 +872,7 @@ export function useHostTestActions({
     }
     const amountRaw = usdcAmount.trim();
     if (amountRaw === "") {
-      reportStatus("Enter an amount (0 revokes, \"max\" is unlimited).", true);
+      reportStatus('Enter an amount (0 revokes, "max" is unlimited).', true);
       clearUsdcOutputs();
       return;
     }
@@ -969,7 +974,9 @@ ${hash}`);
 
     proxy.showWallet();
     setWalletVisible(true);
-    reportStatus("Wallet panel shown. Use Hide Wallet or the wallet menu to close.");
+    reportStatus(
+      "Wallet panel shown. Use Hide Wallet or the wallet menu to close.",
+    );
   };
 
   const handleApplyStyle = async (
@@ -1199,9 +1206,7 @@ ${hash}`);
                 {
                   type: "allowedTargets",
                   data: {
-                    targets: [
-                      "0x3e6a2f0CBA03d293B54c9fCF354948903007a798",
-                    ],
+                    targets: ["0x3e6a2f0CBA03d293B54c9fCF354948903007a798"],
                   },
                 },
               ],

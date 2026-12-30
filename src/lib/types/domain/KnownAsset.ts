@@ -51,7 +51,9 @@ export type SolanaKnownAsset = KnownAsset & {
   readonly type: EAssetType.Spl;
 };
 
-export function isSolanaKnownAsset(asset: KnownAsset): asset is SolanaKnownAsset {
+export function isSolanaKnownAsset(
+  asset: KnownAsset,
+): asset is SolanaKnownAsset {
   return (
     asset.type === EAssetType.Spl || ChainUtils.isSolanaChainId(asset.chainId)
   );
