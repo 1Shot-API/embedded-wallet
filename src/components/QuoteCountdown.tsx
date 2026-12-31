@@ -33,6 +33,13 @@ export function QuoteCountdown({
 
   const [value, setValue] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(ttlSeconds);
+  // Mirror of `secondsLeft` so the interval can decide when to refresh without
+  // running side effects inside a state updater (React may call updaters twice).
+  const secondsLeftRef = useRef(ttlSeconds);
+  const setSeconds = (seconds: number) => {
+    secondsLeftRef.current = seconds;
+    setSecondsLeft(seconds);
+  };
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,7 +66,7 @@ export function QuoteCountdown({
       setValue(next);
       setError(null);
       if (resetTimer) {
-        setSecondsLeft(ttlSeconds);
+        setSeconds(ttlSeconds);
       }
     } catch (err: unknown) {
       if (generation !== generationRef.current) return;
@@ -67,7 +74,7 @@ export function QuoteCountdown({
         err instanceof Error ? err.message : quoteFailedErrorRef.current,
       );
       if (resetTimer) {
-        setSecondsLeft(ttlSeconds);
+        setSeconds(ttlSeconds);
       }
     } finally {
       if (generation === generationRef.current) {
@@ -94,13 +101,13 @@ export function QuoteCountdown({
   useEffect(() => {
     const id = window.setInterval(() => {
       if (pausedRef.current || inFlightRef.current) return;
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          void refresh(true);
-          return 0;
-        }
-        return prev - 1;
-      });
+      const next = secondsLeftRef.current - 1;
+      if (next <= 0) {
+        setSeconds(0);
+        void refresh(true);
+        return;
+      }
+      setSeconds(next);
     }, 1000);
     return () => {
       window.clearInterval(id);

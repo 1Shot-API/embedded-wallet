@@ -1,12 +1,8 @@
-import {
-  EVMContractAddress,
-  type IExecutionPermissionRequest,
-} from "@1shotapi/ows-types";
-import { useEffect, useMemo, useState } from "react";
-import { formatUnits, getAddress } from "viem";
+import { type IExecutionPermissionRequest } from "@1shotapi/ows-types";
+import { useMemo } from "react";
+import { formatUnits } from "viem";
 
 import { ERC20_TOKEN_PERIODIC } from "../../../lib/interfaces/business/IDelegationService";
-import { EAssetType } from "../../../lib/types/enum/EAssetType";
 import {
   formatUnixSecondsLabel,
   humanizePeriodDuration,
@@ -17,13 +13,13 @@ import {
   readPermissionStartText,
   resolvePermissionEndUnixSeconds,
 } from "../../../lib/utils/delegationDisplay";
-import { resolveAssetIconUrl } from "../../../lib/utils/tokenIcons";
 import { useStyle } from "../../../style/StyleProvider";
 import type { IGrantExecutionPermissionResult } from "../../../wallet/modalTypes";
-import { useWallet } from "../../../wallet/WalletProvider";
 import { ConsentSummaryRow } from "../../ConsentSummaryRow";
 import { SafeAssetImage } from "../../SafeAssetImage";
 import { PermissionGrantTermsCard } from "../PermissionGrantConsentLayout";
+
+import { useErc20TokenDisplay } from "./kitScopeTermsShared";
 
 function readTokenAddress(data: Record<string, unknown>): string | null {
   const raw = data.tokenAddress ?? data.token;
@@ -73,71 +69,16 @@ export function Erc20PeriodicPermissionTerms({
   executionRequest: IExecutionPermissionRequest;
 }) {
   const copy = useStyle().style.copy.grantExecutionPermission;
-  const { listTrackedAssets, getKnownAsset } = useWallet();
   const permissionData = executionRequest.permission.data as Record<
     string,
     unknown
   >;
   const tokenAddress = readTokenAddress(permissionData);
 
-  const [tokenSymbol, setTokenSymbol] = useState("TOKEN");
-  const [tokenDecimals, setTokenDecimals] = useState(6);
-  const [tokenIconUrl, setTokenIconUrl] = useState<string | undefined>();
-
-  useEffect(() => {
-    if (!tokenAddress) return;
-    let cancelled = false;
-    const chainId = executionRequest.chainId;
-    let token: EVMContractAddress;
-    try {
-      token = EVMContractAddress(getAddress(tokenAddress));
-    } catch {
-      return;
-    }
-
-    void (async () => {
-      const assets = await listTrackedAssets();
-      if (cancelled) return;
-      const tracked = assets.find(
-        (a) =>
-          a.type === EAssetType.Erc20 &&
-          a.chainId === chainId &&
-          a.address === token,
-      );
-      if (tracked) {
-        setTokenSymbol(tracked.symbol);
-        setTokenDecimals(tracked.decimals ?? 6);
-        setTokenIconUrl(
-          resolveAssetIconUrl(chainId, token, tracked.symbol, tracked.iconUrl),
-        );
-        return;
-      }
-      try {
-        const known = await getKnownAsset(chainId, token);
-        if (cancelled) return;
-        if (known) {
-          setTokenSymbol(known.symbol);
-          setTokenDecimals(known.decimals ?? 6);
-          setTokenIconUrl(
-            resolveAssetIconUrl(chainId, token, known.symbol, known.iconUrl),
-          );
-        } else {
-          setTokenIconUrl(undefined);
-        }
-      } catch {
-        setTokenIconUrl(undefined);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
+  const { tokenSymbol, tokenDecimals, tokenIconUrl } = useErc20TokenDisplay(
     executionRequest.chainId,
-    getKnownAsset,
-    listTrackedAssets,
     tokenAddress,
-  ]);
+  );
 
   const amountAtoms = readPermissionAmountAtoms(permissionData);
   const durationSeconds = parsePeriodDurationSeconds(

@@ -1,11 +1,9 @@
 import { type IExecutionPermissionRequest } from "@1shotapi/ows-types";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { parseLiFiApproveData } from "../../../lib/implementations/business/DelegationService";
 import { LIFI_SWAP_APPROVE } from "../../../lib/interfaces/business/IDelegationService";
-import { EAssetType } from "../../../lib/types/enum/EAssetType";
 import { readHostMemoOrJustification } from "../../../lib/utils/delegationDisplay";
-import { resolveAssetIconUrl } from "../../../lib/utils/tokenIcons";
 import { useStyle } from "../../../style/StyleProvider";
 import type { IGrantExecutionPermissionResult } from "../../../wallet/modalTypes";
 import { useWallet } from "../../../wallet/WalletProvider";
@@ -14,6 +12,7 @@ import { SafeAssetImage } from "../../SafeAssetImage";
 import { PermissionGrantTermsCard } from "../PermissionGrantConsentLayout";
 
 import { ExplorerAddressLink } from "./ExplorerAddressLink";
+import { useErc20TokenDisplay } from "./kitScopeTermsShared";
 
 export function isLiFiApprovePermissionValid(
   executionRequest: IExecutionPermissionRequest,
@@ -49,7 +48,7 @@ export function LiFiApprovePermissionTerms({
   executionRequest: IExecutionPermissionRequest;
 }) {
   const copy = useStyle().style.copy.grantLiFiApprovePermission;
-  const { listTrackedAssets, resolveChain, getKnownAsset } = useWallet();
+  const { resolveChain } = useWallet();
   const permissionData = executionRequest.permission.data as Record<
     string,
     unknown
@@ -66,50 +65,10 @@ export function LiFiApprovePermissionTerms({
   const token = parsedApprove?.tokenAddress;
   const spender = parsedApprove ? String(parsedApprove.spender) : "";
 
-  const [tokenSymbol, setTokenSymbol] = useState("TOKEN");
-  const [tokenIconUrl, setTokenIconUrl] = useState<string | undefined>();
-
-  useEffect(() => {
-    if (!token) return;
-    let cancelled = false;
-    const chainId = executionRequest.chainId;
-
-    void (async () => {
-      const assets = await listTrackedAssets();
-      if (cancelled) return;
-      const tracked = assets.find(
-        (a) =>
-          a.type === EAssetType.Erc20 &&
-          a.chainId === chainId &&
-          a.address === token,
-      );
-      if (tracked) {
-        setTokenSymbol(tracked.symbol);
-        setTokenIconUrl(
-          resolveAssetIconUrl(chainId, token, tracked.symbol, tracked.iconUrl),
-        );
-        return;
-      }
-      try {
-        const known = await getKnownAsset(chainId, token);
-        if (cancelled) return;
-        if (known) {
-          setTokenSymbol(known.symbol);
-          setTokenIconUrl(
-            resolveAssetIconUrl(chainId, token, known.symbol, known.iconUrl),
-          );
-        } else {
-          setTokenIconUrl(undefined);
-        }
-      } catch {
-        setTokenIconUrl(undefined);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [executionRequest.chainId, getKnownAsset, listTrackedAssets, token]);
+  const { tokenSymbol, tokenIconUrl } = useErc20TokenDisplay(
+    executionRequest.chainId,
+    token ?? null,
+  );
 
   const chain = resolveChain(executionRequest.chainId);
   const spenderExplorerUrl = spender

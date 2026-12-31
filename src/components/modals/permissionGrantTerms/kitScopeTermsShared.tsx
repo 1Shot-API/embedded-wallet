@@ -137,7 +137,12 @@ export function useErc20TokenDisplay(
   useEffect(() => {
     if (!tokenAddress) return;
     let cancelled = false;
-    const checksummed = getAddress(tokenAddress as `0x${string}`);
+    let checksummed: `0x${string}`;
+    try {
+      checksummed = getAddress(tokenAddress as `0x${string}`);
+    } catch {
+      return;
+    }
 
     void (async () => {
       const assets = await listTrackedAssets();
@@ -183,7 +188,7 @@ export function useErc20TokenDisplay(
           setTokenIconUrl(undefined);
         }
       } catch {
-        setTokenIconUrl(undefined);
+        if (!cancelled) setTokenIconUrl(undefined);
       }
     })();
 
