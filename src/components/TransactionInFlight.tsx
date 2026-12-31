@@ -48,6 +48,8 @@ export function TransactionInFlight({
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
         {entries.map((entry, index) => (
           <li
+            // Fixed-order list from the request: position is identity, duplicates are valid.
+            // react-doctor-disable-next-line react-doctor/no-array-index-as-key
             key={`${entry.recipient ?? entry.subject ?? "call"}-${index}`}
             className="flex flex-col gap-2"
           >

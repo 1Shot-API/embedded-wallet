@@ -379,8 +379,9 @@ async function persistDiffToDb(
       pendingStore.delete(id);
     }
   }
+  const prevPendingById = new Map(prev.pendingEncrypted.map((p) => [p.id, p]));
   for (const pending of next.pendingEncrypted) {
-    const prevItem = prev.pendingEncrypted.find((p) => p.id === pending.id);
+    const prevItem = prevPendingById.get(pending.id);
     if (!recordEqual(prevItem, pending)) {
       pendingStore.put(pending);
     }

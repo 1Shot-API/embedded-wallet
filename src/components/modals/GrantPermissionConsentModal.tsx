@@ -87,6 +87,8 @@ export function GrantPermissionConsentModal({
           );
           return (
             <PermissionGrantDelegationCard
+              // Fixed-order list from the request: position is identity, duplicates are valid.
+              // react-doctor-disable-next-line react-doctor/no-array-index-as-key
               key={`${item.grantKind}-${item.request.chainId}-${index}`}
               toLabel={shellCopy.toLabel}
               chainLabel={shellCopy.chainLabel}

@@ -1,6 +1,6 @@
 import type { EIP1193Provider } from "@1shotapi/ows-provider";
 import { EVMChainId } from "@1shotapi/ows-types";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { formatUnits, parseUnits } from "viem";
 
 import {
@@ -57,8 +57,12 @@ export function SwapsPanelContent({
   const [selectedChainId, setSelectedChainId] = useState(() =>
     resolveSwapChainId(chainId),
   );
-  const [fromTokenAddress, setFromTokenAddress] = useState<string>("");
-  const [toTokenAddress, setToTokenAddress] = useState<string>("");
+  const [fromTokenAddress, setFromTokenAddress] = useState<string>(
+    () => defaultFromToken(resolveSwapChainId(chainId))?.address ?? "",
+  );
+  const [toTokenAddress, setToTokenAddress] = useState<string>(
+    () => defaultToToken(resolveSwapChainId(chainId))?.address ?? "",
+  );
   const [amount, setAmount] = useState("");
   const [swapping, setSwapping] = useState(false);
   const [swapError, setSwapError] = useState<string | null>(null);
@@ -71,9 +75,36 @@ export function SwapsPanelContent({
     null,
   );
 
+  /** Select a swap chain and reset its token defaults in the same render. */
+  const selectChain = (nextChainId: string) => {
+    if (nextChainId === selectedChainId) return;
+    setSelectedChainId(nextChainId);
+    setFromTokenAddress(defaultFromToken(nextChainId)?.address ?? "");
+    setToTokenAddress(defaultToToken(nextChainId)?.address ?? "");
+    setSwapError(null);
+    setCompletedSwap(null);
+  };
+
+  // Follow the wallet's chain. Adjusted during render rather than in an effect
+  // so a wallet chain change doesn't cascade through several renders.
+  const [syncedChainId, setSyncedChainId] = useState(chainId);
+  if (syncedChainId !== chainId) {
+    setSyncedChainId(chainId);
+    selectChain(resolveSwapChainId(chainId));
+    setNetworkSwitchError(null);
+  }
+
   const needsNetworkSwitch =
     Boolean(account) &&
     !walletMatchesSelectedSwapChain(chainId, selectedChainId);
+
+  // A switch error is stale once the wallet is on the selected chain.
+  const [hadNetworkMismatch, setHadNetworkMismatch] =
+    useState(needsNetworkSwitch);
+  if (hadNetworkMismatch !== needsNetworkSwitch) {
+    setHadNetworkMismatch(needsNetworkSwitch);
+    if (!needsNetworkSwitch) setNetworkSwitchError(null);
+  }
   const targetChainMeta = findSwapChain(selectedChainId);
 
   const chainTokens = useMemo(
@@ -85,26 +116,6 @@ export function SwapsPanelContent({
 
   const fromToken = findSwapToken(selectedChainId, fromTokenAddress);
   const toToken = findSwapToken(selectedChainId, toTokenAddress);
-
-  useEffect(() => {
-    setSelectedChainId(resolveSwapChainId(chainId));
-    setNetworkSwitchError(null);
-  }, [chainId]);
-
-  useEffect(() => {
-    if (!needsNetworkSwitch) {
-      setNetworkSwitchError(null);
-    }
-  }, [needsNetworkSwitch]);
-
-  useEffect(() => {
-    const from = defaultFromToken(selectedChainId);
-    const to = defaultToToken(selectedChainId);
-    setFromTokenAddress(from?.address ?? "");
-    setToTokenAddress(to?.address ?? "");
-    setSwapError(null);
-    setCompletedSwap(null);
-  }, [selectedChainId]);
 
   const parsedAmount = useMemo(() => {
     if (!fromToken || amount.trim() === "") {
@@ -188,7 +199,7 @@ export function SwapsPanelContent({
   };
 
   const handleChainChange = (nextChainId: string) => {
-    setSelectedChainId(nextChainId);
+    selectChain(nextChainId);
     clearQuote();
     clearSwapFeedback();
     setNetworkSwitchError(null);

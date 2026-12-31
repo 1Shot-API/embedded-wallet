@@ -67,6 +67,8 @@ export function ClearSigningDetails({
         >
           {primary.map((field, index) => (
             <FieldRow
+              // Fixed-order list from the request: position is identity, duplicates are valid.
+              // react-doctor-disable-next-line react-doctor/no-array-index-as-key
               key={`${field.label}-${index}`}
               field={field}
               chainId={chainId}
@@ -88,6 +90,8 @@ export function ClearSigningDetails({
           <dl className="m-0 mt-2.5 flex w-full min-w-0 flex-col gap-2.5">
             {optional.map((field, index) => (
               <FieldRow
+                // Fixed-order list from the request: position is identity, duplicates are valid.
+                // react-doctor-disable-next-line react-doctor/no-array-index-as-key
                 key={`${field.label}-${index}`}
                 field={field}
                 chainId={chainId}

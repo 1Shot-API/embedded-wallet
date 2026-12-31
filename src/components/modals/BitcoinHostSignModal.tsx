@@ -116,6 +116,8 @@ export function BitcoinHostSignModal({
       {outputs && outputs.length > 0 ? (
         <ul className="mt-4 space-y-3">
           {outputs.map((output, index) => (
+            // Fixed-order list from the request: position is identity, duplicates are valid.
+            // react-doctor-disable-next-line react-doctor/no-array-index-as-key
             <li key={`${output.label ?? "to"}-${output.address}-${index}`}>
               {output.amount ? (
                 <>

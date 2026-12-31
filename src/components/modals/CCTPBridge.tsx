@@ -119,7 +119,7 @@ export function CCTPBridge({ request, onResolve, onReject }: ICCTPBridgeProps) {
   } = useWallet();
 
   const hostInitiated = Boolean(request.hostInitiated);
-  const openedAtRef = useRef(Date.now());
+  const [openedAt] = useState(Date.now);
   const settledRef = useRef(false);
   const autoQuoteStartedRef = useRef(false);
   /** Track dest Solana USDC once per open — right after burn, while RelayerAuth is fresh. */
@@ -251,7 +251,7 @@ export function CCTPBridge({ request, onResolve, onReject }: ICCTPBridgeProps) {
     solanaRecipient,
   ]);
 
-  const durationMs = () => Date.now() - openedAtRef.current;
+  const durationMs = () => Date.now() - openedAt;
 
   function emitOpened(hostDomain: DomainString): void {
     eventBus.emitAnalytics(
