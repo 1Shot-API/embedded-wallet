@@ -1,31 +1,11 @@
 import type { IExecutionPermissionRequest } from "@1shotapi/ows-types";
 import { getAddress } from "viem";
 
-import { OWNERSHIP_TRANSFER } from "../../../lib/interfaces/business/IDelegationService";
 import { useStyle } from "../../../style/StyleProvider";
 import { ConsentSummaryRow } from "../../ConsentSummaryRow";
 import { PermissionGrantTermsCard } from "../PermissionGrantConsentLayout";
 
-import {
-  buildKitScopePermissionGrantResult,
-  isKitScopePermissionGrantValid,
-  readTokenAddressFromData,
-} from "./kitScopeTermsShared";
-
-export function isOwnershipTransferPermissionValid(
-  executionRequest: IExecutionPermissionRequest,
-): boolean {
-  return isKitScopePermissionGrantValid(OWNERSHIP_TRANSFER, executionRequest);
-}
-
-export function buildOwnershipTransferGrantResult(
-  executionRequest: IExecutionPermissionRequest,
-) {
-  return buildKitScopePermissionGrantResult(
-    OWNERSHIP_TRANSFER,
-    executionRequest,
-  );
-}
+import { readTokenAddressFromData } from "./kitScopeTermsShared";
 
 export function OwnershipTransferPermissionTerms({
   executionRequest,

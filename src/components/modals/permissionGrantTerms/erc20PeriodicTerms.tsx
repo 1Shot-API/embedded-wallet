@@ -2,19 +2,16 @@ import { type IExecutionPermissionRequest } from "@1shotapi/ows-types";
 import { useMemo } from "react";
 import { formatUnits } from "viem";
 
-import { ERC20_TOKEN_PERIODIC } from "../../../lib/interfaces/business/IDelegationService";
 import {
   formatUnixSecondsLabel,
   humanizePeriodDuration,
   parsePeriodDurationSeconds,
-  readHostMemoOrJustification,
   readPermissionAmountAtoms,
   readPermissionPeriodDurationText,
   readPermissionStartText,
   resolvePermissionEndUnixSeconds,
 } from "../../../lib/utils/delegationDisplay";
 import { useStyle } from "../../../style/StyleProvider";
-import type { IGrantExecutionPermissionResult } from "../../../wallet/modalTypes";
 import { ConsentSummaryRow } from "../../ConsentSummaryRow";
 import { SafeAssetImage } from "../../SafeAssetImage";
 import { PermissionGrantTermsCard } from "../PermissionGrantConsentLayout";
@@ -24,43 +21,6 @@ import { useErc20TokenDisplay } from "./kitScopeTermsShared";
 function readTokenAddress(data: Record<string, unknown>): string | null {
   const raw = data.tokenAddress ?? data.token;
   return typeof raw === "string" ? raw : null;
-}
-
-export function isErc20PeriodicPermissionValid(
-  executionRequest: IExecutionPermissionRequest,
-): boolean {
-  const permissionData = executionRequest.permission.data as Record<
-    string,
-    unknown
-  >;
-  const tokenAddress = readTokenAddress(permissionData);
-  const amountAtoms = readPermissionAmountAtoms(permissionData);
-  const durationSeconds = parsePeriodDurationSeconds(
-    readPermissionPeriodDurationText(permissionData),
-  );
-  return (
-    Boolean(tokenAddress) &&
-    amountAtoms !== null &&
-    amountAtoms > 0n &&
-    durationSeconds !== null
-  );
-}
-
-export function buildErc20PeriodicGrantResult(
-  executionRequest: IExecutionPermissionRequest,
-): IGrantExecutionPermissionResult {
-  const permissionData = executionRequest.permission.data as Record<
-    string,
-    unknown
-  >;
-  return {
-    permission: {
-      type: ERC20_TOKEN_PERIODIC,
-      isAdjustmentAllowed: executionRequest.permission.isAdjustmentAllowed,
-      data: permissionData,
-    },
-    memo: readHostMemoOrJustification(permissionData),
-  };
 }
 
 export function Erc20PeriodicPermissionTerms({

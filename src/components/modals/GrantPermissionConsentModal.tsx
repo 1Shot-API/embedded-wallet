@@ -13,11 +13,9 @@ import {
   PermissionGrantDelegationCard,
   PermissionGrantHostCard,
 } from "./PermissionGrantConsentLayout";
-import {
-  buildPermissionGrantResult,
-  PermissionGrantTermsSection,
-  usePermissionBatchAllValid,
-} from "./permissionGrantTerms";
+import { PermissionGrantTermsSection } from "./permissionGrantTerms";
+import { PermissionGrantRules } from "./permissionGrantTerms/PermissionGrantRules";
+import { usePermissionBatchAllValid } from "./permissionGrantTerms/usePermissionBatchAllValid";
 
 /**
  * EIP-7715 grant consent for one or more permissions — host once, then one
@@ -50,7 +48,7 @@ export function GrantPermissionConsentModal({
     if (!allValid) return;
     onResolve(
       request.items.map((item) =>
-        buildPermissionGrantResult(item.grantKind, item.request),
+        PermissionGrantRules.buildResult(item.grantKind, item.request),
       ),
     );
   };

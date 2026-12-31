@@ -1,30 +1,15 @@
 import type { IExecutionPermissionRequest } from "@1shotapi/ows-types";
 import { useMemo } from "react";
 
-import { NATIVE_STREAMING } from "../../../lib/interfaces/business/IDelegationService";
 import { useStyle } from "../../../style/StyleProvider";
 import { ConsentSummaryRow } from "../../ConsentSummaryRow";
 import { PermissionGrantTermsCard } from "../PermissionGrantConsentLayout";
 
 import {
-  buildKitScopePermissionGrantResult,
   formatBigIntAmountDisplay,
   formatStreamDurationSeconds,
-  isKitScopePermissionGrantValid,
   readBigIntFromPermissionData,
 } from "./kitScopeTermsShared";
-
-export function isNativeStreamingPermissionValid(
-  executionRequest: IExecutionPermissionRequest,
-): boolean {
-  return isKitScopePermissionGrantValid(NATIVE_STREAMING, executionRequest);
-}
-
-export function buildNativeStreamingGrantResult(
-  executionRequest: IExecutionPermissionRequest,
-) {
-  return buildKitScopePermissionGrantResult(NATIVE_STREAMING, executionRequest);
-}
 
 export function NativeStreamingPermissionTerms({
   executionRequest,
