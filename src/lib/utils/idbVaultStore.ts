@@ -254,12 +254,11 @@ export async function migrateVaultBlobV1ToStores(
   }
 
   // Skip migration if structured stores already have data (partial upgrade).
-  const existingCreds = await getAllFromStore(db, CREDENTIALS_STORE_NAME);
-  const existingDels = await getAllFromStore(db, DELEGATIONS_STORE_NAME);
-  const existingPending = await getAllFromStore(
-    db,
-    PENDING_ENCRYPTED_STORE_NAME,
-  );
+  const [existingCreds, existingDels, existingPending] = await Promise.all([
+    getAllFromStore(db, CREDENTIALS_STORE_NAME),
+    getAllFromStore(db, DELEGATIONS_STORE_NAME),
+    getAllFromStore(db, PENDING_ENCRYPTED_STORE_NAME),
+  ]);
   if (
     existingCreds.length > 0 ||
     existingDels.length > 0 ||
@@ -379,8 +378,9 @@ async function persistDiffToDb(
       pendingStore.delete(id);
     }
   }
+  const prevPendingById = new Map(prev.pendingEncrypted.map((p) => [p.id, p]));
   for (const pending of next.pendingEncrypted) {
-    const prevItem = prev.pendingEncrypted.find((p) => p.id === pending.id);
+    const prevItem = prevPendingById.get(pending.id);
     if (!recordEqual(prevItem, pending)) {
       pendingStore.put(pending);
     }

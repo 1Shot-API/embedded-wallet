@@ -221,17 +221,21 @@ async function broadcastEvent(event: string, params: unknown[]): Promise<void> {
     event,
     params,
   };
-  for (const tabId of injectedTabs) {
-    const origin = await currentTabOrigin(tabId);
-    if (!origin || !(await connectedOrigins.has(origin))) {
-      continue;
-    }
-    try {
-      await browser.tabs.sendMessage(tabId, payload);
-    } catch {
-      injectedTabs.delete(tabId);
-    }
-  }
+  // Tabs are independent: notify them concurrently (snapshot, since a failed
+  // send removes the tab from the set).
+  await Promise.all(
+    [...injectedTabs].map(async (tabId) => {
+      const origin = await currentTabOrigin(tabId);
+      if (!origin || !(await connectedOrigins.has(origin))) {
+        return;
+      }
+      try {
+        await browser.tabs.sendMessage(tabId, payload);
+      } catch {
+        injectedTabs.delete(tabId);
+      }
+    }),
+  );
 }
 
 /** Origin of the tab's current top-level document, as the browser reports it. */

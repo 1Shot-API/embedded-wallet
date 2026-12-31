@@ -60,6 +60,8 @@ export function ShowCallsStatusModal({
       ) : null}
       <ul className="m-0 list-none p-0">
         {request.calls.map((call, index) => (
+          // Fixed-order list from the request: position is identity, duplicates are valid.
+          // react-doctor-disable-next-line react-doctor/no-array-index-as-key
           <li key={`${call.to}-${index}`} className="mt-3">
             <FieldLabel>
               {fill(copy.callLabel, { index: String(index + 1) })}

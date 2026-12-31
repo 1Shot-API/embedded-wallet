@@ -70,7 +70,7 @@ export function BitcoinDetails() {
   const [confirmedSats, setConfirmedSats] =
     useState<BitcoinSatoshiAmount | null>(null);
   const [unconfirmedSats, setUnconfirmedSats] = useState<BitcoinSatoshiAmount>(
-    makeBitcoinSatoshiDelta(0n),
+    () => makeBitcoinSatoshiDelta(0n),
   );
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);

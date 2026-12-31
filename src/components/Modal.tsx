@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from "react";
+import { Dialog as DialogPrimitive } from "radix-ui";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -64,6 +65,49 @@ function ModalActions({
   );
 }
 
+/**
+ * Mark everything outside `keep` (and their ancestors) `inert`, so Tab and
+ * assistive tech stay inside the open page view. Returns a restore function.
+ * Elements added later (e.g. Radix popovers portaled to body) are unaffected.
+ */
+function inertOutside(keep: Element[]): () => void {
+  const onKeepPath = new Set<Element>();
+  for (const node of keep) {
+    for (
+      let el: Element | null = node;
+      el && el !== document.body;
+      el = el.parentElement
+    ) {
+      onKeepPath.add(el);
+    }
+  }
+  const keepSet = new Set(keep);
+  const changed: Element[] = [];
+  const visit = (parent: Element) => {
+    for (const child of Array.from(parent.children)) {
+      if (keepSet.has(child)) continue;
+      if (onKeepPath.has(child)) {
+        visit(child);
+        continue;
+      }
+      if (child.hasAttribute("inert") || child.tagName === "SCRIPT") continue;
+      child.setAttribute("inert", "");
+      changed.push(child);
+    }
+  };
+  visit(document.body);
+  return () => {
+    for (const el of changed) el.removeAttribute("inert");
+  };
+}
+
+/**
+ * Full-bleed wallet view on Radix Dialog in non-modal mode. Radix's modal
+ * focus trap would pull focus back out of the Signing Layer iframe when its
+ * ceremony panel opens (WebAuthn needs that document focused), so instead the
+ * rest of the wallet is made `inert`, excluding the dialog and
+ * `#signer-container`.
+ */
 function PageModal({
   title,
   children,
@@ -72,53 +116,76 @@ function PageModal({
   footer,
   contentClassName,
 }: ModalProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (!onBackdropDismiss) {
-      return;
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onBackdropDismiss();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onBackdropDismiss]);
+    const content = contentRef.current;
+    if (!content) return;
+    const signerContainer = document.getElementById("signer-container");
+    return inertOutside(
+      signerContainer ? [content, signerContainer] : [content],
+    );
+  }, []);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="wallet-page-view-title"
-      className={cn(
-        "bg-background text-foreground fixed inset-0 z-[10000] flex min-w-0 flex-col overflow-x-hidden",
-        contentClassName,
-      )}
+    <DialogPrimitive.Root
+      open
+      modal={false}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          onBackdropDismiss?.();
+        }
+      }}
     >
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col px-5 pt-5">
-        <h2
-          id="wallet-page-view-title"
-          className="m-0 shrink-0 text-lg font-semibold tracking-tight"
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Content
+          ref={contentRef}
+          aria-modal="true"
+          aria-describedby={undefined}
+          className={cn(
+            "bg-background text-foreground fixed inset-0 z-[10000] flex min-w-0 flex-col overflow-x-hidden outline-none",
+            contentClassName,
+          )}
+          onOpenAutoFocus={(event) => {
+            // Focus the view itself, not its first button: on a signing
+            // approval that could be "Approve", one Enter away. Radix skips
+            // this when a child (e.g. an autoFocus action) already has focus.
+            event.preventDefault();
+            contentRef.current?.focus();
+          }}
+          onEscapeKeyDown={(event) => {
+            if (!onBackdropDismiss) {
+              event.preventDefault();
+            }
+          }}
+          // Full-bleed: the only thing "outside" is the signer ceremony
+          // iframe, and focusing it must never dismiss the view.
+          onInteractOutside={(event) => {
+            event.preventDefault();
+          }}
         >
-          {title}
-        </h2>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col px-5 pt-5">
+            <DialogPrimitive.Title className="m-0 shrink-0 text-lg font-semibold tracking-tight">
+              {title}
+            </DialogPrimitive.Title>
 
-        <div className="text-muted-foreground mt-3 min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto text-[0.95rem]">
-          {children}
-        </div>
+            <div className="text-muted-foreground mt-3 min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto text-[0.95rem]">
+              {children}
+            </div>
 
-        {footer ? <div className="shrink-0 pt-3">{footer}</div> : null}
-      </div>
-
-      {actions && actions.length > 0 ? (
-        <div className="bg-background shrink-0 px-5 py-4">
-          <div className="flex flex-col-reverse gap-2">
-            <ModalActions actions={actions} stacked />
+            {footer ? <div className="shrink-0 pt-3">{footer}</div> : null}
           </div>
-        </div>
-      ) : null}
-    </div>
+
+          {actions && actions.length > 0 ? (
+            <div className="bg-background shrink-0 px-5 py-4">
+              <div className="flex flex-col-reverse gap-2">
+                <ModalActions actions={actions} stacked />
+              </div>
+            </div>
+          ) : null}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
 

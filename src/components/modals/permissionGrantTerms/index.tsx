@@ -137,6 +137,8 @@ export function PermissionGrantTermsSection({
       {scopeTerms}
       {appendedCaveats.map((caveat, index) => (
         <AppendedCaveatTerms
+          // Fixed-order list from the request: position is identity, duplicates are valid.
+          // react-doctor-disable-next-line react-doctor/no-array-index-as-key
           key={`${caveat.type}:${index}:${JSON.stringify(caveat.data)}`}
           caveat={caveat}
         />

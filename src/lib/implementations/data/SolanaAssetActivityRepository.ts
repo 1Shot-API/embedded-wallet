@@ -190,6 +190,8 @@ export class SolanaAssetActivityRepository implements IAssetActivityRepository {
     for (const info of signatures) {
       if (byHash.size >= args.limit) break;
       if (info.err != null) continue;
+      // Sequential on purpose: stops at the page limit and avoids public Solana RPC rate limits (429).
+      // react-doctor-disable-next-line react-doctor/async-await-in-loop
       const fetched = await this.solanaRpc.getParsedTransaction(
         args.chainId,
         info.signature,

@@ -348,6 +348,8 @@ export function SolanaSignAndSendModal({
             </div>
 
             {summaries.map((summary, index) => (
+              // Fixed-order list from the request: position is identity, duplicates are valid.
+              // react-doctor-disable-next-line react-doctor/no-array-index-as-key
               <div key={index} className="flex flex-col gap-2">
                 {summaries.length > 1 ? (
                   <p className="text-muted-foreground m-0 text-xs font-medium">

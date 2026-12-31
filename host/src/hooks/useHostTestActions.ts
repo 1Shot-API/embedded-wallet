@@ -1381,7 +1381,8 @@ ${hash}`);
   const handleCancelSelectedDelegations = (ids: string[]) => {
     const proxy = proxyRef.current;
     if (!proxy) return;
-    const grants = sessionGrants.filter((g) => ids.includes(g.id));
+    const selected = new Set(ids);
+    const grants = sessionGrants.filter((g) => selected.has(g.id));
     if (grants.length === 0) {
       reportStatus("No matching grants selected.", true);
       return;

@@ -290,6 +290,8 @@ export function CancelDelegationModal({
       <ul className="border-border mt-3 m-0 flex list-none flex-col gap-2 border-t pt-3 p-0">
         {request.items.map((item, index) => (
           <li
+            // Fixed-order list from the request: position is identity, duplicates are valid.
+            // react-doctor-disable-next-line react-doctor/no-array-index-as-key
             key={`${item.chainId}-${index}`}
             className="flex flex-col gap-0.5"
           >

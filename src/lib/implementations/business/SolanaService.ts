@@ -474,8 +474,10 @@ export class SolanaService implements ISolanaService {
     params: ISolanaSendSplParams,
     hook?: ISolanaNativeSendHook,
   ): Promise<ISolanaSendSplResult> {
-    const route = await this.resolveSplRoute(params);
-    const requirements = await this.getSpendRequirements(params.chainId);
+    const [route, requirements] = await Promise.all([
+      this.resolveSplRoute(params),
+      this.getSpendRequirements(params.chainId),
+    ]);
     await this.assertCanSpend(
       params.chainId,
       params.from,

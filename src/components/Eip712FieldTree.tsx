@@ -36,6 +36,8 @@ export function Eip712FieldTree({
       <Eip712Group label={label}>
         {value.map((item, index) => (
           <Eip712FieldTree
+            // Fixed-order list from the request: position is identity, duplicates are valid.
+            // react-doctor-disable-next-line react-doctor/no-array-index-as-key
             key={String(index)}
             value={item}
             depth={depth + 1}

@@ -2,12 +2,11 @@ import {
   ChainUtils,
   type IExecutionPermissionRequest,
 } from "@1shotapi/ows-types";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { formatUnits } from "viem";
 
 import { parseLiFiSwapData } from "../../../lib/implementations/business/DelegationService";
 import { LIFI_SWAP_PERIODIC } from "../../../lib/interfaces/business/IDelegationService";
-import { EAssetType } from "../../../lib/types/enum/EAssetType";
 import {
   formatSlippageBpsLabel,
   formatUnixSecondsLabel,
@@ -17,7 +16,6 @@ import {
   resolvePermissionEndUnixSeconds,
   truncateMiddle,
 } from "../../../lib/utils/delegationDisplay";
-import { resolveAssetIconUrl } from "../../../lib/utils/tokenIcons";
 import { useStyle } from "../../../style/StyleProvider";
 import type { IGrantExecutionPermissionResult } from "../../../wallet/modalTypes";
 import { useWallet } from "../../../wallet/WalletProvider";
@@ -26,6 +24,7 @@ import { SafeAssetImage } from "../../SafeAssetImage";
 import { PermissionGrantTermsCard } from "../PermissionGrantConsentLayout";
 
 import { ExplorerAddressLink } from "./ExplorerAddressLink";
+import { useErc20TokenDisplay } from "./kitScopeTermsShared";
 
 function readString(data: Record<string, unknown>, ...keys: string[]): string {
   for (const key of keys) {
@@ -71,8 +70,7 @@ export function LiFiSwapPermissionTerms({
   executionRequest: IExecutionPermissionRequest;
 }) {
   const copy = useStyle().style.copy.grantLiFiSwapPermission;
-  const { listTrackedAssets, resolveChain, getKnownAsset, liFiUtils } =
-    useWallet();
+  const { resolveChain, liFiUtils } = useWallet();
   const permissionData = executionRequest.permission.data as Record<
     string,
     unknown
@@ -88,53 +86,10 @@ export function LiFiSwapPermissionTerms({
 
   const token = parsedSwap?.tokenAddress;
 
-  const [tokenSymbol, setTokenSymbol] = useState("TOKEN");
-  const [tokenDecimals, setTokenDecimals] = useState(6);
-  const [tokenIconUrl, setTokenIconUrl] = useState<string | undefined>();
-
-  useEffect(() => {
-    if (!token) return;
-    let cancelled = false;
-    const chainId = executionRequest.chainId;
-
-    void (async () => {
-      const assets = await listTrackedAssets();
-      if (cancelled) return;
-      const tracked = assets.find(
-        (a) =>
-          a.type === EAssetType.Erc20 &&
-          a.chainId === chainId &&
-          a.address === token,
-      );
-      if (tracked) {
-        setTokenSymbol(tracked.symbol);
-        setTokenDecimals(tracked.decimals ?? 6);
-        setTokenIconUrl(
-          resolveAssetIconUrl(chainId, token, tracked.symbol, tracked.iconUrl),
-        );
-        return;
-      }
-      try {
-        const known = await getKnownAsset(chainId, token);
-        if (cancelled) return;
-        if (known) {
-          setTokenSymbol(known.symbol);
-          setTokenDecimals(known.decimals ?? 6);
-          setTokenIconUrl(
-            resolveAssetIconUrl(chainId, token, known.symbol, known.iconUrl),
-          );
-        } else {
-          setTokenIconUrl(undefined);
-        }
-      } catch {
-        setTokenIconUrl(undefined);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [executionRequest.chainId, getKnownAsset, listTrackedAssets, token]);
+  const { tokenSymbol, tokenDecimals, tokenIconUrl } = useErc20TokenDisplay(
+    executionRequest.chainId,
+    token ?? null,
+  );
 
   const summaryAmount = useMemo(() => {
     if (!parsedSwap || parsedSwap.periodAmount <= 0n) return null;

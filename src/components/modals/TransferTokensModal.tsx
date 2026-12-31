@@ -6,7 +6,7 @@ import {
   type EVMContractAddress,
   type EVMTransactionHash,
 } from "@1shotapi/ows-types";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { encodeFunctionData, erc20Abi, parseUnits, type Hex } from "viem";
 
 import type {
@@ -162,10 +162,13 @@ export function TransferTokensModal({
   );
 
   // Drop stale quotes whenever ExactCalldata work changes (or becomes incomplete).
-  useEffect(() => {
+  // Adjusted during render rather than in an effect, so no frame renders the stale quote.
+  const [quotedWork, setQuotedWork] = useState(relayerWork);
+  if (quotedWork !== relayerWork) {
+    setQuotedWork(relayerWork);
     setQuote(null);
     setQuoteError(null);
-  }, [relayerWork]);
+  }
 
   const canSubmit = useMemo(() => {
     if (busy || asset.type !== EAssetType.Erc20) {

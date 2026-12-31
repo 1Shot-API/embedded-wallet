@@ -151,6 +151,8 @@ export function SolanaSignModal({
           <FieldLabel>{solanaSign.messageLabel}</FieldLabel>
           {messages.map((message, index) => (
             <DetailBlock
+              // Fixed-order list from the request: position is identity, duplicates are valid.
+              // react-doctor-disable-next-line react-doctor/no-array-index-as-key
               key={index}
               content={
                 messages.length > 1

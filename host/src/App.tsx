@@ -77,6 +77,7 @@ export function App() {
     }
 
     let cancelled = false;
+    let unsubscribeAnalytics: (() => void) | undefined;
     setReady(false);
     setWalletVisible(false);
     reportStatus("Connecting to wallet…");
@@ -116,13 +117,7 @@ export function App() {
             .map((w) => w.name),
         );
 
-        (
-          proxy as OWSProxy & {
-            analytics?: {
-              on: (handler: (event: IOWSAnalyticsEvent) => void) => void;
-            };
-          }
-        ).analytics?.on((event) => {
+        unsubscribeAnalytics = proxy.analytics.on((event) => {
           console.info("[oneshot-wallet-host] analytics", event.name, event);
           setAnalyticsEvents((prev) =>
             [event, ...prev].slice(0, MAX_ANALYTICS_EVENTS),
@@ -169,6 +164,7 @@ export function App() {
 
     return () => {
       cancelled = true;
+      unsubscribeAnalytics?.();
       proxyRef.current?.destroy();
       proxyRef.current = null;
     };

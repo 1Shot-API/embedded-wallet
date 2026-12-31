@@ -15,16 +15,14 @@ export const CREATE_ACCOUNT_RPC_METHOD = "createAccount";
 
 const createAccountParamsSchema = z.preprocess(
   (value) => (value == null ? {} : value),
-  z
-    .object({
-      accountName: z.string().min(1).max(128).optional(),
-      /**
-       * Safari `/create` path: WebAuthn registration only (no PRF unlock, no
-       * relayer register). Opener finishes those ceremonies after handoff.
-       */
-      registrationOnly: z.boolean().optional(),
-    })
-    .strict(),
+  z.strictObject({
+    accountName: z.string().min(1).max(128).optional(),
+    /**
+     * Safari `/create` path: WebAuthn registration only (no PRF unlock, no
+     * relayer register). Opener finishes those ceremonies after handoff.
+     */
+    registrationOnly: z.boolean().optional(),
+  }),
 );
 
 export type ICreateAccountParams = z.infer<typeof createAccountParamsSchema>;
