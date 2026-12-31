@@ -1,4 +1,6 @@
 import type { ISwapToken } from "@/constants/swapTokens";
+import { useId } from "react";
+
 import { cn } from "@/lib/utils";
 
 function TokenIcon({ logoURI, symbol }: { logoURI?: string; symbol?: string }) {
@@ -30,14 +32,21 @@ export function SwapAmountField({
   disabled?: boolean;
   onAmountChange: (value: string) => void;
 }) {
+  const inputId = useId();
+  const errorId = useId();
   return (
     <div className="rounded-xl border border-neutral-200 bg-white p-3">
-      <p className="mb-2 text-xs text-neutral-500">Send</p>
+      <label htmlFor={inputId} className="mb-2 block text-xs text-neutral-500">
+        Send
+      </label>
       <div className="flex items-center gap-3">
         <TokenIcon logoURI={token?.logoURI} symbol={token?.symbol} />
         <div className="min-w-0 flex-1">
           <input
+            id={inputId}
             type="text"
+            aria-invalid={amountError ? true : undefined}
+            aria-describedby={amountError ? errorId : undefined}
             inputMode="decimal"
             autoComplete="off"
             spellCheck={false}
@@ -54,7 +63,9 @@ export function SwapAmountField({
         </div>
       </div>
       {amountError ? (
-        <p className="mt-2 text-xs text-red-600">{amountError}</p>
+        <p id={errorId} className="mt-2 text-xs text-red-600">
+          {amountError}
+        </p>
       ) : null}
     </div>
   );

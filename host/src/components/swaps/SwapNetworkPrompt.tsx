@@ -1,4 +1,5 @@
 import { ArrowRightLeft } from "lucide-react";
+import { useId } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -15,11 +16,12 @@ export function SwapNetworkPrompt({
   error: string | null;
   onSwitch: () => void;
 }) {
+  const titleId = useId();
+  const descriptionId = useId();
   return (
-    <div
-      role="alertdialog"
-      aria-labelledby="swap-network-prompt-title"
-      aria-describedby="swap-network-prompt-description"
+    <section
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       className="w-full max-w-[420px] rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm"
     >
       <div className="flex items-start gap-3">
@@ -27,21 +29,22 @@ export function SwapNetworkPrompt({
           <ArrowRightLeft className="size-5" aria-hidden />
         </div>
         <div className="min-w-0 flex-1">
-          <h3
-            id="swap-network-prompt-title"
-            className="text-sm font-semibold text-amber-950"
-          >
+          <h3 id={titleId} className="text-sm font-semibold text-amber-950">
             Switch network to swap
           </h3>
           <p
-            id="swap-network-prompt-description"
+            id={descriptionId}
             className="mt-1 text-sm leading-relaxed text-amber-900/80"
           >
             Your wallet is on <strong>{currentNetworkLabel}</strong>. Swaps run
             on <strong>{targetNetworkLabel}</strong> mainnet — switch networks
             to continue.
           </p>
-          {error ? <p className="mt-2 text-xs text-red-600">{error}</p> : null}
+          {error ? (
+            <p role="alert" className="mt-2 text-xs text-red-600">
+              {error}
+            </p>
+          ) : null}
           <Button
             type="button"
             className="mt-3 bg-amber-700 text-white hover:bg-amber-800"
@@ -52,6 +55,6 @@ export function SwapNetworkPrompt({
           </Button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
