@@ -340,12 +340,14 @@ export class SolanaRelayService implements ISolanaRelayService {
     messageBytes: Uint8Array,
   ): Promise<Map<Address, SignatureBytes>> {
     const signatures = new Map<Address, SignatureBytes>();
-    for (const signer of work.signers) {
-      signatures.set(
-        signer.address,
-        await signBytes(signer.keyPair.privateKey, messageBytes),
-      );
-    }
+    const signed = await Promise.all(
+      work.signers.map((signer) =>
+        signBytes(signer.keyPair.privateKey, messageBytes),
+      ),
+    );
+    work.signers.forEach((signer, index) => {
+      signatures.set(signer.address, signed[index]!);
+    });
     return signatures;
   }
 

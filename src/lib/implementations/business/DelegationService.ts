@@ -117,8 +117,10 @@ export class DelegationService implements IDelegationService {
 
     for (const item of items) {
       this.assertSupportedPermission(item.permission, item.request.chainId);
-      await this.requireRelayerChain(item.request.chainId);
     }
+    await Promise.all(
+      items.map((item) => this.requireRelayerChain(item.request.chainId)),
+    );
 
     const signer = await this.owsProvider.getSigner();
     const eoa =
@@ -142,10 +144,18 @@ export class DelegationService implements IDelegationService {
       return cached;
     };
 
-    // Warm smart accounts / upgrade cache for every chain in the batch.
-    for (const item of items) {
-      await getSmartAccount(item.request.chainId);
-    }
+    // Warm smart accounts / upgrade cache for every chain in the batch, in
+    // parallel. Dedupe first: the cache only fills after the await, so two
+    // items on one chain would otherwise both create a smart account.
+    const uniqueChainIds = new Map(
+      items.map((item) => [
+        String(item.request.chainId).toLowerCase(),
+        item.request.chainId,
+      ]),
+    );
+    await Promise.all(
+      [...uniqueChainIds.values()].map((chainId) => getSmartAccount(chainId)),
+    );
 
     await this.owsProvider.ensureDisplay();
     try {
@@ -486,19 +496,14 @@ export class DelegationService implements IDelegationService {
   ): Promise<IExecutionPermissionResponse[]> {
     const hostKey = hostDomain.toLowerCase();
     const summaries = await this.delegationRepository.listDelegations();
-    const responses: IExecutionPermissionResponse[] = [];
-    for (const summary of summaries) {
-      if (summary.hostDomain.toLowerCase() !== hostKey) {
-        continue;
-      }
-      const full = await this.delegationRepository.getDelegation(
-        summary.delegationId,
-      );
-      if (full) {
-        responses.push(full.permissionResponse);
-      }
-    }
-    return responses;
+    const fulls = await Promise.all(
+      summaries
+        .filter((summary) => summary.hostDomain.toLowerCase() === hostKey)
+        .map((summary) =>
+          this.delegationRepository.getDelegation(summary.delegationId),
+        ),
+    );
+    return fulls.flatMap((full) => (full ? [full.permissionResponse] : []));
   }
 
   async findByPermissionContext(

@@ -227,16 +227,16 @@ export class TransactionUtils implements ITransactionUtils {
       }
     }
 
+    if (!account.signAuthorization) {
+      throw new Error("Signer does not support EIP-7702 signAuthorization");
+    }
+
     const nonce =
       options?.nonce ??
       (await client.getTransactionCount({
         address: account.address,
         blockTag: "pending",
       }));
-
-    if (!account.signAuthorization) {
-      throw new Error("Signer does not support EIP-7702 signAuthorization");
-    }
 
     const signed = await account.signAuthorization({
       chainId: chainIdNumber,
@@ -1206,6 +1206,8 @@ export class TransactionUtils implements ITransactionUtils {
                     : Promise.resolve(undefined),
                 ),
               );
+              // Passkey signing: must run after the preceding work, never concurrently.
+              // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
               const feeDelegation =
                 await this.createAndSignExactCalldataDelegation({
                   smartAccount: paymentSmartAccount,
@@ -1503,10 +1505,13 @@ export class TransactionUtils implements ITransactionUtils {
     if (value < 0n) {
       throw new Error("Native transfer value must be non-negative");
     }
-    const estimate = await this.estimateNativeTransferFee(chainId);
-    const account = await this.getViemAccount();
     const client = this.options.blockchain.getPublicClient(chainId);
-    const balance = await client.getBalance({ address: account.address });
+    const [estimate, balance] = await Promise.all([
+      this.estimateNativeTransferFee(chainId),
+      this.getViemAccount().then((account) =>
+        client.getBalance({ address: account.address }),
+      ),
+    ]);
     const maxSendable = maxNativeSendable(balance, estimate.feeAtoms);
     if (maxSendable <= 0n) {
       throw new Error("Insufficient balance for network fee");
@@ -1902,10 +1907,11 @@ export class TransactionUtils implements ITransactionUtils {
     let feeAtoms: TokenAmount = args.feeAtoms;
     let authorizationList = args.authorizationList;
 
-    const paymentChain = await this.requireRelayerChain(paymentChainId);
-    const executionChain = await this.requireRelayerChain(executionChainId);
-
-    const signer = await this.options.owsProvider.getSigner();
+    const [paymentChain, executionChain, signer] = await Promise.all([
+      this.requireRelayerChain(paymentChainId),
+      this.requireRelayerChain(executionChainId),
+      this.options.owsProvider.getSigner(),
+    ]);
     const eoa =
       signer.getCachedAddress?.() ??
       loadCachedEvmAddress() ??
@@ -2473,6 +2479,8 @@ export class TransactionUtils implements ITransactionUtils {
         executionChainId,
       );
 
+    // Only acquire the signer once relayer capabilities are validated.
+    // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
     const viemAccount = await this.getViemAccount(owner);
     const paymentChainIdNumber = Number(BigInt(payment.paymentChainId));
     const executionChainIdNumber = Number(BigInt(executionChainId));

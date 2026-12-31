@@ -263,8 +263,10 @@ export function useWalletAuth({
         useWalletSessionStore.getState().setWalletCreated(true);
       });
 
-      const address = await signer.evm.getAccountAddress();
-      const { hostDomain } = await configProvider.getConfig();
+      const [address, { hostDomain }] = await Promise.all([
+        signer.evm.getAccountAddress(),
+        configProvider.getConfig(),
+      ]);
       eventBus.emitAnalytics(new AccountCreatedEvent(hostDomain, address));
       console.info(
         "[create-handoff] adoptCreatedCredential unlocked + registered",

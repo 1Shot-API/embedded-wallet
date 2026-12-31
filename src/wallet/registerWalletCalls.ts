@@ -341,6 +341,8 @@ export function registerWalletCalls(
       throw new OwsRpcError("Unknown bundle id", RPC_ERROR_UNKNOWN_BUNDLE_ID);
     }
     const chain = await options.chainRepository.get(status.chainId);
+    // Only open the wallet display once the chain lookup has succeeded.
+    // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
     const display = await wallet.requestDisplay();
     try {
       await options.ask<null>(({ id: modalId, resolve }) => ({

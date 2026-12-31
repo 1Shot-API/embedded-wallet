@@ -91,6 +91,8 @@ export class RelayerCredentialsClient implements IRelayerCredentialsClient {
     }
 
     const { challengeId, challenge } = await this.getChallenge();
+    // Challenge first, then the signer prompt; challenges expire, so keep this tight.
+    // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
     const signer = await this.deps.owsProvider.getSigner();
     const { assertion } = await signer.getPublicKey({
       credentialId,

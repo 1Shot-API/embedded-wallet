@@ -898,14 +898,17 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         throw new Error("Select at least one permission to cancel.");
       }
 
-      const storedList: IStoredDelegation[] = [];
-      for (const delegationId of delegationIds) {
-        const stored = await credentialRepository.getDelegation(delegationId);
+      const found = await Promise.all(
+        delegationIds.map((delegationId) =>
+          credentialRepository.getDelegation(delegationId),
+        ),
+      );
+      const storedList: IStoredDelegation[] = found.map((stored) => {
         if (!stored) {
           throw new Error("Permission not found in local cache.");
         }
-        storedList.push(stored);
-      }
+        return stored;
+      });
 
       for (const stored of storedList) {
         const chain = resolveChain(stored.chainId);

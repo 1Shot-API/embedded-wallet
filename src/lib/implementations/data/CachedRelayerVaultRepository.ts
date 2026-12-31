@@ -867,6 +867,8 @@ export class CachedRelayerVaultRepository
   ): Promise<void> {
     if (items.length === 0) return;
     const signer = await this.owsProvider.getSigner();
+    // Fetch the challenge last: it expires, so keep it as fresh as possible.
+    // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
     const { challengeId, challenge } = await this.client.getChallenge();
 
     const encryptedItems = items.filter((item) => item.encrypted !== false);

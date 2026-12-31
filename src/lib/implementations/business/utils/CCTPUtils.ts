@@ -325,53 +325,66 @@ export class CCTPUtils implements ICCTPUtils {
     const addressEncoder = getAddressEncoder();
     const utf8 = getUtf8Encoder();
 
-    const [senderAuthorityPda] = await getProgramDerivedAddress({
-      programAddress: tokenMessenger,
-      seeds: [utf8.encode("sender_authority")],
-    });
-    const [denylistPda] = await getProgramDerivedAddress({
-      programAddress: tokenMessenger,
-      seeds: [
-        utf8.encode("denylist_account"),
-        addressEncoder.encode(params.ownerAddress),
-      ],
-    });
-    const [messageTransmitterState] = await getProgramDerivedAddress({
-      programAddress: messageTransmitter,
-      seeds: [utf8.encode("message_transmitter")],
-    });
-    const [tokenMessengerState] = await getProgramDerivedAddress({
-      programAddress: tokenMessenger,
-      seeds: [utf8.encode("token_messenger")],
-    });
-    const [remoteTokenMessenger] = await getProgramDerivedAddress({
-      programAddress: tokenMessenger,
-      seeds: [
-        utf8.encode("remote_token_messenger"),
-        utf8.encode(String(params.destinationDomain)),
-      ],
-    });
-    const [tokenMinter] = await getProgramDerivedAddress({
-      programAddress: tokenMessenger,
-      seeds: [utf8.encode("token_minter")],
-    });
-    const [localToken] = await getProgramDerivedAddress({
-      programAddress: tokenMessenger,
-      seeds: [
-        utf8.encode("local_token"),
-        addressEncoder.encode(params.usdcMint),
-      ],
-    });
-    const [eventAuthority] = await getProgramDerivedAddress({
-      programAddress: tokenMessenger,
-      seeds: [utf8.encode("__event_authority")],
-    });
-    const [messageTransmitterEventAuthority] = await getProgramDerivedAddress({
-      programAddress: messageTransmitter,
-      seeds: [utf8.encode("__event_authority")],
-    });
-
-    const messageSentSigner = await generateKeyPairSigner();
+    // PDA derivation and keypair generation are independent local work.
+    const [
+      [senderAuthorityPda],
+      [denylistPda],
+      [messageTransmitterState],
+      [tokenMessengerState],
+      [remoteTokenMessenger],
+      [tokenMinter],
+      [localToken],
+      [eventAuthority],
+      [messageTransmitterEventAuthority],
+      messageSentSigner,
+    ] = await Promise.all([
+      getProgramDerivedAddress({
+        programAddress: tokenMessenger,
+        seeds: [utf8.encode("sender_authority")],
+      }),
+      getProgramDerivedAddress({
+        programAddress: tokenMessenger,
+        seeds: [
+          utf8.encode("denylist_account"),
+          addressEncoder.encode(params.ownerAddress),
+        ],
+      }),
+      getProgramDerivedAddress({
+        programAddress: messageTransmitter,
+        seeds: [utf8.encode("message_transmitter")],
+      }),
+      getProgramDerivedAddress({
+        programAddress: tokenMessenger,
+        seeds: [utf8.encode("token_messenger")],
+      }),
+      getProgramDerivedAddress({
+        programAddress: tokenMessenger,
+        seeds: [
+          utf8.encode("remote_token_messenger"),
+          utf8.encode(String(params.destinationDomain)),
+        ],
+      }),
+      getProgramDerivedAddress({
+        programAddress: tokenMessenger,
+        seeds: [utf8.encode("token_minter")],
+      }),
+      getProgramDerivedAddress({
+        programAddress: tokenMessenger,
+        seeds: [
+          utf8.encode("local_token"),
+          addressEncoder.encode(params.usdcMint),
+        ],
+      }),
+      getProgramDerivedAddress({
+        programAddress: tokenMessenger,
+        seeds: [utf8.encode("__event_authority")],
+      }),
+      getProgramDerivedAddress({
+        programAddress: messageTransmitter,
+        seeds: [utf8.encode("__event_authority")],
+      }),
+      generateKeyPairSigner(),
+    ]);
     const hook = this.forwardHookDataBytes;
 
     const amountBuffer = new Uint8Array(8);

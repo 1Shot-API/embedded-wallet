@@ -72,12 +72,12 @@ export class SolanaBridgeService implements ISolanaBridgeService {
   }
 
   async quote(params: ISolanaCctpQuoteParams): Promise<ISolanaCctpBridgeQuote> {
-    const { dest, sourceUsdc, sourceRoute, destRoute } =
-      await this.requireRoute(params.sourceChainId, params.destChainId);
-
     if (params.amountAtoms <= 0n) {
       throw new Error("Bridge amount must be greater than zero");
     }
+
+    const { dest, sourceUsdc, sourceRoute, destRoute } =
+      await this.requireRoute(params.sourceChainId, params.destChainId);
 
     const fees = await this.fetchBurnFees(
       sourceRoute.irisBaseUrl,
@@ -121,6 +121,8 @@ export class SolanaBridgeService implements ISolanaBridgeService {
       quote.amountAtoms,
     );
 
+    // Only acquire the signer once the quote and fees are validated.
+    // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
     const signer = await this.owsProvider.getSigner();
     const kitSigner = await toKitPartialSigner(signer, {
       accountAddress: quote.owner,
@@ -134,6 +136,8 @@ export class SolanaBridgeService implements ISolanaBridgeService {
       fees,
     );
 
+    // Fetch the blockhash last: it expires, so keep it as fresh as possible.
+    // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
     const { blockhash, lastValidBlockHeight } =
       await this.solanaRpc.getLatestBlockhash(quote.sourceChainId);
 

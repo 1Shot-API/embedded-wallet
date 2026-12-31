@@ -67,13 +67,13 @@ export class BridgeService implements IBridgeService {
   }
 
   async quote(params: ICctpQuoteParams): Promise<ICctpBridgeQuote> {
-    const { dest, sourceUsdc, sourceRoute, destRoute } =
-      await this.requireRoute(params.sourceChainId, params.destChainId);
-    const usdcAddress = sourceUsdc.address as EVMContractAddress;
-
     if (params.amountAtoms <= 0n) {
       throw new Error("Bridge amount must be greater than zero");
     }
+
+    const { dest, sourceUsdc, sourceRoute, destRoute } =
+      await this.requireRoute(params.sourceChainId, params.destChainId);
+    const usdcAddress = sourceUsdc.address as EVMContractAddress;
 
     let mintRecipientBytes32 = params.mintRecipientBytes32;
     let solanaHookData: HexString | undefined;

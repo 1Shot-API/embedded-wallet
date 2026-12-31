@@ -81,18 +81,23 @@ export function registerRequestCancelDelegationsRpc(
       }> => {
         const storedList: IStoredDelegation[] = [];
         const missing: HexString[] = [];
-        for (const raw of permissionContexts) {
-          const permissionContext = HexString(String(raw) as `0x${string}`);
-          const stored =
-            await options.delegationService.findByPermissionContext(
+        const contexts = permissionContexts.map((raw) =>
+          HexString(String(raw) as `0x${string}`),
+        );
+        const found = await Promise.all(
+          contexts.map((permissionContext) =>
+            options.delegationService.findByPermissionContext(
               permissionContext,
-            );
-          if (!stored) {
-            missing.push(permissionContext);
-            continue;
+            ),
+          ),
+        );
+        found.forEach((stored, index) => {
+          if (stored) {
+            storedList.push(stored);
+          } else {
+            missing.push(contexts[index]!);
           }
-          storedList.push(stored);
-        }
+        });
         return { storedList, missing };
       };
 
@@ -149,6 +154,8 @@ export function registerRequestCancelDelegationsRpc(
         }),
       );
 
+      // Only open the wallet display once the request has been resolved.
+      // react-doctor-disable-next-line react-doctor/server-sequential-independent-await
       const display = await wallet.requestDisplay();
       try {
         const transactionHashes = await options.ask<
