@@ -1,16 +1,11 @@
 import type { IExecutionPermissionRequest } from "@1shotapi/ows-types";
 import { formatUnits, getAddress } from "viem";
 
-import { FUNCTION_CALL } from "../../../lib/interfaces/business/IDelegationService";
 import { useStyle } from "../../../style/StyleProvider";
 import { ConsentSummaryRow } from "../../ConsentSummaryRow";
 import { PermissionGrantTermsCard } from "../PermissionGrantConsentLayout";
 
-import {
-  buildKitScopePermissionGrantResult,
-  isKitScopePermissionGrantValid,
-  readBigIntFromPermissionData,
-} from "./kitScopeTermsShared";
+import { readBigIntFromPermissionData } from "./kitScopeTermsShared";
 
 function formatAddressList(raw: unknown): string {
   if (!Array.isArray(raw) || raw.length === 0) return "—";
@@ -49,18 +44,6 @@ function formatPinnedParameters(data: Record<string, unknown>): string {
     return allowed.map(formatAllowedCalldataRow).join("; ");
   }
   return formatExactCalldata(data.exactCalldata) ?? "—";
-}
-
-export function isFunctionCallPermissionValid(
-  executionRequest: IExecutionPermissionRequest,
-): boolean {
-  return isKitScopePermissionGrantValid(FUNCTION_CALL, executionRequest);
-}
-
-export function buildFunctionCallGrantResult(
-  executionRequest: IExecutionPermissionRequest,
-) {
-  return buildKitScopePermissionGrantResult(FUNCTION_CALL, executionRequest);
 }
 
 export function FunctionCallPermissionTerms({

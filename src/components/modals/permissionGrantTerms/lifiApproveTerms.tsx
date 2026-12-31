@@ -2,10 +2,7 @@ import { type IExecutionPermissionRequest } from "@1shotapi/ows-types";
 import { useMemo } from "react";
 
 import { parseLiFiApproveData } from "../../../lib/implementations/business/DelegationService";
-import { LIFI_SWAP_APPROVE } from "../../../lib/interfaces/business/IDelegationService";
-import { readHostMemoOrJustification } from "../../../lib/utils/delegationDisplay";
 import { useStyle } from "../../../style/StyleProvider";
-import type { IGrantExecutionPermissionResult } from "../../../wallet/modalTypes";
 import { useWallet } from "../../../wallet/WalletProvider";
 import { ConsentSummaryRow } from "../../ConsentSummaryRow";
 import { SafeAssetImage } from "../../SafeAssetImage";
@@ -13,34 +10,6 @@ import { PermissionGrantTermsCard } from "../PermissionGrantConsentLayout";
 
 import { ExplorerAddressLink } from "./ExplorerAddressLink";
 import { useErc20TokenDisplay } from "./kitScopeTermsShared";
-
-export function isLiFiApprovePermissionValid(
-  executionRequest: IExecutionPermissionRequest,
-): boolean {
-  try {
-    parseLiFiApproveData(executionRequest.permission.data);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function buildLiFiApproveGrantResult(
-  executionRequest: IExecutionPermissionRequest,
-): IGrantExecutionPermissionResult {
-  const permissionData = executionRequest.permission.data as Record<
-    string,
-    unknown
-  >;
-  return {
-    permission: {
-      type: LIFI_SWAP_APPROVE,
-      isAdjustmentAllowed: executionRequest.permission.isAdjustmentAllowed,
-      data: permissionData,
-    },
-    memo: readHostMemoOrJustification(permissionData),
-  };
-}
 
 export function LiFiApprovePermissionTerms({
   executionRequest,

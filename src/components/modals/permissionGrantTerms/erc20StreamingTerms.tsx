@@ -1,33 +1,18 @@
 import type { IExecutionPermissionRequest } from "@1shotapi/ows-types";
 import { useMemo } from "react";
 
-import { ERC20_STREAMING } from "../../../lib/interfaces/business/IDelegationService";
 import { useStyle } from "../../../style/StyleProvider";
 import { ConsentSummaryRow } from "../../ConsentSummaryRow";
 import { SafeAssetImage } from "../../SafeAssetImage";
 import { PermissionGrantTermsCard } from "../PermissionGrantConsentLayout";
 
 import {
-  buildKitScopePermissionGrantResult,
   formatBigIntAmountDisplay,
   formatStreamDurationSeconds,
-  isKitScopePermissionGrantValid,
   readBigIntFromPermissionData,
   readTokenAddressFromData,
   useErc20TokenDisplay,
 } from "./kitScopeTermsShared";
-
-export function isErc20StreamingPermissionValid(
-  executionRequest: IExecutionPermissionRequest,
-): boolean {
-  return isKitScopePermissionGrantValid(ERC20_STREAMING, executionRequest);
-}
-
-export function buildErc20StreamingGrantResult(
-  executionRequest: IExecutionPermissionRequest,
-) {
-  return buildKitScopePermissionGrantResult(ERC20_STREAMING, executionRequest);
-}
 
 export function Erc20StreamingPermissionTerms({
   executionRequest,

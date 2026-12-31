@@ -7,7 +7,7 @@ import {
   type IExecutionPermissionRequest,
 } from "@1shotapi/ows-types";
 
-import { isPermissionGrantItemValid } from "@/components/modals/permissionGrantTerms/index.tsx";
+import { PermissionGrantRules } from "@/components/modals/permissionGrantTerms/PermissionGrantRules.ts";
 import { CHAINLINK_PRICE_RULE } from "@/lib/implementations/business/utils/ChainlinkPriceRuleUtils.ts";
 import {
   ERC20_TOKEN_PERIODIC,
@@ -111,10 +111,10 @@ function lifiSwapRequest(
   };
 }
 
-describe("isPermissionGrantItemValid host rules", () => {
+describe("PermissionGrantRules.isItemValid host rules", () => {
   it("rejects bad chainlink-price-rule for erc20-token-periodic", () => {
     assert.equal(
-      isPermissionGrantItemValid(
+      PermissionGrantRules.isItemValid(
         "grantExecutionPermission",
         erc20PeriodicRequest([badChainlink]),
         50,
@@ -125,7 +125,7 @@ describe("isPermissionGrantItemValid host rules", () => {
 
   it("accepts good chainlink-price-rule for erc20-token-periodic", () => {
     assert.equal(
-      isPermissionGrantItemValid(
+      PermissionGrantRules.isItemValid(
         "grantExecutionPermission",
         erc20PeriodicRequest([goodChainlink]),
         50,
@@ -136,7 +136,7 @@ describe("isPermissionGrantItemValid host rules", () => {
 
   it("rejects bad chainlink-price-rule for function-call", () => {
     assert.equal(
-      isPermissionGrantItemValid(
+      PermissionGrantRules.isItemValid(
         "grantFunctionCallPermission",
         functionCallRequest([badChainlink]),
         50,
@@ -147,7 +147,7 @@ describe("isPermissionGrantItemValid host rules", () => {
 
   it("accepts good chainlink-price-rule for function-call", () => {
     assert.equal(
-      isPermissionGrantItemValid(
+      PermissionGrantRules.isItemValid(
         "grantFunctionCallPermission",
         functionCallRequest([goodChainlink]),
         50,
@@ -158,7 +158,7 @@ describe("isPermissionGrantItemValid host rules", () => {
 
   it("rejects bad chainlink-price-rule for lifi-swap-periodic", () => {
     assert.equal(
-      isPermissionGrantItemValid(
+      PermissionGrantRules.isItemValid(
         "grantLiFiSwapPermission",
         lifiSwapRequest([badChainlink]),
         50,
@@ -169,7 +169,7 @@ describe("isPermissionGrantItemValid host rules", () => {
 
   it("accepts good chainlink-price-rule for lifi-swap-periodic", () => {
     assert.equal(
-      isPermissionGrantItemValid(
+      PermissionGrantRules.isItemValid(
         "grantLiFiSwapPermission",
         lifiSwapRequest([goodChainlink]),
         50,
@@ -180,7 +180,7 @@ describe("isPermissionGrantItemValid host rules", () => {
 
   it("accepts scope-valid requests with no rules", () => {
     assert.equal(
-      isPermissionGrantItemValid(
+      PermissionGrantRules.isItemValid(
         "grantExecutionPermission",
         erc20PeriodicRequest(),
         50,
@@ -188,7 +188,7 @@ describe("isPermissionGrantItemValid host rules", () => {
       true,
     );
     assert.equal(
-      isPermissionGrantItemValid(
+      PermissionGrantRules.isItemValid(
         "grantFunctionCallPermission",
         functionCallRequest(),
         50,

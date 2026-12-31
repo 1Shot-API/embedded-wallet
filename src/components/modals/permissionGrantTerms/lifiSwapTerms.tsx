@@ -6,18 +6,15 @@ import { useMemo } from "react";
 import { formatUnits } from "viem";
 
 import { parseLiFiSwapData } from "../../../lib/implementations/business/DelegationService";
-import { LIFI_SWAP_PERIODIC } from "../../../lib/interfaces/business/IDelegationService";
 import {
   formatSlippageBpsLabel,
   formatUnixSecondsLabel,
   humanizePeriodDuration,
-  readHostMemoOrJustification,
   readPermissionStartText,
   resolvePermissionEndUnixSeconds,
   truncateMiddle,
 } from "../../../lib/utils/delegationDisplay";
 import { useStyle } from "../../../style/StyleProvider";
-import type { IGrantExecutionPermissionResult } from "../../../wallet/modalTypes";
 import { useWallet } from "../../../wallet/WalletProvider";
 import { ConsentSummaryRow } from "../../ConsentSummaryRow";
 import { SafeAssetImage } from "../../SafeAssetImage";
@@ -33,35 +30,6 @@ function readString(data: Record<string, unknown>, ...keys: string[]): string {
     if (typeof raw === "number" && Number.isFinite(raw)) return String(raw);
   }
   return "";
-}
-
-export function isLiFiSwapPermissionValid(
-  executionRequest: IExecutionPermissionRequest,
-  defaultSlippageBps: number,
-): boolean {
-  try {
-    parseLiFiSwapData(executionRequest.permission.data, defaultSlippageBps);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function buildLiFiSwapGrantResult(
-  executionRequest: IExecutionPermissionRequest,
-): IGrantExecutionPermissionResult {
-  const permissionData = executionRequest.permission.data as Record<
-    string,
-    unknown
-  >;
-  return {
-    permission: {
-      type: LIFI_SWAP_PERIODIC,
-      isAdjustmentAllowed: executionRequest.permission.isAdjustmentAllowed,
-      data: permissionData,
-    },
-    memo: readHostMemoOrJustification(permissionData),
-  };
 }
 
 export function LiFiSwapPermissionTerms({

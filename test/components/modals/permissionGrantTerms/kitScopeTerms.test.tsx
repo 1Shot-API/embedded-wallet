@@ -29,12 +29,14 @@ await mock.module(walletProvider, {
   },
 });
 
-const { Erc20TransferPermissionTerms, isErc20TransferPermissionValid } =
+const { Erc20TransferPermissionTerms } =
   await import("@/components/modals/permissionGrantTerms/erc20TransferTerms.tsx");
-const { FunctionCallPermissionTerms, isFunctionCallPermissionValid } =
+const { FunctionCallPermissionTerms } =
   await import("@/components/modals/permissionGrantTerms/functionCallTerms.tsx");
-const { OwnershipTransferPermissionTerms, isOwnershipTransferPermissionValid } =
+const { OwnershipTransferPermissionTerms } =
   await import("@/components/modals/permissionGrantTerms/ownershipTransferTerms.tsx");
+const { PermissionGrantRules } =
+  await import("@/components/modals/permissionGrantTerms/PermissionGrantRules.ts");
 const token = "0x" + "a".repeat(40);
 const target = "0x" + "b".repeat(40);
 const contract = "0x" + "c".repeat(40);
@@ -113,61 +115,70 @@ describe("kit scope permission terms", () => {
 });
 
 describe("kit scope permission validation", () => {
-  it("isErc20TransferPermissionValid accepts valid payload", () => {
+  it("Erc20Transfer grant accepts valid payload", () => {
     assert.equal(
-      isErc20TransferPermissionValid(
+      PermissionGrantRules.isItemValid(
+        "grantErc20TransferPermission",
         baseRequest({
           type: ERC20_TRANSFER_AMOUNT,
           isAdjustmentAllowed: false,
           data: { tokenAddress: token, maxAmount: "1" },
         }),
+        50,
       ),
       true,
     );
   });
 
-  it("isErc20TransferPermissionValid rejects missing token", () => {
+  it("Erc20Transfer grant rejects missing token", () => {
     assert.equal(
-      isErc20TransferPermissionValid(
+      PermissionGrantRules.isItemValid(
+        "grantErc20TransferPermission",
         baseRequest({
           type: ERC20_TRANSFER_AMOUNT,
           isAdjustmentAllowed: false,
           data: { maxAmount: "1" },
         }),
+        50,
       ),
       false,
     );
   });
 
-  it("isOwnershipTransferPermissionValid accepts contract-only payload", () => {
+  it("OwnershipTransfer grant accepts contract-only payload", () => {
     assert.equal(
-      isOwnershipTransferPermissionValid(
+      PermissionGrantRules.isItemValid(
+        "grantOwnershipTransferPermission",
         baseRequest({
           type: OWNERSHIP_TRANSFER,
           isAdjustmentAllowed: false,
           data: { contractAddress: contract },
         }),
+        50,
       ),
       true,
     );
   });
 
-  it("isOwnershipTransferPermissionValid rejects empty data", () => {
+  it("OwnershipTransfer grant rejects empty data", () => {
     assert.equal(
-      isOwnershipTransferPermissionValid(
+      PermissionGrantRules.isItemValid(
+        "grantOwnershipTransferPermission",
         baseRequest({
           type: OWNERSHIP_TRANSFER,
           isAdjustmentAllowed: false,
           data: {},
         }),
+        50,
       ),
       false,
     );
   });
 
-  it("isFunctionCallPermissionValid accepts valid function-call payload", () => {
+  it("FunctionCall grant accepts valid function-call payload", () => {
     assert.equal(
-      isFunctionCallPermissionValid(
+      PermissionGrantRules.isItemValid(
+        "grantFunctionCallPermission",
         baseRequest({
           type: FUNCTION_CALL,
           isAdjustmentAllowed: false,
@@ -177,14 +188,16 @@ describe("kit scope permission validation", () => {
             maxValue: "0",
           },
         }),
+        50,
       ),
       true,
     );
   });
 
-  it("isFunctionCallPermissionValid rejects empty selectors", () => {
+  it("FunctionCall grant rejects empty selectors", () => {
     assert.equal(
-      isFunctionCallPermissionValid(
+      PermissionGrantRules.isItemValid(
+        "grantFunctionCallPermission",
         baseRequest({
           type: FUNCTION_CALL,
           isAdjustmentAllowed: false,
@@ -194,6 +207,7 @@ describe("kit scope permission validation", () => {
             maxValue: "0",
           },
         }),
+        50,
       ),
       false,
     );

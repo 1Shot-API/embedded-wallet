@@ -1,73 +1,19 @@
 import type { IExecutionPermissionRequest } from "@1shotapi/ows-types";
 
-import {
-  LIFI_SWAP_APPROVE,
-  LIFI_SWAP_PERIODIC,
-  ERC20_TOKEN_PERIODIC,
-} from "../../../lib/interfaces/business/IDelegationService";
-import type {
-  GrantPermissionModalKind,
-  IGrantExecutionPermissionResult,
-} from "../../../wallet/modalTypes";
-import { useWallet } from "../../../wallet/WalletProvider";
+import type { GrantPermissionModalKind } from "../../../wallet/modalTypes";
 
 import { AppendedCaveatTerms } from "./appendedCaveatTerms";
-import { isAppendedCaveatValid } from "./appendedCaveatUtils";
-import {
-  buildErc20PeriodicGrantResult,
-  Erc20PeriodicPermissionTerms,
-  isErc20PeriodicPermissionValid,
-} from "./erc20PeriodicTerms";
-import {
-  buildErc20StreamingGrantResult,
-  Erc20StreamingPermissionTerms,
-  isErc20StreamingPermissionValid,
-} from "./erc20StreamingTerms";
-import {
-  buildErc20TransferGrantResult,
-  Erc20TransferPermissionTerms,
-  isErc20TransferPermissionValid,
-} from "./erc20TransferTerms";
-import {
-  buildErc721TransferGrantResult,
-  Erc721TransferPermissionTerms,
-  isErc721TransferPermissionValid,
-} from "./erc721TransferTerms";
-import {
-  buildFunctionCallGrantResult,
-  FunctionCallPermissionTerms,
-  isFunctionCallPermissionValid,
-} from "./functionCallTerms";
-import {
-  buildLiFiApproveGrantResult,
-  isLiFiApprovePermissionValid,
-  LiFiApprovePermissionTerms,
-} from "./lifiApproveTerms";
-import {
-  buildLiFiSwapGrantResult,
-  isLiFiSwapPermissionValid,
-  LiFiSwapPermissionTerms,
-} from "./lifiSwapTerms";
-import {
-  buildNativePeriodTransferGrantResult,
-  isNativePeriodTransferPermissionValid,
-  NativePeriodTransferPermissionTerms,
-} from "./nativePeriodTransferTerms";
-import {
-  buildNativeStreamingGrantResult,
-  isNativeStreamingPermissionValid,
-  NativeStreamingPermissionTerms,
-} from "./nativeStreamingTerms";
-import {
-  buildNativeTransferGrantResult,
-  isNativeTransferPermissionValid,
-  NativeTransferPermissionTerms,
-} from "./nativeTransferTerms";
-import {
-  buildOwnershipTransferGrantResult,
-  isOwnershipTransferPermissionValid,
-  OwnershipTransferPermissionTerms,
-} from "./ownershipTransferTerms";
+import { Erc20PeriodicPermissionTerms } from "./erc20PeriodicTerms";
+import { Erc20StreamingPermissionTerms } from "./erc20StreamingTerms";
+import { Erc20TransferPermissionTerms } from "./erc20TransferTerms";
+import { Erc721TransferPermissionTerms } from "./erc721TransferTerms";
+import { FunctionCallPermissionTerms } from "./functionCallTerms";
+import { LiFiApprovePermissionTerms } from "./lifiApproveTerms";
+import { LiFiSwapPermissionTerms } from "./lifiSwapTerms";
+import { NativePeriodTransferPermissionTerms } from "./nativePeriodTransferTerms";
+import { NativeStreamingPermissionTerms } from "./nativeStreamingTerms";
+import { NativeTransferPermissionTerms } from "./nativeTransferTerms";
+import { OwnershipTransferPermissionTerms } from "./ownershipTransferTerms";
 
 function renderScopeTerms(
   grantKind: GrantPermissionModalKind,
@@ -144,113 +90,5 @@ export function PermissionGrantTermsSection({
         />
       ))}
     </>
-  );
-}
-
-export function isPermissionGrantItemValid(
-  grantKind: GrantPermissionModalKind,
-  executionRequest: IExecutionPermissionRequest,
-  defaultSlippageBps: number,
-): boolean {
-  const permissionType = executionRequest.permission.type;
-  let scopeValid: boolean;
-  switch (grantKind) {
-    case "grantExecutionPermission":
-      scopeValid =
-        permissionType === ERC20_TOKEN_PERIODIC &&
-        isErc20PeriodicPermissionValid(executionRequest);
-      break;
-    case "grantErc20TransferPermission":
-      scopeValid = isErc20TransferPermissionValid(executionRequest);
-      break;
-    case "grantErc20StreamingPermission":
-      scopeValid = isErc20StreamingPermissionValid(executionRequest);
-      break;
-    case "grantNativeTransferPermission":
-      scopeValid = isNativeTransferPermissionValid(executionRequest);
-      break;
-    case "grantNativeStreamingPermission":
-      scopeValid = isNativeStreamingPermissionValid(executionRequest);
-      break;
-    case "grantNativePeriodTransferPermission":
-      scopeValid = isNativePeriodTransferPermissionValid(executionRequest);
-      break;
-    case "grantErc721TransferPermission":
-      scopeValid = isErc721TransferPermissionValid(executionRequest);
-      break;
-    case "grantOwnershipTransferPermission":
-      scopeValid = isOwnershipTransferPermissionValid(executionRequest);
-      break;
-    case "grantFunctionCallPermission":
-      scopeValid = isFunctionCallPermissionValid(executionRequest);
-      break;
-    case "grantLiFiSwapPermission":
-      scopeValid =
-        permissionType === LIFI_SWAP_PERIODIC &&
-        isLiFiSwapPermissionValid(executionRequest, defaultSlippageBps);
-      break;
-    case "grantLiFiApprovePermission":
-      scopeValid =
-        permissionType === LIFI_SWAP_APPROVE &&
-        isLiFiApprovePermissionValid(executionRequest);
-      break;
-    default: {
-      const _exhaustive: never = grantKind;
-      return _exhaustive;
-    }
-  }
-  // Host rules[] are validated identically for every permission type.
-  return (
-    scopeValid && (executionRequest.rules ?? []).every(isAppendedCaveatValid)
-  );
-}
-
-export function buildPermissionGrantResult(
-  grantKind: GrantPermissionModalKind,
-  executionRequest: IExecutionPermissionRequest,
-): IGrantExecutionPermissionResult {
-  switch (grantKind) {
-    case "grantExecutionPermission":
-      return buildErc20PeriodicGrantResult(executionRequest);
-    case "grantErc20TransferPermission":
-      return buildErc20TransferGrantResult(executionRequest);
-    case "grantErc20StreamingPermission":
-      return buildErc20StreamingGrantResult(executionRequest);
-    case "grantNativeTransferPermission":
-      return buildNativeTransferGrantResult(executionRequest);
-    case "grantNativeStreamingPermission":
-      return buildNativeStreamingGrantResult(executionRequest);
-    case "grantNativePeriodTransferPermission":
-      return buildNativePeriodTransferGrantResult(executionRequest);
-    case "grantErc721TransferPermission":
-      return buildErc721TransferGrantResult(executionRequest);
-    case "grantOwnershipTransferPermission":
-      return buildOwnershipTransferGrantResult(executionRequest);
-    case "grantFunctionCallPermission":
-      return buildFunctionCallGrantResult(executionRequest);
-    case "grantLiFiSwapPermission":
-      return buildLiFiSwapGrantResult(executionRequest);
-    case "grantLiFiApprovePermission":
-      return buildLiFiApproveGrantResult(executionRequest);
-    default: {
-      const _exhaustive: never = grantKind;
-      return _exhaustive;
-    }
-  }
-}
-
-export function usePermissionBatchAllValid(
-  items: ReadonlyArray<{
-    grantKind: GrantPermissionModalKind;
-    request: IExecutionPermissionRequest;
-  }>,
-): boolean {
-  const { liFiUtils } = useWallet();
-  return items.every((item) =>
-    isPermissionGrantItemValid(
-      item.grantKind,
-      item.request,
-      liFiUtils.defaultSlippageBps,
-    ),
   );
 }

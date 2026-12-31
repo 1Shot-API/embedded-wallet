@@ -5,51 +5,17 @@ import {
 import { useEffect, useState } from "react";
 import { formatUnits, getAddress } from "viem";
 
-import { validateKitScopeRequest } from "../../../lib/implementations/business/kitScopePermissions";
-import type { ExecutionPermissionType } from "../../../lib/interfaces/business/IDelegationService";
 import { EAssetType } from "../../../lib/types/enum/EAssetType";
 import {
   formatUnixSecondsLabel,
   humanizePeriodDuration,
   humanizeStreamDuration,
   parsePeriodDurationSeconds,
-  readHostMemoOrJustification,
   readPermissionPeriodDurationText,
   readPermissionStartText,
 } from "../../../lib/utils/delegationDisplay";
 import { resolveAssetIconUrl } from "../../../lib/utils/tokenIcons";
-import type { IGrantExecutionPermissionResult } from "../../../wallet/modalTypes";
 import { useWallet } from "../../../wallet/WalletProvider";
-
-import { isAppendedCaveatValid } from "./appendedCaveatUtils";
-
-export function isKitScopePermissionGrantValid(
-  permissionType: string,
-  executionRequest: IExecutionPermissionRequest,
-): boolean {
-  const data = executionRequest.permission.data as Record<string, unknown>;
-  if (!validateKitScopeRequest(permissionType, data)) return false;
-  const appendedCaveats = executionRequest.rules ?? [];
-  return appendedCaveats.every((caveat) => isAppendedCaveatValid(caveat));
-}
-
-export function buildKitScopePermissionGrantResult(
-  permissionType: ExecutionPermissionType,
-  executionRequest: IExecutionPermissionRequest,
-): IGrantExecutionPermissionResult {
-  const permissionData = executionRequest.permission.data as Record<
-    string,
-    unknown
-  >;
-  return {
-    permission: {
-      type: permissionType,
-      isAdjustmentAllowed: executionRequest.permission.isAdjustmentAllowed,
-      data: permissionData,
-    },
-    memo: readHostMemoOrJustification(permissionData),
-  };
-}
 
 export function readTokenAddressFromData(
   data: Record<string, unknown>,

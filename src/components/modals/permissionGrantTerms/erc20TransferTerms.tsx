@@ -1,38 +1,17 @@
 import type { IExecutionPermissionRequest } from "@1shotapi/ows-types";
 import { useMemo } from "react";
 
-import { ERC20_TRANSFER_AMOUNT } from "../../../lib/interfaces/business/IDelegationService";
 import { useStyle } from "../../../style/StyleProvider";
 import { ConsentSummaryRow } from "../../ConsentSummaryRow";
 import { SafeAssetImage } from "../../SafeAssetImage";
 import { PermissionGrantTermsCard } from "../PermissionGrantConsentLayout";
 
 import {
-  buildKitScopePermissionGrantResult,
   formatBigIntAmountDisplay,
-  isKitScopePermissionGrantValid,
   readBigIntFromPermissionData,
   readTokenAddressFromData,
   useErc20TokenDisplay,
 } from "./kitScopeTermsShared";
-
-export function isErc20TransferPermissionValid(
-  executionRequest: IExecutionPermissionRequest,
-): boolean {
-  return isKitScopePermissionGrantValid(
-    ERC20_TRANSFER_AMOUNT,
-    executionRequest,
-  );
-}
-
-export function buildErc20TransferGrantResult(
-  executionRequest: IExecutionPermissionRequest,
-) {
-  return buildKitScopePermissionGrantResult(
-    ERC20_TRANSFER_AMOUNT,
-    executionRequest,
-  );
-}
 
 export function Erc20TransferPermissionTerms({
   executionRequest,

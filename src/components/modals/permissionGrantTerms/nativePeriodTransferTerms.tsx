@@ -1,37 +1,16 @@
 import type { IExecutionPermissionRequest } from "@1shotapi/ows-types";
 import { useMemo } from "react";
 
-import { NATIVE_PERIOD_TRANSFER } from "../../../lib/interfaces/business/IDelegationService";
 import { readPermissionAmountAtoms } from "../../../lib/utils/delegationDisplay";
 import { useStyle } from "../../../style/StyleProvider";
 import { ConsentSummaryRow } from "../../ConsentSummaryRow";
 import { PermissionGrantTermsCard } from "../PermissionGrantConsentLayout";
 
 import {
-  buildKitScopePermissionGrantResult,
   formatBigIntAmountDisplay,
   formatPeriodWindow,
   formatStartRow,
-  isKitScopePermissionGrantValid,
 } from "./kitScopeTermsShared";
-
-export function isNativePeriodTransferPermissionValid(
-  executionRequest: IExecutionPermissionRequest,
-): boolean {
-  return isKitScopePermissionGrantValid(
-    NATIVE_PERIOD_TRANSFER,
-    executionRequest,
-  );
-}
-
-export function buildNativePeriodTransferGrantResult(
-  executionRequest: IExecutionPermissionRequest,
-) {
-  return buildKitScopePermissionGrantResult(
-    NATIVE_PERIOD_TRANSFER,
-    executionRequest,
-  );
-}
 
 export function NativePeriodTransferPermissionTerms({
   executionRequest,
