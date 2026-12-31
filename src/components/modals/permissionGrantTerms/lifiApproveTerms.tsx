@@ -1,9 +1,7 @@
 import { type IExecutionPermissionRequest } from "@1shotapi/ows-types";
 import { useEffect, useMemo, useState } from "react";
 
-import {
-  parseLiFiApproveData,
-} from "../../../lib/implementations/business/DelegationService";
+import { parseLiFiApproveData } from "../../../lib/implementations/business/DelegationService";
 import { LIFI_SWAP_APPROVE } from "../../../lib/interfaces/business/IDelegationService";
 import { EAssetType } from "../../../lib/types/enum/EAssetType";
 import { readHostMemoOrJustification } from "../../../lib/utils/delegationDisplay";
@@ -31,7 +29,10 @@ export function isLiFiApprovePermissionValid(
 export function buildLiFiApproveGrantResult(
   executionRequest: IExecutionPermissionRequest,
 ): IGrantExecutionPermissionResult {
-  const permissionData = executionRequest.permission.data as Record<string, unknown>;
+  const permissionData = executionRequest.permission.data as Record<
+    string,
+    unknown
+  >;
   return {
     permission: {
       type: LIFI_SWAP_APPROVE,
@@ -49,7 +50,10 @@ export function LiFiApprovePermissionTerms({
 }) {
   const copy = useStyle().style.copy.grantLiFiApprovePermission;
   const { listTrackedAssets, resolveChain, getKnownAsset } = useWallet();
-  const permissionData = executionRequest.permission.data as Record<string, unknown>;
+  const permissionData = executionRequest.permission.data as Record<
+    string,
+    unknown
+  >;
 
   const parsedApprove = useMemo(() => {
     try {
@@ -82,12 +86,7 @@ export function LiFiApprovePermissionTerms({
       if (tracked) {
         setTokenSymbol(tracked.symbol);
         setTokenIconUrl(
-          resolveAssetIconUrl(
-            chainId,
-            token,
-            tracked.symbol,
-            tracked.iconUrl,
-          ),
+          resolveAssetIconUrl(chainId, token, tracked.symbol, tracked.iconUrl),
         );
         return;
       }
@@ -97,12 +96,7 @@ export function LiFiApprovePermissionTerms({
         if (known) {
           setTokenSymbol(known.symbol);
           setTokenIconUrl(
-            resolveAssetIconUrl(
-              chainId,
-              token,
-              known.symbol,
-              known.iconUrl,
-            ),
+            resolveAssetIconUrl(chainId, token, known.symbol, known.iconUrl),
           );
         } else {
           setTokenIconUrl(undefined);

@@ -125,10 +125,7 @@ export interface ICCTPUtils {
     networkType: EChainNetworkType,
   ): ICctpContracts;
 
-  computeBurnFees(
-    amountAtoms: bigint,
-    fee: IIrisForwardingFee,
-  ): ICctpBurnFees;
+  computeBurnFees(amountAtoms: bigint, fee: IIrisForwardingFee): ICctpBurnFees;
 
   pickFeeForThreshold(
     fees: readonly IIrisForwardingFee[],

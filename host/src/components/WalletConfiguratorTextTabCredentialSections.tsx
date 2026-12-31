@@ -86,19 +86,25 @@ export function WalletConfiguratorTextTabCredentialSections({
             id="credential-presentation-credential-detail"
             label="Credential detail"
             value={form.credentialPresentationCredentialDetail}
-            onChange={(value) => patch("credentialPresentationCredentialDetail", value)}
+            onChange={(value) =>
+              patch("credentialPresentationCredentialDetail", value)
+            }
           />
           <TextField
             id="credential-presentation-claims-heading"
             label="Claims heading"
             value={form.credentialPresentationClaimsHeading}
-            onChange={(value) => patch("credentialPresentationClaimsHeading", value)}
+            onChange={(value) =>
+              patch("credentialPresentationClaimsHeading", value)
+            }
           />
           <BodyField
             id="credential-presentation-passkey-note"
             label="Passkey note"
             value={form.credentialPresentationPasskeyNote}
-            onChange={(value) => patch("credentialPresentationPasskeyNote", value)}
+            onChange={(value) =>
+              patch("credentialPresentationPasskeyNote", value)
+            }
           />
         </AccordionContent>
       </AccordionItem>

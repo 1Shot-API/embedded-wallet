@@ -4,7 +4,6 @@ import defaultLogoUrl from "../assets/1Shot-Icon-New.svg";
 
 import { SafeAssetImage } from "./SafeAssetImage";
 
-
 export interface IBrandLogoProps {
   /** Host `configure` logo URL; falls back to the bundled 1Shot icon. */
   logoUrl?: string;
@@ -12,11 +11,7 @@ export interface IBrandLogoProps {
   alt?: string;
 }
 
-export function BrandLogo({
-  logoUrl,
-  className,
-  alt = "",
-}: IBrandLogoProps) {
+export function BrandLogo({ logoUrl, className, alt = "" }: IBrandLogoProps) {
   const imageClassName = cn("shrink-0 object-contain", className);
 
   return (
@@ -25,11 +20,7 @@ export function BrandLogo({
       alt={alt}
       className={imageClassName}
       fallback={
-        <img
-          src={defaultLogoUrl}
-          alt={alt}
-          className={imageClassName}
-        />
+        <img src={defaultLogoUrl} alt={alt} className={imageClassName} />
       }
     />
   );

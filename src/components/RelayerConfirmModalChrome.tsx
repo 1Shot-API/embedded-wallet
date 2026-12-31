@@ -42,7 +42,9 @@ export function RelayerConfirmModalChrome({
         }}
       />
       {submit.error ? (
-        <p className="text-destructive mt-3 m-0 text-[0.9rem]">{submit.error}</p>
+        <p className="text-destructive mt-3 m-0 text-[0.9rem]">
+          {submit.error}
+        </p>
       ) : null}
     </>
   );

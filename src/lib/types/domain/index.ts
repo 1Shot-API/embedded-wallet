@@ -1,11 +1,7 @@
 export { AssetActivity, type ActivityAccountAddress } from "./AssetActivity";
 export type { IRelayerPayment } from "./RelayerPayment";
 export { BitcoinUtxo } from "./BitcoinUtxo";
-export {
-  KnownAsset,
-  isEvmKnownAsset,
-  isSolanaKnownAsset,
-} from "./KnownAsset";
+export { KnownAsset, isEvmKnownAsset, isSolanaKnownAsset } from "./KnownAsset";
 export type {
   EVMKnownAsset,
   KnownAssetAddress,

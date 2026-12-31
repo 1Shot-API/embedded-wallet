@@ -36,7 +36,10 @@ import {
 } from "../../../../storage";
 import { styleController } from "../../../../style/styleController";
 import { withCeremonyUiReason } from "../../../../wallet/ceremonyUiOverrideStore";
-import { withCoalescedSignDigest ,type  CoalesceSignDigestOptions } from "../../../../wallet/withCoalescedSignDigest";
+import {
+  withCoalescedSignDigest,
+  type CoalesceSignDigestOptions,
+} from "../../../../wallet/withCoalescedSignDigest";
 import { sameEvmChainId } from "../../../eip5792/receipt";
 import type {
   IPaymentQuote,
@@ -81,8 +84,9 @@ import { shouldHideDisplayOnRelayerError } from "../../../utils/isSignCeremonyDe
 // Ensure Arc mainnet Smart Accounts env is registered before any kit lookups.
 import "../../utils/registerSmartAccountsEnvironments";
 
-const STATELESS_DELEGATOR_IMPL =
-  EVMContractAddress("0x63c0c19a282a1B52b07dD5a65b58948A07DAE32B");
+const STATELESS_DELEGATOR_IMPL = EVMContractAddress(
+  "0x63c0c19a282a1B52b07dD5a65b58948A07DAE32B",
+);
 
 /**
  * 65-byte zero signature for `relayer_estimate7710Transaction` unsigned
@@ -108,8 +112,9 @@ const MAX_POLL_ATTEMPTS = 180;
 const EMPTY_CALLDATA = "0x" as Hex;
 /** Safe no-op call target: empty calldata to the EOA hits the estimate shim
  *  (or StatelessDelegator) fallback and reverts. Zero address accepts it. */
-const ACTIVATION_NOOP_TARGET =
-  EVMAccountAddress("0x0000000000000000000000000000000000000000");
+const ACTIVATION_NOOP_TARGET = EVMAccountAddress(
+  "0x0000000000000000000000000000000000000000",
+);
 
 type ExactCalldataDelegationArgs = {
   smartAccount: Awaited<ReturnType<typeof toMetaMaskSmartAccount>>;
@@ -214,9 +219,9 @@ export class TransactionUtils implements ITransactionUtils {
     if (!options?.contractAddress) {
       try {
         const env = getSmartAccountsEnvironment(chainIdNumber);
-        contractAddress = EVMContractAddress(getAddress(
-          env.implementations.EIP7702StatelessDeleGatorImpl,
-        ));
+        contractAddress = EVMContractAddress(
+          getAddress(env.implementations.EIP7702StatelessDeleGatorImpl),
+        );
       } catch {
         // Fall back to the known Stateless7702 implementation address.
       }
@@ -265,16 +270,19 @@ export class TransactionUtils implements ITransactionUtils {
         `EIP-7702 authorization recovers to ${recovered}, expected ${account.address}`,
       );
     }
-    console.debug("[business/TransactionUtils] EIP-7702 authorization verified", {
-      eoa: account.address,
-      contractAddress: entry.address,
-      chainId: entry.chainId,
-      nonce: entry.nonce,
-      yParity: entry.yParity,
-      r: entry.r,
-      s: entry.s,
-      recovered,
-    });
+    console.debug(
+      "[business/TransactionUtils] EIP-7702 authorization verified",
+      {
+        eoa: account.address,
+        contractAddress: entry.address,
+        chainId: entry.chainId,
+        nonce: entry.nonce,
+        yParity: entry.yParity,
+        r: entry.r,
+        s: entry.s,
+        recovered,
+      },
+    );
 
     return entry;
   }
@@ -337,9 +345,7 @@ export class TransactionUtils implements ITransactionUtils {
         resolvedPayment.paymentChainId,
       );
 
-    const seedFeeAtoms = makeTokenAmount(
-      parseUnits("0.01", selected.decimals),
-    );
+    const seedFeeAtoms = makeTokenAmount(parseUnits("0.01", selected.decimals));
     const crossChain = resolvedPayment.paymentChainId !== chainId;
 
     let estimate;
@@ -491,9 +497,7 @@ export class TransactionUtils implements ITransactionUtils {
         );
 
     if (!estimate.success || !estimate.requiredPaymentAmount) {
-      throw new Error(
-        estimate.error ?? "relayer activation estimate failed",
-      );
+      throw new Error(estimate.error ?? "relayer activation estimate failed");
     }
 
     const feeAtoms = tokenAmountFromAtomString(estimate.requiredPaymentAmount);
@@ -539,10 +543,7 @@ export class TransactionUtils implements ITransactionUtils {
     }
 
     const executionChainIds = groups.map((g) => g.chainId);
-    if (
-      groups.length === 1 &&
-      executionChainIds[0] !== undefined
-    ) {
+    if (groups.length === 1 && executionChainIds[0] !== undefined) {
       return this.quotePayment(
         executionChainIds[0],
         owner,
@@ -598,9 +599,7 @@ export class TransactionUtils implements ITransactionUtils {
         resolvedPayment.paymentChainId,
       );
 
-    const seedFeeAtoms = makeTokenAmount(
-      parseUnits("0.01", selected.decimals),
-    );
+    const seedFeeAtoms = makeTokenAmount(parseUnits("0.01", selected.decimals));
 
     const estimate = await this.quotePaymentWorkMultichain({
       owner,
@@ -647,7 +646,9 @@ export class TransactionUtils implements ITransactionUtils {
     } = args;
     const upgradeChainIds = [...args.upgradeChainIds];
     if (upgradeChainIds.length === 0) {
-      throw new Error("activateDelegations requires at least one upgrade chain");
+      throw new Error(
+        "activateDelegations requires at least one upgrade chain",
+      );
     }
 
     let feeAtoms = args.feeAtoms;
@@ -681,9 +682,9 @@ export class TransactionUtils implements ITransactionUtils {
           let contractAddress = STATELESS_DELEGATOR_IMPL;
           try {
             const env = getSmartAccountsEnvironment(chainIdNumber);
-            contractAddress = EVMContractAddress(getAddress(
-              env.implementations.EIP7702StatelessDeleGatorImpl,
-            ));
+            contractAddress = EVMContractAddress(
+              getAddress(env.implementations.EIP7702StatelessDeleGatorImpl),
+            );
           } catch {
             // keep hardcoded fallback
           }
@@ -717,18 +718,10 @@ export class TransactionUtils implements ITransactionUtils {
       >();
       const upgradeCapabilities = new Map<
         string,
-        Awaited<
-          ReturnType<IOneshotRelayerRepository["getCapabilities"]>
-        >
+        Awaited<ReturnType<IOneshotRelayerRepository["getCapabilities"]>>
       >();
-      chainSmartAccounts.set(
-        payment.paymentChainId,
-        paymentSmartAccount,
-      );
-      upgradeCapabilities.set(
-        payment.paymentChainId,
-        paymentCapabilities,
-      );
+      chainSmartAccounts.set(payment.paymentChainId, paymentSmartAccount);
+      upgradeCapabilities.set(payment.paymentChainId, paymentCapabilities);
       const missingUpgradeIds = upgradeChainIds.filter(
         (chainId) => !chainSmartAccounts.has(chainId),
       );
@@ -793,9 +786,7 @@ export class TransactionUtils implements ITransactionUtils {
                   }),
                   Promise.all(
                     upgradeChainIds.map((chainId) => {
-                      const smartAccount = chainSmartAccounts.get(
-                        chainId,
-                      );
+                      const smartAccount = chainSmartAccounts.get(chainId);
                       const caps = upgradeCapabilities.get(chainId);
                       if (!smartAccount || !caps) {
                         throw new Error(
@@ -817,18 +808,12 @@ export class TransactionUtils implements ITransactionUtils {
 
       const authByChain = new Map<string, IRelayerAuthorizationEntry>();
       for (let i = 0; i < upgradeChainIds.length; i += 1) {
-        authByChain.set(
-          upgradeChainIds[i]!,
-          signed.authEntries[i]!,
-        );
+        authByChain.set(upgradeChainIds[i]!, signed.authEntries[i]!);
       }
       let feeDelegation = signed.feeDelegation;
       const workByChain = new Map<string, unknown>();
       for (let i = 0; i < upgradeChainIds.length; i += 1) {
-        workByChain.set(
-          upgradeChainIds[i]!,
-          signed.workDelegations[i]!,
-        );
+        workByChain.set(upgradeChainIds[i]!, signed.workDelegations[i]!);
       }
 
       const buildChainParams = async (
@@ -851,9 +836,7 @@ export class TransactionUtils implements ITransactionUtils {
         return Promise.all(
           orderedChainIds.map(async (chainId) => {
             const isPayment = chainId === payment.paymentChainId;
-            const needsUpgrade = upgradeChainIds.some((id) =>
-              id === chainId,
-            );
+            const needsUpgrade = upgradeChainIds.some((id) => id === chainId);
             const chainKey = chainId;
             const transactions: IRelayer7710Params["transactions"] = [];
 
@@ -961,9 +944,7 @@ export class TransactionUtils implements ITransactionUtils {
       }
 
       if (!estimate.success) {
-        throw new Error(
-          estimate.error ?? "relayer activation estimate failed",
-        );
+        throw new Error(estimate.error ?? "relayer activation estimate failed");
       }
 
       if (!retainDisplayDuringSubmit) {
@@ -1006,9 +987,7 @@ export class TransactionUtils implements ITransactionUtils {
               paymentChain.relayerUrl,
               taskId,
             );
-            if (
-              upgradeChainIds.some((id) => id === chainId)
-            ) {
+            if (upgradeChainIds.some((id) => id === chainId)) {
               await this.options.chainRepository.setWalletUpgraded(
                 chainId,
                 eoa,
@@ -1025,11 +1004,7 @@ export class TransactionUtils implements ITransactionUtils {
       } catch (pollError) {
         await Promise.all(
           upgradeChainIds.map((chainId) =>
-            this.options.chainRepository.setWalletUpgraded(
-              chainId,
-              eoa,
-              false,
-            ),
+            this.options.chainRepository.setWalletUpgraded(chainId, eoa, false),
           ),
         );
         throw pollError;
@@ -1057,7 +1032,9 @@ export class TransactionUtils implements ITransactionUtils {
   }): Promise<ISendTransactionResult[]> {
     const groups = normalizeWorkByChain(args.workByChain);
     if (groups.length === 0) {
-      throw new Error("sendViaRelayerMultichain requires at least one work item");
+      throw new Error(
+        "sendViaRelayerMultichain requires at least one work item",
+      );
     }
 
     const {
@@ -1070,10 +1047,7 @@ export class TransactionUtils implements ITransactionUtils {
     let feeAtoms: TokenAmount = args.feeAtoms;
 
     const workChainIds = groups.map((g) => g.chainId);
-    if (
-      groups.length === 1 &&
-      workChainIds[0] === paymentChainId
-    ) {
+    if (groups.length === 1 && workChainIds[0] === paymentChainId) {
       const chain = await this.requireRelayerChain(paymentChainId);
       const single = await this.sendViaRelayer({
         chainId: paymentChainId,
@@ -1169,9 +1143,9 @@ export class TransactionUtils implements ITransactionUtils {
           let contractAddress = STATELESS_DELEGATOR_IMPL;
           try {
             const env = getSmartAccountsEnvironment(chainIdNumber);
-            contractAddress = EVMContractAddress(getAddress(
-              env.implementations.EIP7702StatelessDeleGatorImpl,
-            ));
+            contractAddress = EVMContractAddress(
+              getAddress(env.implementations.EIP7702StatelessDeleGatorImpl),
+            );
           } catch {
             // keep hardcoded fallback
           }
@@ -1317,9 +1291,7 @@ export class TransactionUtils implements ITransactionUtils {
           if (group) {
             const workSigs = workDelegationsByChain.get(chainId);
             if (!workSigs || workSigs.length !== group.work.length) {
-              throw new Error(
-                `Missing work delegations for chain ${chainId}`,
-              );
+              throw new Error(`Missing work delegations for chain ${chainId}`);
             }
             for (let i = 0; i < group.work.length; i += 1) {
               const item = group.work[i]!;
@@ -1378,10 +1350,11 @@ export class TransactionUtils implements ITransactionUtils {
         if (onFinalFeeRequired) {
           await onFinalFeeRequired({
             feeAtoms,
-            feeFormatted: formatUnits(feeAtoms, paymentCapabilities.tokens.find(
-              (t) =>
-                t.address === paymentToken,
-            )?.decimals ?? 6),
+            feeFormatted: formatUnits(
+              feeAtoms,
+              paymentCapabilities.tokens.find((t) => t.address === paymentToken)
+                ?.decimals ?? 6,
+            ),
             paymentToken,
           });
         }
@@ -1411,9 +1384,7 @@ export class TransactionUtils implements ITransactionUtils {
       }
 
       if (!estimate.success) {
-        throw new Error(
-          estimate.error ?? "relayer multichain estimate failed",
-        );
+        throw new Error(estimate.error ?? "relayer multichain estimate failed");
       }
 
       if (!retainDisplayDuringSubmit) {
@@ -1481,11 +1452,7 @@ export class TransactionUtils implements ITransactionUtils {
       } catch (pollError) {
         await Promise.all(
           [...authByChain.keys()].map((chainId) =>
-            this.options.chainRepository.setWalletUpgraded(
-              chainId,
-              eoa,
-              false,
-            ),
+            this.options.chainRepository.setWalletUpgraded(chainId, eoa, false),
           ),
         );
         throw pollError;
@@ -1634,9 +1601,9 @@ export class TransactionUtils implements ITransactionUtils {
         upgradeContract = STATELESS_DELEGATOR_IMPL;
         try {
           const env = getSmartAccountsEnvironment(chainIdNumber);
-          upgradeContract = EVMContractAddress(getAddress(
-            env.implementations.EIP7702StatelessDeleGatorImpl,
-          ));
+          upgradeContract = EVMContractAddress(
+            getAddress(env.implementations.EIP7702StatelessDeleGatorImpl),
+          );
         } catch {
           // keep hardcoded fallback
         }
@@ -1763,9 +1730,7 @@ export class TransactionUtils implements ITransactionUtils {
               };
             }),
           ],
-          ...(authorizationList?.length
-            ? { authorizationList }
-            : {}),
+          ...(authorizationList?.length ? { authorizationList } : {}),
           ...(context ? { context } : {}),
           memo: buildMemo(
             eoa,
@@ -1800,8 +1765,7 @@ export class TransactionUtils implements ITransactionUtils {
       ) {
         feeAtoms = tokenAmountFromAtomString(estimate.requiredPaymentAmount);
         const paymentTokenMeta = capabilities.tokens.find(
-          (token) =>
-            token.address === paymentToken,
+          (token) => token.address === paymentToken,
         );
         const feeDecimals = paymentTokenMeta?.decimals ?? 6;
 
@@ -1857,15 +1821,12 @@ export class TransactionUtils implements ITransactionUtils {
       }
 
       params = buildParams(feeDelegation, feeAtoms, estimate.context);
-      console.debug(
-        "[business/TransactionUtils] relayer_send7710Transaction",
-        {
-          chainId,
-          hasAuthorizationList: Boolean(authorizationList?.length),
-          authorizationChainId: authorizationList?.[0]?.chainId,
-          authorizationNonce: authorizationList?.[0]?.nonce,
-        },
-      );
+      console.debug("[business/TransactionUtils] relayer_send7710Transaction", {
+        chainId,
+        hasAuthorizationList: Boolean(authorizationList?.length),
+        authorizationChainId: authorizationList?.[0]?.chainId,
+        authorizationNonce: authorizationList?.[0]?.nonce,
+      });
       const taskId = await this.options.relayerRepository.send7710Transaction(
         relayerUrl,
         params,
@@ -2010,9 +1971,9 @@ export class TransactionUtils implements ITransactionUtils {
         upgradeContract = STATELESS_DELEGATOR_IMPL;
         try {
           const env = getSmartAccountsEnvironment(executionChainIdNumber);
-          upgradeContract = EVMContractAddress(getAddress(
-            env.implementations.EIP7702StatelessDeleGatorImpl,
-          ));
+          upgradeContract = EVMContractAddress(
+            getAddress(env.implementations.EIP7702StatelessDeleGatorImpl),
+          );
         } catch {
           // keep hardcoded fallback
         }
@@ -2150,9 +2111,7 @@ export class TransactionUtils implements ITransactionUtils {
                 ],
               };
             }),
-            ...(authorizationList?.length
-              ? { authorizationList }
-              : {}),
+            ...(authorizationList?.length ? { authorizationList } : {}),
             ...(contexts?.[executionKey]
               ? { context: contexts[executionKey] }
               : {}),
@@ -2177,8 +2136,7 @@ export class TransactionUtils implements ITransactionUtils {
       ) {
         feeAtoms = tokenAmountFromAtomString(estimate.requiredPaymentAmount);
         const paymentTokenMeta = paymentCapabilities.tokens.find(
-          (token) =>
-            token.address === paymentToken,
+          (token) => token.address === paymentToken,
         );
         const feeDecimals = paymentTokenMeta?.decimals ?? 6;
         if (onFinalFeeRequired) {
@@ -2225,11 +2183,7 @@ export class TransactionUtils implements ITransactionUtils {
         onAwaitingConfirmation?.();
       }
 
-      params = buildParams(
-        feeDelegation,
-        feeAtoms,
-        estimate.contextByChainId,
-      );
+      params = buildParams(feeDelegation, feeAtoms, estimate.contextByChainId);
       const taskIds =
         await this.options.relayerRepository.send7710TransactionMultichain(
           paymentChain.relayerUrl,
@@ -2635,13 +2589,7 @@ export class TransactionUtils implements ITransactionUtils {
   }): Promise<
     Awaited<ReturnType<IOneshotRelayerRepository["estimate7710Transaction"]>>
   > {
-    const {
-      owner,
-      payment,
-      groups,
-      seedFeeAtoms,
-      paymentCapabilities,
-    } = args;
+    const { owner, payment, groups, seedFeeAtoms, paymentCapabilities } = args;
     const paymentChain = await this.requireRelayerChain(payment.paymentChainId);
     const paymentChainIdNumber = Number(BigInt(payment.paymentChainId));
     const viemAccount = await this.getViemAccount(owner);
@@ -2784,9 +2732,7 @@ export class TransactionUtils implements ITransactionUtils {
     return Promise.all(
       ordered.map(async (chainId) => {
         const isPayment = chainId === payment.paymentChainId;
-        const needsUpgrade = upgradeChainIds.some((id) =>
-          id === chainId,
-        );
+        const needsUpgrade = upgradeChainIds.some((id) => id === chainId);
         const chain = await this.requireRelayerChain(chainId);
         const capabilities =
           await this.options.relayerRepository.getCapabilities(

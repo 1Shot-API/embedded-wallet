@@ -149,10 +149,7 @@ export class SolanaBridgeService implements ISolanaBridgeService {
           m,
         ),
       (m) =>
-        appendTransactionMessageInstructions(
-          [instruction as Instruction],
-          m,
-        ),
+        appendTransactionMessageInstructions([instruction as Instruction], m),
     );
 
     const signed = await signTransactionMessageWithSigners(message);
@@ -197,9 +194,7 @@ export class SolanaBridgeService implements ISolanaBridgeService {
     return { burnTxHash, forwardTxHash };
   }
 
-  async resume(
-    owner: SolanaAccountAddress,
-  ): Promise<ICctpInFlightBurn | null> {
+  async resume(owner: SolanaAccountAddress): Promise<ICctpInFlightBurn | null> {
     return this.circleRepository.loadInFlight(owner);
   }
 
@@ -295,9 +290,7 @@ export class SolanaBridgeService implements ISolanaBridgeService {
       throw new Error(`Unsupported destination chain: ${destChainId}`);
     }
     if (!this.cctpUtils.isValidDestination(source, dest)) {
-      throw new Error(
-        "Destination must be a same-network CCTP EVM chain",
-      );
+      throw new Error("Destination must be a same-network CCTP EVM chain");
     }
     const sourceUsdc =
       await this.knownAssetRepository.getCctpBridgeAsset(sourceChainId);

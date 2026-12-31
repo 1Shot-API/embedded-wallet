@@ -77,10 +77,17 @@ export function reconcileCachedWalletSession(): {
 } {
   const evmAddress = loadCachedEvmAddress();
   const solanaAddress = loadCachedSolanaAddress();
-  const bitcoinMainnetAddress = loadCachedBitcoinAddress(BITCOIN_MAINNET_CHAIN_ID);
-  const bitcoinTestnetAddress = loadCachedBitcoinAddress(BITCOIN_TESTNET_CHAIN_ID);
+  const bitcoinMainnetAddress = loadCachedBitcoinAddress(
+    BITCOIN_MAINNET_CHAIN_ID,
+  );
+  const bitcoinTestnetAddress = loadCachedBitcoinAddress(
+    BITCOIN_TESTNET_CHAIN_ID,
+  );
   const created = isWalletCreated();
-  if (created && (!isUsableEvmAddress(evmAddress) || !isUsableSolanaAddress(solanaAddress))) {
+  if (
+    created &&
+    (!isUsableEvmAddress(evmAddress) || !isUsableSolanaAddress(solanaAddress))
+  ) {
     clearWalletCreated();
     return {
       walletCreated: false,

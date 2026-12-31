@@ -41,10 +41,9 @@ export function hostEvmChainIdDecimal(chainIdHex: string): number | null {
   return Number(BigInt(chainIdHex));
 }
 
-export function buildDefaultEip712TypedData(chainIdHex: string): Record<
-  string,
-  unknown
-> {
+export function buildDefaultEip712TypedData(
+  chainIdHex: string,
+): Record<string, unknown> {
   const chainId = hostEvmChainIdDecimal(chainIdHex);
   if (chainId === null) {
     throw new Error("EIP-712 demo requires an EVM chain id.");
@@ -59,7 +58,9 @@ export function defaultTypedDataJsonForChain(chainIdHex: string): string {
   return JSON.stringify(buildDefaultEip712TypedData(chainIdHex), null, 2);
 }
 
-export function isDemoEip712TypedData(record: Record<string, unknown>): boolean {
+export function isDemoEip712TypedData(
+  record: Record<string, unknown>,
+): boolean {
   const domain = record.domain;
   if (!domain || typeof domain !== "object" || Array.isArray(domain)) {
     return false;

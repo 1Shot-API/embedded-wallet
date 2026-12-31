@@ -17,7 +17,10 @@ import {
 } from "@1shotapi/ows-types";
 import type { IBlockchainProvider } from "@1shotapi/ows-wallet-utils";
 import { address } from "@solana/kit";
-import { findAssociatedTokenPda, TOKEN_PROGRAM_ADDRESS } from "@solana-program/token";
+import {
+  findAssociatedTokenPda,
+  TOKEN_PROGRAM_ADDRESS,
+} from "@solana-program/token";
 import { erc20Abi } from "viem";
 
 import type {
@@ -81,10 +84,9 @@ export class BridgeService implements IBridgeService {
             "Solana destination requires a Solana recipient address",
           );
         }
-        const destUsdc =
-          await this.knownAssetRepository.getCctpBridgeAsset(
-            ChainUtils.asSolanaChainId(params.destChainId),
-          );
+        const destUsdc = await this.knownAssetRepository.getCctpBridgeAsset(
+          ChainUtils.asSolanaChainId(params.destChainId),
+        );
         if (!destUsdc) {
           throw new Error("No CCTP USDC catalog entry on Solana destination");
         }
@@ -311,7 +313,8 @@ export class BridgeService implements IBridgeService {
       destDomain,
       includeRecipientSetup ? { includeRecipientSetup: true } : undefined,
     );
-    const minFinalityThreshold = this.cctpUtils.finalityThresholdForSpeed(speed);
+    const minFinalityThreshold =
+      this.cctpUtils.finalityThresholdForSpeed(speed);
     const row = this.cctpUtils.pickFeeForThreshold(rows, minFinalityThreshold);
     return {
       minFinalityThreshold,
@@ -392,7 +395,10 @@ export class BridgeService implements IBridgeService {
     return chain;
   }
 
-  private async requireRoute(sourceChainId: EVMChainId, destChainId: OWSChainId) {
+  private async requireRoute(
+    sourceChainId: EVMChainId,
+    destChainId: OWSChainId,
+  ) {
     const source = await this.requireChain(sourceChainId);
     const dest = await this.chainRepository.get(destChainId);
     if (!dest) {
@@ -403,9 +409,8 @@ export class BridgeService implements IBridgeService {
         "Destination must be a same-network CCTP chain other than the source",
       );
     }
-    const sourceUsdc = await this.knownAssetRepository.getCctpBridgeAsset(
-      sourceChainId,
-    );
+    const sourceUsdc =
+      await this.knownAssetRepository.getCctpBridgeAsset(sourceChainId);
     if (!sourceUsdc) {
       throw new Error(`No CCTP USDC on ${source.label}`);
     }

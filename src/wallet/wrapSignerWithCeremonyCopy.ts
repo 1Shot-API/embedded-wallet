@@ -80,10 +80,15 @@ export function wrapSignerWithCeremonyCopy(signer: OWSSigner): OWSSigner {
   const recoverKey = signer.recoverKey.bind(signer);
 
   signer.createCredential = ((name, options) =>
-    createCredential(name, mergeCeremony(EPasskeyPromptReason.Create, options))) as OWSSigner["createCredential"];
+    createCredential(
+      name,
+      mergeCeremony(EPasskeyPromptReason.Create, options),
+    )) as OWSSigner["createCredential"];
 
   signer.getPublicKey = ((params) =>
-    getPublicKey(mergeCeremony(EPasskeyPromptReason.Unlock, params))) as OWSSigner["getPublicKey"];
+    getPublicKey(
+      mergeCeremony(EPasskeyPromptReason.Unlock, params),
+    )) as OWSSigner["getPublicKey"];
 
   signer.signDigest = ((digests, options) =>
     signDigest(

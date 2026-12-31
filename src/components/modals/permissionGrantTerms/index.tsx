@@ -106,9 +106,7 @@ function renderScopeTerms(
       );
     case "grantOwnershipTransferPermission":
       return (
-        <OwnershipTransferPermissionTerms
-          executionRequest={executionRequest}
-        />
+        <OwnershipTransferPermissionTerms executionRequest={executionRequest} />
       );
     case "grantFunctionCallPermission":
       return (
@@ -201,8 +199,7 @@ export function isPermissionGrantItemValid(
   }
   // Host rules[] are validated identically for every permission type.
   return (
-    scopeValid &&
-    (executionRequest.rules ?? []).every(isAppendedCaveatValid)
+    scopeValid && (executionRequest.rules ?? []).every(isAppendedCaveatValid)
   );
 }
 

@@ -21,8 +21,7 @@ import { useWalletSessionStore } from "./sessionStore";
 import { withWalletReady, type WalletReadyGate } from "./withWalletReady";
 
 /** Custom RPC — host: `await proxy.rpc("requestCancelDelegations", { permissionContexts })`. */
-export const REQUEST_CANCEL_DELEGATIONS_RPC_METHOD =
-  "requestCancelDelegations";
+export const REQUEST_CANCEL_DELEGATIONS_RPC_METHOD = "requestCancelDelegations";
 
 const requestCancelDelegationsParamsSchema = z.strictObject({
   permissionContexts: z.array(HexStringSchema).min(1),
@@ -70,8 +69,7 @@ export function registerRequestCancelDelegationsRpc(
   wallet.registerRpc(
     REQUEST_CANCEL_DELEGATIONS_RPC_METHOD,
     withWalletReady(options.ensureOnboardedForSigning, async (params) => {
-      const { permissionContexts } =
-        params as IRequestCancelDelegationsParams;
+      const { permissionContexts } = params as IRequestCancelDelegationsParams;
 
       const { hostDomain: callerDomain } =
         await options.configProvider.getConfig();
@@ -84,9 +82,7 @@ export function registerRequestCancelDelegationsRpc(
         const storedList: IStoredDelegation[] = [];
         const missing: HexString[] = [];
         for (const raw of permissionContexts) {
-          const permissionContext = HexString(
-            String(raw) as `0x${string}`,
-          );
+          const permissionContext = HexString(String(raw) as `0x${string}`);
           const stored =
             await options.delegationService.findByPermissionContext(
               permissionContext,
@@ -130,8 +126,7 @@ export function registerRequestCancelDelegationsRpc(
       }
 
       const owner =
-        useWalletSessionStore.getState().evmAddress ||
-        loadCachedEvmAddress();
+        useWalletSessionStore.getState().evmAddress || loadCachedEvmAddress();
       if (!owner) {
         throw new OwsInvalidParamsError(
           "Wallet address is required to cancel a permission",
@@ -181,9 +176,7 @@ export function registerRequestCancelDelegationsRpc(
             return batch.results.map((r) => r.transactionHash);
           },
           executeLocal: async () => {
-            await options.delegationService.removeStoredDelegations(
-              storedList,
-            );
+            await options.delegationService.removeStoredDelegations(storedList);
           },
           resolve,
           reject,

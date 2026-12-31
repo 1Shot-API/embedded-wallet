@@ -16,10 +16,7 @@ import { chainTechnologyFor } from "../../wallet/activeAddress";
 import { useWalletSessionStore } from "../../wallet/sessionStore";
 import { useLiveTrackedBalance } from "../../wallet/useLiveTrackedBalance";
 import { useWallet } from "../../wallet/WalletProvider";
-import {
-  AddressInput,
-  type AddressInputValue,
-} from "../AddressInput";
+import { AddressInput, type AddressInputValue } from "../AddressInput";
 import { Modal } from "../Modal";
 import { TokenAmountInput } from "../TokenAmountInput";
 import { TransactionInFlight } from "../TransactionInFlight";
@@ -351,11 +348,17 @@ export function SendNativeTokenModal({
           </div>
           <div className="flex justify-between gap-2">
             <span className="text-muted-foreground">{copy.youSendLabel}</span>
-            <span className="text-foreground font-medium">{youSendDisplay}</span>
+            <span className="text-foreground font-medium">
+              {youSendDisplay}
+            </span>
           </div>
           <div className="flex justify-between gap-2">
-            <span className="text-muted-foreground">{copy.theyReceiveLabel}</span>
-            <span className="text-foreground font-medium">{youSendDisplay}</span>
+            <span className="text-muted-foreground">
+              {copy.theyReceiveLabel}
+            </span>
+            <span className="text-foreground font-medium">
+              {youSendDisplay}
+            </span>
           </div>
           {feeError ? (
             <p className="text-destructive m-0" role="alert">

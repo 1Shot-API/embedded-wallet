@@ -15,10 +15,7 @@ import type {
   IRelayerAuthorizationEntry,
   ISendTransactionResult,
 } from "../../data/IOneshotRelayerRepository";
-import type {
-  IPaymentQuote,
-  ITransactionWork,
-} from "../ITransactionService";
+import type { IPaymentQuote, ITransactionWork } from "../ITransactionService";
 
 /**
  * Shared send / EIP-7702 / ExactCalldata delegation plumbing for
@@ -124,27 +121,31 @@ export interface ITransactionUtils {
    * multiple execution chains — one fee, one passkey. Returns one result per
    * entry in `workByChain` (same order).
    */
-  sendViaRelayerMultichain(args: {
-    workByChain: readonly {
-      chainId: EVMChainId;
-      work: ITransactionWork | ITransactionWork[];
-    }[];
-    paymentToken: EVMContractAddress;
-    feeAtoms: TokenAmount;
-    paymentChainId: EVMChainId;
-    prefetchRelayerVaultAssertion?: boolean;
-  } & IRelayerSendUiCallbacks): Promise<ISendTransactionResult[]>;
+  sendViaRelayerMultichain(
+    args: {
+      workByChain: readonly {
+        chainId: EVMChainId;
+        work: ITransactionWork | ITransactionWork[];
+      }[];
+      paymentToken: EVMContractAddress;
+      feeAtoms: TokenAmount;
+      paymentChainId: EVMChainId;
+      prefetchRelayerVaultAssertion?: boolean;
+    } & IRelayerSendUiCallbacks,
+  ): Promise<ISendTransactionResult[]>;
 
   /**
    * One-time EIP-7702 activation for offline permissions: no-op ExactCalldata
    * work on each upgrade chain + USDC fee on the payment chain. Uses single
    * or multichain 7710. Polls every task to confirmation and caches upgrades.
    */
-  activateDelegations(args: {
-    upgradeChainIds: readonly EVMChainId[];
-    payment: IRelayerPayment;
-    feeAtoms: TokenAmount;
-  } & IRelayerSendUiCallbacks): Promise<ISendTransactionResult[]>;
+  activateDelegations(
+    args: {
+      upgradeChainIds: readonly EVMChainId[];
+      payment: IRelayerPayment;
+      feeAtoms: TokenAmount;
+    } & IRelayerSendUiCallbacks,
+  ): Promise<ISendTransactionResult[]>;
 
   /**
    * EIP-1559 `maxFeePerGas` (fallback `getGasPrice`) × 21000 for a plain

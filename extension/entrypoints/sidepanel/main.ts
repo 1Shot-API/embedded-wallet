@@ -5,10 +5,7 @@
  * issue if this is revived: a background timeout (120 s) does not cancel the
  * request here, so it can still prompt later. See `extension/README.md`.
  */
-import {
-  EWalletPresentationMode,
-  OWSProxy,
-} from "@1shotapi/ows-provider";
+import { EWalletPresentationMode, OWSProxy } from "@1shotapi/ows-provider";
 
 import { queryActiveDappTab } from "../../src/shared/activeTab";
 import {
@@ -117,7 +114,8 @@ async function refreshActiveTab(): Promise<void> {
   } catch {
     activeOrigin = undefined;
   }
-  originLine.textContent = activeOrigin ?? "No active tab — focus a dApp window";
+  originLine.textContent =
+    activeOrigin ?? "No active tab — focus a dApp window";
   injectBtn.disabled = activeTabId == null;
   allowlistBtn.disabled = !activeOrigin || activeTabId == null;
   renderRequestOrigin();
@@ -139,7 +137,9 @@ async function refreshActiveTab(): Promise<void> {
       );
     }
   } else {
-    setInjectStatus("Focus a normal browser tab (not this sidebar), then retry");
+    setInjectStatus(
+      "Focus a normal browser tab (not this sidebar), then retry",
+    );
   }
 }
 
@@ -332,7 +332,10 @@ injectBtn.addEventListener("click", () => {
   void (async () => {
     await refreshActiveTab();
     if (activeTabId == null) {
-      setInjectStatus("No dApp tab focused — click the Uniswap tab first", "error");
+      setInjectStatus(
+        "No dApp tab focused — click the Uniswap tab first",
+        "error",
+      );
       return;
     }
     setInjectStatus("Injecting…");
@@ -355,7 +358,10 @@ allowlistBtn.addEventListener("click", () => {
   void (async () => {
     await refreshActiveTab();
     if (!activeOrigin || activeTabId == null) {
-      setInjectStatus("No dApp tab focused — click the Uniswap tab first", "error");
+      setInjectStatus(
+        "No dApp tab focused — click the Uniswap tab first",
+        "error",
+      );
       return;
     }
     await browser.runtime.sendMessage({

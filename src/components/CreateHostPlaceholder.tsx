@@ -33,7 +33,10 @@ export function CreateHostPlaceholder() {
         <div className="bg-muted h-10 w-full rounded-md" />
       </div>
 
-      <div className="bg-muted mt-4 h-4 w-3/4 max-w-[16rem] rounded" aria-hidden />
+      <div
+        className="bg-muted mt-4 h-4 w-3/4 max-w-[16rem] rounded"
+        aria-hidden
+      />
 
       <div className="mt-auto flex flex-col-reverse gap-2 px-0 py-4">
         <div className="bg-muted h-11 w-full rounded-md" aria-hidden />

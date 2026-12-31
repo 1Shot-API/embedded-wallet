@@ -107,7 +107,6 @@ Open the host → sidebar mode **Injected** → extension **Inject** on that tab
 **Connect**. That page never creates `OWSProxy`; it only talks to the injected
 provider.
 
-
 ## Build / pack
 
 ```bash

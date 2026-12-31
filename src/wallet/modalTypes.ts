@@ -283,9 +283,7 @@ export type ModalRequest =
         messageBytes: Uint8Array,
         signatureBytes: Uint8Array,
       ) => Promise<SolanaTransactionHash>;
-      resolve: (
-        value: SolanaSignature[] | SolanaTransactionHash,
-      ) => void;
+      resolve: (value: SolanaSignature[] | SolanaTransactionHash) => void;
       reject: (error: unknown) => void;
     }
   | {
@@ -443,10 +441,7 @@ export type ModalRequest =
 export type ActiveModal = ModalRequest;
 
 export type AdvancedOptionsChoice =
-  | "export"
-  | "import"
-  | "changeAccount"
-  | "close";
+  "export" | "import" | "changeAccount" | "close";
 
 let modalId = 0;
 

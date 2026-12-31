@@ -10,10 +10,7 @@ import { z } from "zod";
 
 import type { IBitcoinService } from "../lib/interfaces/business";
 import type { IOWSProvider } from "../lib/interfaces/utils/IOWSProvider";
-import {
-  loadCachedBitcoinAddress,
-  saveCachedBitcoinAddress,
-} from "../storage";
+import { loadCachedBitcoinAddress, saveCachedBitcoinAddress } from "../storage";
 
 import { useWalletSessionStore } from "./sessionStore";
 import { withWalletReady, type WalletReadyGate } from "./withWalletReady";

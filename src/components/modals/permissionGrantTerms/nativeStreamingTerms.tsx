@@ -23,10 +23,7 @@ export function isNativeStreamingPermissionValid(
 export function buildNativeStreamingGrantResult(
   executionRequest: IExecutionPermissionRequest,
 ) {
-  return buildKitScopePermissionGrantResult(
-    NATIVE_STREAMING,
-    executionRequest,
-  );
+  return buildKitScopePermissionGrantResult(NATIVE_STREAMING, executionRequest);
 }
 
 export function NativeStreamingPermissionTerms({

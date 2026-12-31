@@ -5,16 +5,22 @@
  * `tabs.query({ active: true, currentWindow: true })` often returns nothing
  * ("No active tab"). Prefer the last-focused browser window instead.
  */
-export async function queryActiveDappTab(): Promise<{
-  id?: number;
-  url?: string;
-} | undefined> {
+export async function queryActiveDappTab(): Promise<
+  | {
+      id?: number;
+      url?: string;
+    }
+  | undefined
+> {
   try {
     const [fromLastFocused] = await browser.tabs.query({
       active: true,
       lastFocusedWindow: true,
     });
-    if (fromLastFocused?.id != null && isInjectableTabUrl(fromLastFocused.url)) {
+    if (
+      fromLastFocused?.id != null &&
+      isInjectableTabUrl(fromLastFocused.url)
+    ) {
       return fromLastFocused;
     }
   } catch {

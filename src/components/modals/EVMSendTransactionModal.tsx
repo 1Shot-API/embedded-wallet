@@ -214,65 +214,65 @@ export function EVMSendTransactionModal({
           ]}
         />
       ) : (
-      <>
-      <div className="mb-3 flex">
-        <RequestingHostBadge domain={hostDomain} />
-      </div>
-      {clearSigning ? (
-        <div className="flex flex-col gap-3">
-          <dl className="border-border m-0 flex flex-col gap-2.5 rounded-md border px-3 py-2.5">
-            <ConsentSummaryRow label={copy.chainLabel}>
-              <SafeAssetImage
-                src={chain?.logoUrl}
-                className="size-5 shrink-0 rounded-full object-cover"
-              />
-              <span className="truncate text-sm font-medium">
-                {chain?.label ?? String(request.chainId)}
-              </span>
-            </ConsentSummaryRow>
-            <ConsentSummaryRow label={copy.accountLabel}>
-              <span
-                className="truncate font-mono text-sm"
-                title={String(request.address)}
-              >
-                {truncateAddress(String(request.address))}
-              </span>
-            </ConsentSummaryRow>
-          </dl>
-          <ClearSigningDetails
-            presentation={clearSigning}
-            chainId={request.chainId}
-            extraRows={extraRows}
-          />
-          <details className="mb-1">
-            <summary className="text-muted-foreground mb-2 cursor-pointer text-xs font-medium select-none">
-              {clearCopy.rawTransactionLabel}
-            </summary>
-            {rawFields}
-          </details>
-        </div>
-      ) : (
         <>
-          <FieldLabel>{copy.accountLabel}</FieldLabel>
-          <p className="mb-3 break-all font-mono text-[0.8rem]">
-            {request.address}
-          </p>
-          {rawFields}
+          <div className="mb-3 flex">
+            <RequestingHostBadge domain={hostDomain} />
+          </div>
+          {clearSigning ? (
+            <div className="flex flex-col gap-3">
+              <dl className="border-border m-0 flex flex-col gap-2.5 rounded-md border px-3 py-2.5">
+                <ConsentSummaryRow label={copy.chainLabel}>
+                  <SafeAssetImage
+                    src={chain?.logoUrl}
+                    className="size-5 shrink-0 rounded-full object-cover"
+                  />
+                  <span className="truncate text-sm font-medium">
+                    {chain?.label ?? String(request.chainId)}
+                  </span>
+                </ConsentSummaryRow>
+                <ConsentSummaryRow label={copy.accountLabel}>
+                  <span
+                    className="truncate font-mono text-sm"
+                    title={String(request.address)}
+                  >
+                    {truncateAddress(String(request.address))}
+                  </span>
+                </ConsentSummaryRow>
+              </dl>
+              <ClearSigningDetails
+                presentation={clearSigning}
+                chainId={request.chainId}
+                extraRows={extraRows}
+              />
+              <details className="mb-1">
+                <summary className="text-muted-foreground mb-2 cursor-pointer text-xs font-medium select-none">
+                  {clearCopy.rawTransactionLabel}
+                </summary>
+                {rawFields}
+              </details>
+            </div>
+          ) : (
+            <>
+              <FieldLabel>{copy.accountLabel}</FieldLabel>
+              <p className="mb-3 break-all font-mono text-[0.8rem]">
+                {request.address}
+              </p>
+              {rawFields}
+            </>
+          )}
+          {useRelayer ? (
+            <RelayerConfirmModalChrome
+              chainId={request.chainId}
+              ownerAddress={request.address}
+              work={{
+                to: request.to!,
+                data: request.data,
+                value: valueWei,
+              }}
+              submit={relayerSubmit}
+            />
+          ) : null}
         </>
-      )}
-      {useRelayer ? (
-        <RelayerConfirmModalChrome
-          chainId={request.chainId}
-          ownerAddress={request.address}
-          work={{
-            to: request.to!,
-            data: request.data,
-            value: valueWei,
-          }}
-          submit={relayerSubmit}
-        />
-      ) : null}
-      </>
       )}
       {!useRelayer && legacyError ? (
         <p className="text-destructive mt-3 m-0 text-[0.9rem]">{legacyError}</p>

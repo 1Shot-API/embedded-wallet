@@ -90,7 +90,9 @@ export function FunctionCallPermissionTerms({
       </ConsentSummaryRow>
       <ConsentSummaryRow label={copy.allowedFunctionsLabel}>
         <span className="break-all text-sm font-medium">
-          {formatSelectorList(permissionData.selectors ?? permissionData.methods)}
+          {formatSelectorList(
+            permissionData.selectors ?? permissionData.methods,
+          )}
         </span>
       </ConsentSummaryRow>
       <ConsentSummaryRow label={copy.maxValueLabel}>

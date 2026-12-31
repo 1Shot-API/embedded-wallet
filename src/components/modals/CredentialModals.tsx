@@ -46,8 +46,7 @@ export function CredentialOfferModal({
           const scope = credential.scope ? ` — ${credential.scope}` : "";
           return (
             <li key={credential.configurationId}>
-              {credential.configurationId} ({credential.format})
-              {scope}
+              {credential.configurationId} ({credential.format}){scope}
             </li>
           );
         })}
@@ -115,9 +114,9 @@ export function CredentialPresentationModal({
 }
 
 /** Replace `{name}` tokens; unknown keys become empty strings. */
-function fillTemplate(
-  template: string,
-  vars: Record<string, string>,
-): string {
-  return template.replace(/\{(\w+)\}/g, (_match, key: string) => vars[key] ?? "");
+function fillTemplate(template: string, vars: Record<string, string>): string {
+  return template.replace(
+    /\{(\w+)\}/g,
+    (_match, key: string) => vars[key] ?? "",
+  );
 }

@@ -23,13 +23,13 @@ Incremental roadmap to full Solana support across OWS (`prf-wallet`) and this Br
 
 ### Stack shape
 
-| Layer | Role for Solana |
-|-------|-----------------|
-| Signing (`ows-signer`) | Ed25519 from existing PRF path; already derives Solana addresses |
-| Branding ↔ Signing (`ows-signer-utils`) | `signer.solana.*` — today only `getAccountAddress()` |
-| Branding ↔ Host (`ows-wallet-utils` / Branding RPC) | Consent UI + Host method handlers |
-| Host (`ows-provider`) | `proxy.solana` Wallet Standard object + explicit `registerSolanaWallet()` |
-| Branding app (this repo) | Chain UI, tracked mints, Alchemy submit, CCTP |
+| Layer                                               | Role for Solana                                                           |
+| --------------------------------------------------- | ------------------------------------------------------------------------- |
+| Signing (`ows-signer`)                              | Ed25519 from existing PRF path; already derives Solana addresses          |
+| Branding ↔ Signing (`ows-signer-utils`)             | `signer.solana.*` — today only `getAccountAddress()`                      |
+| Branding ↔ Host (`ows-wallet-utils` / Branding RPC) | Consent UI + Host method handlers                                         |
+| Host (`ows-provider`)                               | `proxy.solana` Wallet Standard object + explicit `registerSolanaWallet()` |
+| Branding app (this repo)                            | Chain UI, tracked mints, Alchemy submit, CCTP                             |
 
 ### Discovery model (critical asymmetry vs EIP-1193)
 
@@ -47,12 +47,12 @@ Incremental roadmap to full Solana support across OWS (`prf-wallet`) and this Br
 
 ### Signing primitives
 
-| Need | Solana surface | EVM analogue |
-|------|----------------|--------------|
-| Arbitrary bytes | `solana:signMessage` | `personal_sign` |
-| Auth | `solana:signIn` (SIWS) | SIWE |
-| Typed data | **None** | EIP-712 |
-| Execute | Sign versioned tx (+ optional submit) | `eth_sendTransaction` / raw tx |
+| Need            | Solana surface                        | EVM analogue                   |
+| --------------- | ------------------------------------- | ------------------------------ |
+| Arbitrary bytes | `solana:signMessage`                  | `personal_sign`                |
+| Auth            | `solana:signIn` (SIWS)                | SIWE                           |
+| Typed data      | **None**                              | EIP-712                        |
+| Execute         | Sign versioned tx (+ optional submit) | `eth_sendTransaction` / raw tx |
 
 Tx simulation / instruction decoding is the hard consent UX (not a 712 field tree).
 
@@ -81,35 +81,35 @@ Rough order is dependency order. Prefer finishing a phase’s Host + Branding ve
 
 ### Phase 0 — Decisions (locked)
 
-| Decision | Choice | Notes |
-|----------|--------|-------|
-| **Product clusters** | **Mainnet + Devnet only** | Drop Testnet from the product surface. Keep `solana:testnet` out of Embedded Wallet / Host registration unless a later need appears. |
-| **Chain id brand** | **CAIP-2 / Wallet Standard sentinels** | Branded `SolanaChainId` becomes `"solana:mainnet"` \| `"solana:devnet"` (and `"solana:testnet"` only if we retain the type for completeness). Replace today’s `"Solana"` / `"SolanaDevnet"` / `"SolanaTestnet"`. Map in `ChainUtils` the way Bitcoin maps to `bip122:…`. Phase 1 implements the rename (pre-1.0, update all call sites — no deprecation shims). |
-| **Host execution** | **`signAndSendTransaction`** | Branding signs + submits via Alchemy. Hosts need no Solana RPC. Optional raw `signTransaction` can wait. |
-| **CoinOperated path** | Native SOL send + later USDC/CCTP (incl. bridge back toward Arc) | Covered by Phases 3 → 6 → 7–8; no Phase 0 change. |
-| **Branding Solana SDK** | **`@solana/kit` + program clients** | See tradeoffs below. Signing Layer stays dep-free; `ows-signer-utils` stays curve/bytes-oriented (no Kit in the signer iframe path). |
+| Decision                | Choice                                                           | Notes                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Product clusters**    | **Mainnet + Devnet only**                                        | Drop Testnet from the product surface. Keep `solana:testnet` out of Embedded Wallet / Host registration unless a later need appears.                                                                                                                                                                                                                            |
+| **Chain id brand**      | **CAIP-2 / Wallet Standard sentinels**                           | Branded `SolanaChainId` becomes `"solana:mainnet"` \| `"solana:devnet"` (and `"solana:testnet"` only if we retain the type for completeness). Replace today’s `"Solana"` / `"SolanaDevnet"` / `"SolanaTestnet"`. Map in `ChainUtils` the way Bitcoin maps to `bip122:…`. Phase 1 implements the rename (pre-1.0, update all call sites — no deprecation shims). |
+| **Host execution**      | **`signAndSendTransaction`**                                     | Branding signs + submits via Alchemy. Hosts need no Solana RPC. Optional raw `signTransaction` can wait.                                                                                                                                                                                                                                                        |
+| **CoinOperated path**   | Native SOL send + later USDC/CCTP (incl. bridge back toward Arc) | Covered by Phases 3 → 6 → 7–8; no Phase 0 change.                                                                                                                                                                                                                                                                                                               |
+| **Branding Solana SDK** | **`@solana/kit` + program clients**                              | See tradeoffs below. Signing Layer stays dep-free; `ows-signer-utils` stays curve/bytes-oriented (no Kit in the signer iframe path).                                                                                                                                                                                                                            |
 
 #### Cluster = Solana’s word for “which network”
 
 Yes — **cluster ≈ chain** in our vocabulary. Official roles:
 
-| Cluster | Who it’s for | Verdict for us |
-|---------|--------------|----------------|
-| **Mainnet** | Production | Required |
-| **Devnet** | App / wallet / program developers; public faucets; same software family as mainnet; Alchemy `solana-devnet` | **Our one test network** |
-| **Testnet** | Core/validator stress tests; newer release branch; flakier; not the app playground | Skip |
+| Cluster     | Who it’s for                                                                                                | Verdict for us           |
+| ----------- | ----------------------------------------------------------------------------------------------------------- | ------------------------ |
+| **Mainnet** | Production                                                                                                  | Required                 |
+| **Devnet**  | App / wallet / program developers; public faucets; same software family as mainnet; Alchemy `solana-devnet` | **Our one test network** |
+| **Testnet** | Core/validator stress tests; newer release branch; flakier; not the app playground                          | Skip                     |
 
-“Bigger / easier” for wallets is **Devnet**, not Testnet. Testnet can run *newer* validator software, but that doesn’t help CoinOperated or CCTP testing — Devnet has the faucets, docs, and RPC product surface (including Alchemy).
+“Bigger / easier” for wallets is **Devnet**, not Testnet. Testnet can run _newer_ validator software, but that doesn’t help CoinOperated or CCTP testing — Devnet has the faucets, docs, and RPC product surface (including Alchemy).
 
 #### Library tradeoffs (Branding only)
 
-| Option | Pros | Cons |
-|--------|------|------|
-| **`@solana/web3.js` v1 (legacy)** | Familiar tutorials; already a transitive dep in this repo | Maintenance mode; SPL path stuck on legacy; wrong long-term bet |
-| **`@solana/web3.js` v3** | Class API (`Connection`, `Transaction`, `PublicKey`) on Kit internals; easier if we want old-shaped snippets | Transitional; still not where new Solana frontend docs lead |
+| Option                                                         | Pros                                                                                                                    | Cons                                                                                         |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **`@solana/web3.js` v1 (legacy)**                              | Familiar tutorials; already a transitive dep in this repo                                                               | Maintenance mode; SPL path stuck on legacy; wrong long-term bet                              |
+| **`@solana/web3.js` v3**                                       | Class API (`Connection`, `Transaction`, `PublicKey`) on Kit internals; easier if we want old-shaped snippets            | Transitional; still not where new Solana frontend docs lead                                  |
 | **`@solana/kit` + `@solana-program/system` (and later token)** | Current official path; tree-shakeable; Wallet Standard–aligned types (`Address`); instruction planners for send/confirm | Newer mental model; fewer copy-paste Stack Overflow answers; AI/docs must follow Kit, not v1 |
 
-**Recommendation: Kit for the Embedded Wallet.** We are building a Standard wallet and owning RPC submit — Kit’s RPC + transaction planner match that. Do **not** put Kit (or web3.js) in `ows-signer`; Branding builds the tx bytes / message bytes, Signing only Ed25519-signs what Branding asks for. Avoid legacy web3.js v1 for *our* code even if something transitive still pulls it. If Phase 3 hits painful Kit gaps, fall back to web3.js v3 as a bridge — not v1.
+**Recommendation: Kit for the Embedded Wallet.** We are building a Standard wallet and owning RPC submit — Kit’s RPC + transaction planner match that. Do **not** put Kit (or web3.js) in `ows-signer`; Branding builds the tx bytes / message bytes, Signing only Ed25519-signs what Branding asks for. Avoid legacy web3.js v1 for _our_ code even if something transitive still pulls it. If Phase 3 hits painful Kit gaps, fall back to web3.js v3 as a bridge — not v1.
 
 **Phase 0 exit:** Decisions above recorded; Phase 1 starts by migrating `SolanaChainId` to CAIP sentinels and extending `SolanaSigner` signing APIs.
 
@@ -276,19 +276,18 @@ proxy.solana.registerSolanaWallet(); // optional { name?, icon? }
 
 **Exit criteria (met):** User can bridge USDC between a supported EVM chain and Solana with consent UX consistent with CCTP chrome; Host `bridge` accepts Solana where applicable.
 
-
 ---
 
 ## Cross-cutting work (schedule into phases, don’t forget)
 
-| Item | Where |
-|------|--------|
-| Skills: `1shot-wallet`, `ows-branding-layer` | With Phase 2+ Host surface and Branding RPC |
-| Extension MAIN-world / side panel | After Standard registration works on Host; may need explicit register in extension page |
-| Mobile WC `solana` namespace | Align method names with Standard features when mobile Solana is prioritized |
-| Analytics events | Mirror EVM sign/send/bridge events with Solana props (`chainId`, mint, ATA-created flag) |
-| Onramp | Circle onramp to Solana USDC — separate spike; not blocking Phases 1–7 |
-| Website / host playground chain lists | When Solana appears in configurators |
+| Item                                         | Where                                                                                    |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Skills: `1shot-wallet`, `ows-branding-layer` | With Phase 2+ Host surface and Branding RPC                                              |
+| Extension MAIN-world / side panel            | After Standard registration works on Host; may need explicit register in extension page  |
+| Mobile WC `solana` namespace                 | Align method names with Standard features when mobile Solana is prioritized              |
+| Analytics events                             | Mirror EVM sign/send/bridge events with Solana props (`chainId`, mint, ATA-created flag) |
+| Onramp                                       | Circle onramp to Solana USDC — separate spike; not blocking Phases 1–7                   |
+| Website / host playground chain lists        | When Solana appears in configurators                                                     |
 
 ---
 

@@ -1,7 +1,6 @@
 import { PresentationUtils, type StoredCredential } from "@1shotapi/ows-types";
 import { useEffect, useState } from "react";
 
-
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,7 +12,6 @@ import {
 } from "@/components/ui/dialog";
 
 import { useStyle } from "../../style/StyleProvider";
-
 
 function formatClaimValue(value: unknown): string {
   if (value === null || value === undefined) return "—";
@@ -121,9 +119,7 @@ export function CredentialDetailDialog({
                   <dt className="text-muted-foreground text-xs font-medium uppercase">
                     {copy.validUntilLabel}
                   </dt>
-                  <dd className="font-mono text-xs">
-                    {credential.validUntil}
-                  </dd>
+                  <dd className="font-mono text-xs">{credential.validUntil}</dd>
                 </div>
               ) : null}
               <div>
@@ -170,7 +166,11 @@ export function CredentialDetailDialog({
         ) : null}
 
         <DialogFooter showCloseButton={false} className="sm:justify-end">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
             {copy.closeLabel}
           </Button>
         </DialogFooter>

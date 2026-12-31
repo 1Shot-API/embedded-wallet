@@ -1,5 +1,8 @@
 import type { SignTypedDataApprovalRequest } from "@1shotapi/ows-signer-utils";
-import { OwsUserRejectedError, type EVMSignatureHex } from "@1shotapi/ows-types";
+import {
+  OwsUserRejectedError,
+  type EVMSignatureHex,
+} from "@1shotapi/ows-types";
 import { ExternalLinkIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { TypedDataDefinition } from "viem";
@@ -13,10 +16,7 @@ import {
   readDomainChainId,
   readVerifyingContract,
 } from "../../lib/utils/eip712Display";
-import {
-  faviconUrl,
-  truncateAddress,
-} from "../../lib/utils/identityDisplay";
+import { faviconUrl, truncateAddress } from "../../lib/utils/identityDisplay";
 import { isSignCeremonyDenied } from "../../lib/utils/isSignCeremonyDenied";
 import { resolveSiweEvmChainId } from "../../lib/utils/siweDisplay";
 import { useStyle } from "../../style/StyleProvider";

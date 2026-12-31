@@ -246,12 +246,7 @@ export function SolanaBridge({
     return () => {
       cancelled = true;
     };
-  }, [
-    listTrackedAssets,
-    request.balance,
-    request.mint,
-    request.sourceChainId,
-  ]);
+  }, [listTrackedAssets, request.balance, request.mint, request.sourceChainId]);
 
   useEffect(() => {
     if (!request.resume) return;
@@ -627,24 +622,27 @@ export function SolanaBridge({
         onClick: payment.rejectFinalFee,
       }
     : isConfirmScreen
-    ? {
-        label: copy.backLabel,
-        variant: "secondary" as const,
-        disabled: busy,
-        onClick: () => {
-          if (request.hostInitiated && isSolanaBridgeParamsComplete(request)) {
-            handleCancel();
-            return;
-          }
-          clearQuoteToSetup();
-        },
-      }
-    : {
-        label: copy.cancelLabel,
-        variant: "secondary" as const,
-        disabled: busy,
-        onClick: handleCancel,
-      };
+      ? {
+          label: copy.backLabel,
+          variant: "secondary" as const,
+          disabled: busy,
+          onClick: () => {
+            if (
+              request.hostInitiated &&
+              isSolanaBridgeParamsComplete(request)
+            ) {
+              handleCancel();
+              return;
+            }
+            clearQuoteToSetup();
+          },
+        }
+      : {
+          label: copy.cancelLabel,
+          variant: "secondary" as const,
+          disabled: busy,
+          onClick: handleCancel,
+        };
 
   const primaryAction = awaitingFinalFee
     ? {

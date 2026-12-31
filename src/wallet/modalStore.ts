@@ -12,7 +12,9 @@ export interface IModalStore {
   queue: ActiveModal[];
   activeModal: ActiveModal | null;
   /** Enqueue a modal; resolves when the modal calls resolve/reject. */
-  push: <T>(build: (handlers: ModalBuildHandlers<T>) => ActiveModal) => Promise<T>;
+  push: <T>(
+    build: (handlers: ModalBuildHandlers<T>) => ActiveModal,
+  ) => Promise<T>;
   remove: (id: string) => void;
 }
 

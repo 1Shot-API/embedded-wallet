@@ -186,7 +186,10 @@ function WagmiPlayground() {
                 type="button"
                 variant="secondary"
                 onClick={() =>
-                  sendTransaction.mutate({ to: address, value: parseEther("0") })
+                  sendTransaction.mutate({
+                    to: address,
+                    value: parseEther("0"),
+                  })
                 }
               >
                 Send 0 ETH to self
@@ -206,7 +209,10 @@ function WagmiPlayground() {
                 wallet_sendCalls ×2
               </Button>
             </div>
-            <Result value={sendTransaction.data} error={sendTransaction.error} />
+            <Result
+              value={sendTransaction.data}
+              error={sendTransaction.error}
+            />
             <Result value={sendCalls.data?.id} error={sendCalls.error} />
             {callsStatus.data ? (
               <p className="text-sm">Calls status: {callsStatus.data.status}</p>
@@ -224,7 +230,9 @@ function Section(props: { title: string; children: ReactNode }) {
       <CardHeader>
         <CardTitle>{props.title}</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">{props.children}</CardContent>
+      <CardContent className="flex flex-col gap-3">
+        {props.children}
+      </CardContent>
     </Card>
   );
 }

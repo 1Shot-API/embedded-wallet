@@ -109,12 +109,7 @@ describe("SolanaRelayTxBuilder.compile", () => {
     const payment = instructions[3]!;
     assert.deepEqual(
       payment.accounts!.map((account) => account.address),
-      [
-        SOURCE_TOKEN_ACCOUNT,
-        USDC.mint,
-        USDC.feeReceiverTokenAccount,
-        OWNER,
-      ],
+      [SOURCE_TOKEN_ACCOUNT, USDC.mint, USDC.feeReceiverTokenAccount, OWNER],
     );
     const data = getTransferCheckedInstructionDataDecoder().decode(
       payment.data!,
@@ -168,7 +163,9 @@ describe("SolanaRelayTxBuilder.compile", () => {
     assert.equal(draft.computeUnitLimit, 90_000);
     assert.equal(draft.computeUnitPrice, 5_000_000n);
 
-    const { instructions } = decode(compile(draft, { computeUnitLimit: 90_000 }));
+    const { instructions } = decode(
+      compile(draft, { computeUnitLimit: 90_000 }),
+    );
     assert.equal(instructions.length, host.length + 1);
     assert.deepEqual([...instructions[0]!.data!], [...host[0]!.data!]);
     assert.deepEqual([...instructions[2]!.data!], [...host[2]!.data!]);
@@ -239,7 +236,11 @@ describe("SolanaRelayTxBuilder.compile", () => {
 
 describe("SolanaRelayTxBuilder.draftFromHostMessage blockers", () => {
   const draft = (instructions: readonly Instruction[]) =>
-    builder.draftFromHostMessage(OWNER, hostMessage(instructions), CAPABILITIES);
+    builder.draftFromHostMessage(
+      OWNER,
+      hostMessage(instructions),
+      CAPABILITIES,
+    );
 
   it("durable nonce", () => {
     assertBlocked(
@@ -291,11 +292,18 @@ describe("SolanaRelayTxBuilder.draftFromHostMessage blockers", () => {
     // blockhash, no instructions, then one table with one writable index.
     const bytes = new Uint8Array([
       0x80,
-      1, 0, 0,
-      1, ...new Uint8Array(32).fill(1),
+      1,
+      0,
+      0,
+      1,
+      ...new Uint8Array(32).fill(1),
       ...new Uint8Array(32).fill(2),
       0,
-      1, ...new Uint8Array(32).fill(3), 1, 0, 0,
+      1,
+      ...new Uint8Array(32).fill(3),
+      1,
+      0,
+      0,
     ]);
     assertBlocked(
       () => builder.draftFromHostMessage(OWNER, bytes, CAPABILITIES),

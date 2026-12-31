@@ -255,10 +255,7 @@ export class PaymentTokenUtils implements IPaymentTokenUtils {
           ...token,
           chainId,
           chainName: chain.label,
-          balance: trackedPaymentBalance(
-            balanceByAddress,
-            token.address,
-          ),
+          balance: trackedPaymentBalance(balanceByAddress, token.address),
         }),
       );
 
@@ -281,7 +278,8 @@ export class PaymentTokenUtils implements IPaymentTokenUtils {
           decimals: asset.decimals,
           chainId,
           chainName: chain.label,
-          balance: asset.balance === null ? null : makeTokenAmount(asset.balance),
+          balance:
+            asset.balance === null ? null : makeTokenAmount(asset.balance),
         });
       }
 

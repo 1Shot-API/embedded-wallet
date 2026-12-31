@@ -26,24 +26,40 @@ describe("BitcoinSigningUtils", () => {
   const compressed = secp256k1.getPublicKey(privateKey, true);
   const mainnet = btc.p2wpkh(compressed, btc.NETWORK);
   const testnet = btc.p2wpkh(compressed, btc.TEST_NETWORK);
-  const compressedKey = SECP256K1CompressedPublicKey(ConversionUtils.bytesToHex(compressed));
-  const mainnetAddress = BitcoinSegwitAccountAddressSchema.parse(mainnet.address);
-  const testnetAddress = BitcoinSegwitAccountAddressSchema.parse(testnet.address);
+  const compressedKey = SECP256K1CompressedPublicKey(
+    ConversionUtils.bytesToHex(compressed),
+  );
+  const mainnetAddress = BitcoinSegwitAccountAddressSchema.parse(
+    mainnet.address,
+  );
+  const testnetAddress = BitcoinSegwitAccountAddressSchema.parse(
+    testnet.address,
+  );
 
   it("accepts an address only on its own network", () => {
     assert.equal(typeof mainnet.address, "string");
     assert.equal(typeof testnet.address, "string");
     assert.doesNotThrow(() =>
-      BitcoinSigningUtils.assertAddress(mainnetAddress, BITCOIN_MAINNET_CHAIN_ID),
+      BitcoinSigningUtils.assertAddress(
+        mainnetAddress,
+        BITCOIN_MAINNET_CHAIN_ID,
+      ),
     );
     assert.throws(
-      () => BitcoinSigningUtils.assertAddress(testnetAddress, BITCOIN_MAINNET_CHAIN_ID),
+      () =>
+        BitcoinSigningUtils.assertAddress(
+          testnetAddress,
+          BITCOIN_MAINNET_CHAIN_ID,
+        ),
       (error: unknown) =>
         error instanceof OwsInvalidParamsError && error.code === -32602,
     );
     const taproot = btc.p2tr(compressed.subarray(1), undefined, btc.NETWORK);
     assert.doesNotThrow(() =>
-      BitcoinSigningUtils.assertAddress(BitcoinTaprootAccountAddressSchema.parse(taproot.address), BITCOIN_MAINNET_CHAIN_ID),
+      BitcoinSigningUtils.assertAddress(
+        BitcoinTaprootAccountAddressSchema.parse(taproot.address),
+        BITCOIN_MAINNET_CHAIN_ID,
+      ),
     );
   });
 
@@ -120,16 +136,27 @@ describe("BitcoinSigningUtils", () => {
       chainId: BITCOIN_MAINNET_CHAIN_ID,
       compactSignature: compact,
     });
-    const text = new TextDecoder().decode(unprefixedHexToBytes(proof.signatureHex));
+    const text = new TextDecoder().decode(
+      unprefixedHexToBytes(proof.signatureHex),
+    );
     assert.equal(text.startsWith("smp"), true);
-    assert.equal(proof.messageHashHex, ConversionUtils.bytesToUnprefixedHex(sighash));
+    assert.equal(
+      proof.messageHashHex,
+      ConversionUtils.bytesToUnprefixedHex(sighash),
+    );
   });
 
   it("puts an OP_RETURN memo in a signed payment", () => {
     const prepared = BitcoinSigningUtils.prepareWalletPayment({
       chainId: BITCOIN_TESTNET_CHAIN_ID,
       compressedPublicKey: compressedKey,
-      inputs: [{ txid: BitcoinTransactionHash("22".repeat(32)), vout: 0, valueSats: 10_000n }],
+      inputs: [
+        {
+          txid: BitcoinTransactionHash("22".repeat(32)),
+          vout: 0,
+          valueSats: 10_000n,
+        },
+      ],
       outputs: [{ address: testnetAddress, valueSats: 5_000n }],
       memo: new TextEncoder().encode("hi"),
     });
@@ -137,9 +164,12 @@ describe("BitcoinSigningUtils", () => {
       .sign(prepared.sighashes[0]!, privateKey)
       .toCompactRawBytes();
     const finished = prepared.finish([compact]);
-    const raw = btc.Transaction.fromRaw(unprefixedHexToBytes(finished.rawTransaction), {
-      allowUnknownOutputs: true,
-    });
+    const raw = btc.Transaction.fromRaw(
+      unprefixedHexToBytes(finished.rawTransaction),
+      {
+        allowUnknownOutputs: true,
+      },
+    );
     assert.equal(raw.outputsLength, 2);
     const data = raw.getOutput(1).script!;
     assert.equal(data[0], 0x6a);

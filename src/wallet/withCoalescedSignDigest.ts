@@ -70,7 +70,9 @@ export async function withCoalescedSignDigest<T>(
 
     if (options?.challenge) {
       if (!originalExecuteBatch) {
-        throw new Error("withCoalescedSignDigest: challenge requires executeBatch");
+        throw new Error(
+          "withCoalescedSignDigest: challenge requires executeBatch",
+        );
       }
       return originalExecuteBatch({
         ...ceremony,

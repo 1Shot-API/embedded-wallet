@@ -67,11 +67,17 @@ describe("RelayerClearSigningRepository", () => {
       configProvider,
     ).lookupCalldata(KEY);
     assert.ok(found);
-    assert.equal(found.path, "registry/1inch/calldata-AggregationRouterV6.json");
+    assert.equal(
+      found.path,
+      "registry/1inch/calldata-AggregationRouterV6.json",
+    );
     assert.equal(found.descriptor.format.intent, "Swap");
     assert.equal(calls.length, 1);
     const url = new URL(calls[0]!);
-    assert.equal(url.origin + url.pathname, "https://relayer.test/clear-signing/calldata");
+    assert.equal(
+      url.origin + url.pathname,
+      "https://relayer.test/clear-signing/calldata",
+    );
     assert.equal(url.searchParams.get("chainId"), "0x2105");
     assert.equal(url.searchParams.get("selector"), "0xd2d374e5");
   });
@@ -139,7 +145,10 @@ describe("RelayerClearSigningRepository", () => {
     const repository = new RelayerClearSigningRepository(configProvider, {
       cacheLimit: 1,
     });
-    const other = { ...KEY, address: EVMContractAddress(`0x${"22".repeat(20)}`) };
+    const other = {
+      ...KEY,
+      address: EVMContractAddress(`0x${"22".repeat(20)}`),
+    };
     await repository.lookupCalldata(KEY);
     await repository.lookupCalldata(other);
     await repository.lookupCalldata(KEY);

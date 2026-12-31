@@ -66,11 +66,7 @@ describe("call bundle store", () => {
     const now = 1_000;
     const { repo } = memoryRepo(() => now);
     await repo.put(bundle("0x01", now));
-    const existing = await repo.get(
-      "https://app.example",
-      "0xABC",
-      "0x01",
-    );
+    const existing = await repo.get("https://app.example", "0xABC", "0x01");
     assert.ok(existing);
     assert.equal(existing?.id, "0x01");
   });
@@ -114,10 +110,7 @@ describe("call bundle store", () => {
     const { repo, keys } = memoryRepo(() => 1);
     await repo.put(reservation("0x33", 1));
     await repo.remove("https://app.example", "0xabc", "0x33");
-    assert.equal(
-      await repo.get("https://app.example", "0xabc", "0x33"),
-      null,
-    );
+    assert.equal(await repo.get("https://app.example", "0xabc", "0x33"), null);
     assert.deepEqual(keys(), []);
   });
 

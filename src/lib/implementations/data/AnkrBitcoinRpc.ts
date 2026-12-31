@@ -137,7 +137,10 @@ export class AnkrBitcoinRpc implements IBitcoinRpc {
     if (!res.ok) {
       throw new Error(`Bitcoin fee request failed (${res.status})`);
     }
-    const body = (await res.json()) as { halfHourFee?: number; hourFee?: number };
+    const body = (await res.json()) as {
+      halfHourFee?: number;
+      hourFee?: number;
+    };
     const fee = body.halfHourFee ?? body.hourFee ?? 2;
     return Math.max(1, Math.ceil(fee));
   }
@@ -200,7 +203,9 @@ export class AnkrBitcoinRpc implements IBitcoinRpc {
           `Bitcoin balance request failed (${res.status}): ${text}`,
         );
       }
-      throw new Error(`Bitcoin balance request failed (${res.status}): ${text}`);
+      throw new Error(
+        `Bitcoin balance request failed (${res.status}): ${text}`,
+      );
     }
     const body = (await res.json()) as {
       balance?: string;
@@ -242,9 +247,7 @@ export class AnkrBitcoinRpc implements IBitcoinRpc {
     address: BitcoinSegwitAccountAddress,
     base: string,
   ): Promise<IBitcoinBalance> {
-    const res = await fetch(
-      `${base}/address/${encodeURIComponent(address)}`,
-    );
+    const res = await fetch(`${base}/address/${encodeURIComponent(address)}`);
     if (!res.ok) {
       throw new Error(
         `Bitcoin balance request failed (${res.status}): ${await res.text()}`,
@@ -344,10 +347,7 @@ export class AnkrBitcoinRpc implements IBitcoinRpc {
     }
   }
 
-  protected async jsonRpc<T>(
-    method: string,
-    params: unknown[],
-  ): Promise<T> {
+  protected async jsonRpc<T>(method: string, params: unknown[]): Promise<T> {
     const rpcUrl = await this.jsonRpcBase();
     const res = await fetch(rpcUrl, {
       method: "POST",
@@ -361,7 +361,9 @@ export class AnkrBitcoinRpc implements IBitcoinRpc {
     });
     if (!res.ok) {
       if (res.status === 403) {
-        throw new AnkrOriginDeniedError(`Bitcoin RPC ${method} failed (${res.status})`);
+        throw new AnkrOriginDeniedError(
+          `Bitcoin RPC ${method} failed (${res.status})`,
+        );
       }
       throw new Error(`Bitcoin RPC ${method} failed (${res.status})`);
     }

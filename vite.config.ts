@@ -153,22 +153,36 @@ function serveSignerPlugin(): Plugin {
   return {
     name: "ows-serve-signer",
     configureServer(server) {
-      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next) => {
-        const url = req.url?.split("?")[0] ?? "";
-        if (!url.startsWith("/signer")) {
-          next();
-          return;
-        }
+      server.middlewares.use(
+        (req: IncomingMessage, res: ServerResponse, next) => {
+          const url = req.url?.split("?")[0] ?? "";
+          if (!url.startsWith("/signer")) {
+            next();
+            return;
+          }
 
-        if (url === "/signer" || url === "/signer/") {
-          sendFile(res, path.join(signerPublicDir, "index.html"));
-          return;
-        }
+          if (url === "/signer" || url === "/signer/") {
+            sendFile(res, path.join(signerPublicDir, "index.html"));
+            return;
+          }
 
-        if (url.startsWith("/signer/src/")) {
+          if (url.startsWith("/signer/src/")) {
+            const filePath = resolveContainedPath(
+              signerPkgSrc,
+              url.slice("/signer/src/".length),
+            );
+            if (!filePath || !fs.existsSync(filePath)) {
+              res.statusCode = 404;
+              res.end("Not found");
+              return;
+            }
+            sendFile(res, filePath);
+            return;
+          }
+
           const filePath = resolveContainedPath(
-            signerPkgSrc,
-            url.slice("/signer/src/".length),
+            signerPublicDir,
+            url.slice("/signer/".length),
           );
           if (!filePath || !fs.existsSync(filePath)) {
             res.statusCode = 404;
@@ -176,20 +190,8 @@ function serveSignerPlugin(): Plugin {
             return;
           }
           sendFile(res, filePath);
-          return;
-        }
-
-        const filePath = resolveContainedPath(
-          signerPublicDir,
-          url.slice("/signer/".length),
-        );
-        if (!filePath || !fs.existsSync(filePath)) {
-          res.statusCode = 404;
-          res.end("Not found");
-          return;
-        }
-        sendFile(res, filePath);
-      });
+        },
+      );
     },
   };
 }
@@ -211,25 +213,27 @@ function serveHostMpaPlugin(): Plugin {
   return {
     name: "ows-serve-host-mpa",
     configureServer(server) {
-      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next) => {
-        const raw = req.url ?? "";
-        const q = raw.indexOf("?");
-        const pathname = q === -1 ? raw : raw.slice(0, q);
-        const search = q === -1 ? "" : raw.slice(q);
-        const target = entries[pathname];
-        if (!target) {
+      server.middlewares.use(
+        (req: IncomingMessage, res: ServerResponse, next) => {
+          const raw = req.url ?? "";
+          const q = raw.indexOf("?");
+          const pathname = q === -1 ? raw : raw.slice(0, q);
+          const search = q === -1 ? "" : raw.slice(q);
+          const target = entries[pathname];
+          if (!target) {
+            next();
+            return;
+          }
+          if (pathname === "/mobile" || pathname === "/create") {
+            res.statusCode = 301;
+            res.setHeader("Location", `${pathname}/${search}`);
+            res.end();
+            return;
+          }
+          req.url = `${target}${search}`;
           next();
-          return;
-        }
-        if (pathname === "/mobile" || pathname === "/create") {
-          res.statusCode = 301;
-          res.setHeader("Location", `${pathname}/${search}`);
-          res.end();
-          return;
-        }
-        req.url = `${target}${search}`;
-        next();
-      });
+        },
+      );
     },
   };
 }

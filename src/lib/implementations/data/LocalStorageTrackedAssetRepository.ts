@@ -70,7 +70,9 @@ export type TrackedAssetRepositoryOptions = {
 
 const EMPTY_EVM_OWNER = EVMAccountAddress("0x0");
 
-function isSolanaOwner(owner: AssetOwnerAddress): owner is SolanaAccountAddress {
+function isSolanaOwner(
+  owner: AssetOwnerAddress,
+): owner is SolanaAccountAddress {
   return !String(owner).startsWith("0x");
 }
 
@@ -273,9 +275,7 @@ export class LocalStorageTrackedAssetRepository
 
   async getBalances(
     owner: AssetOwnerAddress,
-    options:
-      | { id: TrackedAssetId }
-      | { chainId: EVMChainId | SolanaChainId },
+    options: { id: TrackedAssetId } | { chainId: EVMChainId | SolanaChainId },
   ): Promise<TrackedAsset[]> {
     const storageKey = await this.resolveStorageKey();
     const all = this.mergeWithDefaults(await this.readStoredAssets(storageKey));

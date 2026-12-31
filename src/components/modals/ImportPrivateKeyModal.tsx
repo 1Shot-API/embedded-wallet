@@ -81,9 +81,7 @@ export function ImportPrivateKeyModal({
   return (
     <Modal
       title={copy.title}
-      onBackdropDismiss={
-        phase === "error" ? () => onResolve(false) : undefined
-      }
+      onBackdropDismiss={phase === "error" ? () => onResolve(false) : undefined}
       actions={
         phase === "confirm"
           ? [

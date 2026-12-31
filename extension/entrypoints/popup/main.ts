@@ -13,7 +13,9 @@ const allowlistBtn = document.getElementById(
 const openWalletBtn = document.getElementById(
   "open-wallet-btn",
 ) as HTMLButtonElement;
-const optionsLink = document.getElementById("options-link") as HTMLAnchorElement;
+const optionsLink = document.getElementById(
+  "options-link",
+) as HTMLAnchorElement;
 
 let activeTabId: number | undefined;
 let activeOrigin: string | undefined;

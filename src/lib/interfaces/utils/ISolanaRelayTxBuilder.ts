@@ -1,4 +1,7 @@
-import type { SolanaAccountAddress, SolanaATAAddress } from "@1shotapi/ows-types";
+import type {
+  SolanaAccountAddress,
+  SolanaATAAddress,
+} from "@1shotapi/ows-types";
 import type { Instruction } from "@solana/kit";
 
 import type {
@@ -66,5 +69,8 @@ export interface ISolanaRelayTxBuilder {
   ): ISolanaRelayDraft;
 
   /** Compiled message bytes for the user to sign. */
-  compile(draft: ISolanaRelayDraft, params: ISolanaRelayCompileParams): Uint8Array;
+  compile(
+    draft: ISolanaRelayDraft,
+    params: ISolanaRelayCompileParams,
+  ): Uint8Array;
 }

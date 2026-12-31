@@ -15,8 +15,6 @@ import {
   SelectValue,
 } from "./ui/select";
 
-
-
 function ChainMark({ chain }: { chain: SupportedChain }) {
   return (
     <span className="flex min-w-0 items-center gap-2">

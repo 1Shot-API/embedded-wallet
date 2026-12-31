@@ -7,14 +7,12 @@ import {
   type EVMTransactionHash,
 } from "@1shotapi/ows-types";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  encodeFunctionData,
-  erc20Abi,
-  parseUnits,
-  type Hex,
-} from "viem";
+import { encodeFunctionData, erc20Abi, parseUnits, type Hex } from "viem";
 
-import type { IPaymentQuote, ITransactionWork } from "../../lib/interfaces/business";
+import type {
+  IPaymentQuote,
+  ITransactionWork,
+} from "../../lib/interfaces/business";
 import type { TrackedAsset } from "../../lib/types/domain";
 import { EAssetType } from "../../lib/types/enum/EAssetType";
 import { useStyle } from "../../style/StyleProvider";
@@ -22,10 +20,7 @@ import { chainTechnologyFor } from "../../wallet/activeAddress";
 import { useWalletSessionStore } from "../../wallet/sessionStore";
 import { useLiveTrackedBalance } from "../../wallet/useLiveTrackedBalance";
 import { useWallet } from "../../wallet/WalletProvider";
-import {
-  AddressInput,
-  type AddressInputValue,
-} from "../AddressInput";
+import { AddressInput, type AddressInputValue } from "../AddressInput";
 import { Modal } from "../Modal";
 import { PaymentFeePicker } from "../PaymentFeePicker";
 import { TokenAmountInput } from "../TokenAmountInput";

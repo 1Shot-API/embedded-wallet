@@ -749,8 +749,7 @@ export const ACME_PRESET: IStyleFormState = {
   setupCreate: "Get started",
   setupLogin: "Log in",
   setupCancel: "Cancel",
-  setupPasskeyTimeoutError:
-    "Passkey confirmation timed out. Please try again.",
+  setupPasskeyTimeoutError: "Passkey confirmation timed out. Please try again.",
   setupPasskeyFailedError:
     "Could not complete passkey authentication. Please try again.",
   selectNetworkTitle: "Select network",
@@ -1684,11 +1683,7 @@ export const DEFAULTS_PRESET: IStyleFormState = {
   solanaSenderRentReserveError: "",
 };
 
-function put(
-  target: Record<string, string>,
-  key: string,
-  value: string,
-): void {
+function put(target: Record<string, string>, key: string, value: string): void {
   const trimmed = value.trim();
   if (trimmed) target[key] = trimmed;
 }
@@ -1793,7 +1788,9 @@ function buildFeaturesObject(form: IStyleFormState): Record<string, unknown> {
   };
 }
 
-function buildBasicIdentityCopy(form: IStyleFormState): Record<string, unknown> {
+function buildBasicIdentityCopy(
+  form: IStyleFormState,
+): Record<string, unknown> {
   const copy: Record<string, unknown> = {};
   put(copy as Record<string, string>, "productName", form.productName);
   put(copy as Record<string, string>, "tagline", form.tagline);
@@ -1802,7 +1799,9 @@ function buildBasicIdentityCopy(form: IStyleFormState): Record<string, unknown> 
 }
 
 /** Nested modal/tab copy only (excludes productName, tagline, logoUrl). */
-function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown> {
+function buildNestedCopyFromForm(
+  form: IStyleFormState,
+): Record<string, unknown> {
   const copy: Record<string, unknown> = {};
 
   const connect: Record<string, string> = {};
@@ -2270,7 +2269,11 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   put(cancelDelegation, "title", form.cancelDelegationTitle);
   put(cancelDelegation, "confirmLabel", form.cancelDelegationConfirm);
   put(cancelDelegation, "rejectLabel", form.cancelDelegationReject);
-  put(cancelDelegation, "skipOnchainLabel", form.cancelDelegationSkipOnchainLabel);
+  put(
+    cancelDelegation,
+    "skipOnchainLabel",
+    form.cancelDelegationSkipOnchainLabel,
+  );
   put(
     cancelDelegation,
     "insufficientBalanceError",
@@ -2286,7 +2289,11 @@ function buildNestedCopyFromForm(form: IStyleFormState): Record<string, unknown>
   }
 
   const activateOfflinePermissions: Record<string, string> = {};
-  put(activateOfflinePermissions, "title", form.activateOfflinePermissionsTitle);
+  put(
+    activateOfflinePermissions,
+    "title",
+    form.activateOfflinePermissionsTitle,
+  );
   put(activateOfflinePermissions, "body", form.activateOfflinePermissionsBody);
   put(
     activateOfflinePermissions,
@@ -3212,11 +3219,7 @@ export function buildCopyConfigurePayload(
 }
 
 export type ConfigurePayloadSection =
-  | "features"
-  | "basic"
-  | "theme"
-  | "copy"
-  | "all";
+  "features" | "basic" | "theme" | "copy" | "all";
 
 /** Build a section-scoped or full `configure` RPC payload. */
 export function buildConfigurePayloadForSection(

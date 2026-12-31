@@ -95,11 +95,14 @@ export class TransactionUtils implements ITransactionUtils {
 
   chainLabelFor(
     chainId: EVMChainId | string | number,
-    chains: ReadonlyArray<{ chainId: EVMChainId | string | number; label: string }>,
+    chains: ReadonlyArray<{
+      chainId: EVMChainId | string | number;
+      label: string;
+    }>,
   ): string {
     return (
-      chains.find((chain) => String(chain.chainId) === String(chainId))?.label ??
-      String(chainId)
+      chains.find((chain) => String(chain.chainId) === String(chainId))
+        ?.label ?? String(chainId)
     );
   }
 }

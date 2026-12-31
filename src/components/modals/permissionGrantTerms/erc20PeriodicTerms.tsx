@@ -1,4 +1,7 @@
-import { EVMContractAddress, type IExecutionPermissionRequest } from "@1shotapi/ows-types";
+import {
+  EVMContractAddress,
+  type IExecutionPermissionRequest,
+} from "@1shotapi/ows-types";
 import { useEffect, useMemo, useState } from "react";
 import { formatUnits, getAddress } from "viem";
 
@@ -30,7 +33,10 @@ function readTokenAddress(data: Record<string, unknown>): string | null {
 export function isErc20PeriodicPermissionValid(
   executionRequest: IExecutionPermissionRequest,
 ): boolean {
-  const permissionData = executionRequest.permission.data as Record<string, unknown>;
+  const permissionData = executionRequest.permission.data as Record<
+    string,
+    unknown
+  >;
   const tokenAddress = readTokenAddress(permissionData);
   const amountAtoms = readPermissionAmountAtoms(permissionData);
   const durationSeconds = parsePeriodDurationSeconds(
@@ -47,7 +53,10 @@ export function isErc20PeriodicPermissionValid(
 export function buildErc20PeriodicGrantResult(
   executionRequest: IExecutionPermissionRequest,
 ): IGrantExecutionPermissionResult {
-  const permissionData = executionRequest.permission.data as Record<string, unknown>;
+  const permissionData = executionRequest.permission.data as Record<
+    string,
+    unknown
+  >;
   return {
     permission: {
       type: ERC20_TOKEN_PERIODIC,
@@ -65,7 +74,10 @@ export function Erc20PeriodicPermissionTerms({
 }) {
   const copy = useStyle().style.copy.grantExecutionPermission;
   const { listTrackedAssets, getKnownAsset } = useWallet();
-  const permissionData = executionRequest.permission.data as Record<string, unknown>;
+  const permissionData = executionRequest.permission.data as Record<
+    string,
+    unknown
+  >;
   const tokenAddress = readTokenAddress(permissionData);
 
   const [tokenSymbol, setTokenSymbol] = useState("TOKEN");
@@ -96,12 +108,7 @@ export function Erc20PeriodicPermissionTerms({
         setTokenSymbol(tracked.symbol);
         setTokenDecimals(tracked.decimals ?? 6);
         setTokenIconUrl(
-          resolveAssetIconUrl(
-            chainId,
-            token,
-            tracked.symbol,
-            tracked.iconUrl,
-          ),
+          resolveAssetIconUrl(chainId, token, tracked.symbol, tracked.iconUrl),
         );
         return;
       }
@@ -112,12 +119,7 @@ export function Erc20PeriodicPermissionTerms({
           setTokenSymbol(known.symbol);
           setTokenDecimals(known.decimals ?? 6);
           setTokenIconUrl(
-            resolveAssetIconUrl(
-              chainId,
-              token,
-              known.symbol,
-              known.iconUrl,
-            ),
+            resolveAssetIconUrl(chainId, token, known.symbol, known.iconUrl),
           );
         } else {
           setTokenIconUrl(undefined);
@@ -130,7 +132,12 @@ export function Erc20PeriodicPermissionTerms({
     return () => {
       cancelled = true;
     };
-  }, [executionRequest.chainId, getKnownAsset, listTrackedAssets, tokenAddress]);
+  }, [
+    executionRequest.chainId,
+    getKnownAsset,
+    listTrackedAssets,
+    tokenAddress,
+  ]);
 
   const amountAtoms = readPermissionAmountAtoms(permissionData);
   const durationSeconds = parsePeriodDurationSeconds(
@@ -156,9 +163,7 @@ export function Erc20PeriodicPermissionTerms({
   }, [amountAtoms, tokenDecimals, tokenSymbol]);
 
   const summaryWindow =
-    durationSeconds === null
-      ? "—"
-      : humanizePeriodDuration(durationSeconds);
+    durationSeconds === null ? "—" : humanizePeriodDuration(durationSeconds);
 
   return (
     <PermissionGrantTermsCard kindLabel={copy.permissionKindLabel}>

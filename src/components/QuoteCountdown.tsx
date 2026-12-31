@@ -109,8 +109,18 @@ export function QuoteCountdown({
   }, [ttlSeconds]);
 
   return (
-    <span className={cn("inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5", className)}>
-      <span className={cn("font-medium", updating && value ? "opacity-70" : undefined)}>
+    <span
+      className={cn(
+        "inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5",
+        className,
+      )}
+    >
+      <span
+        className={cn(
+          "font-medium",
+          updating && value ? "opacity-70" : undefined,
+        )}
+      >
         {value ?? (updating ? "…" : "—")}
       </span>
       {value ? (

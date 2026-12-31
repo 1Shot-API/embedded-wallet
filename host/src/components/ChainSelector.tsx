@@ -23,7 +23,10 @@ export interface IChainSelectorOption {
   badge?: string;
 }
 
-function compareOptions(a: IChainSelectorOption, b: IChainSelectorOption): number {
+function compareOptions(
+  a: IChainSelectorOption,
+  b: IChainSelectorOption,
+): number {
   const weightDiff = (b.weight ?? 0) - (a.weight ?? 0);
   if (weightDiff !== 0) return weightDiff;
   return a.label.localeCompare(b.label);
@@ -146,8 +149,7 @@ export function ChainSelector({
     ...catalog.map((o) => o.value.toLowerCase()),
     ...leadingOptions.map((o) => o.value.toLowerCase()),
   ]);
-  const showFallback =
-    Boolean(value) && !known.has(value.toLowerCase());
+  const showFallback = Boolean(value) && !known.has(value.toLowerCase());
 
   return (
     <Select

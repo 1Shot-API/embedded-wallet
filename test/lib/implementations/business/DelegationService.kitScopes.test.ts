@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { IAppendedCaveatConfiguration } from "@1shotapi/ows-types";
-import { createDelegation, getSmartAccountsEnvironment } from "@metamask/smart-accounts-kit";
+import {
+  createDelegation,
+  getSmartAccountsEnvironment,
+} from "@metamask/smart-accounts-kit";
 import { getAddress } from "viem";
 
 import { buildAppendedCaveatBuilder } from "@/lib/implementations/business/DelegationService.ts";
@@ -154,10 +157,7 @@ describe("kit scope delegation build (DelegationService path)", () => {
         caveats: withoutAppend,
       });
       assert.ok(scopeOnly.caveats.length > 0);
-      assert.equal(
-        delegation.caveats.length,
-        scopeOnly.caveats.length + 1,
-      );
+      assert.equal(delegation.caveats.length, scopeOnly.caveats.length + 1);
     });
   }
 });
@@ -170,7 +170,10 @@ describe("buildKitScopeAttenuatedPermission (all kit scopes)", () => {
         isAdjustmentAllowed: false,
         data: permissionDataForType(permissionType),
       };
-      const result = buildKitScopeAttenuatedPermission(permission, appendedTarget);
+      const result = buildKitScopeAttenuatedPermission(
+        permission,
+        appendedTarget,
+      );
       assert.equal(result.type, permissionType);
       const data = result.data as Record<string, unknown>;
       assertAttenuatedScopeFields(permissionType, data);

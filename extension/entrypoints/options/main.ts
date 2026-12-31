@@ -1,10 +1,14 @@
 import { getSettings, setSettings } from "../../src/shared/storage";
 
-const walletUrlInput = document.getElementById("wallet-url") as HTMLInputElement;
+const walletUrlInput = document.getElementById(
+  "wallet-url",
+) as HTMLInputElement;
 const preferInput = document.getElementById(
   "prefer-oneshot",
 ) as HTMLInputElement;
-const allowlistInput = document.getElementById("allowlist") as HTMLTextAreaElement;
+const allowlistInput = document.getElementById(
+  "allowlist",
+) as HTMLTextAreaElement;
 const saveBtn = document.getElementById("save-btn") as HTMLButtonElement;
 const statusEl = document.getElementById("status")!;
 

@@ -23,7 +23,8 @@ type BridgeGlobal = typeof globalThis & {
 };
 
 function postToPage(
-  message: ContentToInpageResponse | ContentToInpageEvent | ContentToInpageConfig,
+  message:
+    ContentToInpageResponse | ContentToInpageEvent | ContentToInpageConfig,
 ): void {
   window.postMessage(message, "*");
 }

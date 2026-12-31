@@ -8,7 +8,6 @@ import type { SupportedChain } from "../../lib/types/domain";
 import { useStyle } from "../../style/StyleProvider";
 import { Modal } from "../Modal";
 
-
 export interface ISelectNetworkModalProps {
   chains: readonly SupportedChain[];
   selectedChainId: OWSChainId;

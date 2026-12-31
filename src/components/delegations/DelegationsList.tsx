@@ -13,11 +13,7 @@ import { faviconUrl, truncateAddress } from "../../lib/utils/identityDisplay";
 import { useStyle } from "../../style/StyleProvider";
 import { useWallet } from "../../wallet/WalletProvider";
 
-
-function fillTemplate(
-  template: string,
-  vars: Record<string, string>,
-): string {
+function fillTemplate(template: string, vars: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => vars[key] ?? "");
 }
 
@@ -86,8 +82,7 @@ function DelegationRowSummary({ row }: { row: IDelegationSummary }) {
     };
   }, [getKnownAsset, row.chainId, row.tokenAddress]);
 
-  const chainLabel =
-    resolveChain(row.chainId)?.label ?? String(row.chainId);
+  const chainLabel = resolveChain(row.chainId)?.label ?? String(row.chainId);
 
   const destinationLabel = (() => {
     if (row.destinationChainId === undefined) return "destination";

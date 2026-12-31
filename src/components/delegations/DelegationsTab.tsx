@@ -1,10 +1,6 @@
-import type {
-  EVMChainId,
-  EVMTransactionHash,
-} from "@1shotapi/ows-types";
+import type { EVMChainId, EVMTransactionHash } from "@1shotapi/ows-types";
 import { RefreshCwIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-
 
 import { Button } from "@/components/ui/button";
 
@@ -16,11 +12,7 @@ import { SentTransactionModal } from "../modals/SentTransactionModal";
 
 import { DelegationsList } from "./DelegationsList";
 
-
-function fillTemplate(
-  template: string,
-  vars: Record<string, string>,
-): string {
+function fillTemplate(template: string, vars: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => vars[key] ?? "");
 }
 
@@ -61,9 +53,7 @@ export function DelegationsTab() {
         return next;
       });
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : copy.loadFailedError,
-      );
+      setError(err instanceof Error ? err.message : copy.loadFailedError);
     } finally {
       setLoading(false);
     }
@@ -80,9 +70,7 @@ export function DelegationsTab() {
       await refreshDelegationsFromRelayer();
       await reload();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : copy.refreshFailedError,
-      );
+      setError(err instanceof Error ? err.message : copy.refreshFailedError);
     } finally {
       setRefreshing(false);
     }
@@ -121,9 +109,7 @@ export function DelegationsTab() {
       ) {
         return;
       }
-      setError(
-        err instanceof Error ? err.message : copy.cancelFailedError,
-      );
+      setError(err instanceof Error ? err.message : copy.cancelFailedError);
     } finally {
       setCanceling(false);
     }

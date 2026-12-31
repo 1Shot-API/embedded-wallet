@@ -13,7 +13,9 @@ import type { IHostOriginProvider } from "@/lib/interfaces/utils/IHostOriginProv
 
 const TOKEN = EVMContractAddress("0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913");
 const SPENDER = EVMAccountAddress("0x000000000022D473030F116dDEE9F6B43aC78BA3");
-const RECIPIENT = EVMAccountAddress("0x1111111111111111111111111111111111111111");
+const RECIPIENT = EVMAccountAddress(
+  "0x1111111111111111111111111111111111111111",
+);
 
 const utils = new TransactionUtils({
   getHostDomain: () => null,

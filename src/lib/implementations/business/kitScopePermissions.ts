@@ -1,8 +1,9 @@
-import { type IAppendedCaveatConfiguration, type IExecutionPermission , EVMAccountAddress } from "@1shotapi/ows-types";
 import {
-  type createDelegation,
-  ScopeType,
-} from "@metamask/smart-accounts-kit";
+  type IAppendedCaveatConfiguration,
+  type IExecutionPermission,
+  EVMAccountAddress,
+} from "@1shotapi/ows-types";
+import { type createDelegation, ScopeType } from "@metamask/smart-accounts-kit";
 import { getAddress, isHex, type Hex } from "viem";
 
 import type { GrantPermissionModalKind } from "../../../wallet/modalTypes";
@@ -72,7 +73,8 @@ function toNumberField(value: unknown, field: string): number {
 
 function optionalStartUnix(data: Record<string, unknown>): number | undefined {
   const startRaw = data.startDate ?? data.startTime ?? data.start;
-  if (typeof startRaw === "number" && Number.isFinite(startRaw)) return startRaw;
+  if (typeof startRaw === "number" && Number.isFinite(startRaw))
+    return startRaw;
   if (typeof startRaw === "string" && /^\d+$/.test(startRaw.trim())) {
     return Number(startRaw.trim());
   }
@@ -89,7 +91,10 @@ function parseAllowedCalldataScope(
       throw new Error(`allowedCalldata[${index}] must be an object`);
     }
     const row = entry as Record<string, unknown>;
-    const startIndex = toNumberField(row.startIndex, `allowedCalldata[${index}].startIndex`);
+    const startIndex = toNumberField(
+      row.startIndex,
+      `allowedCalldata[${index}].startIndex`,
+    );
     const value = row.value;
     if (typeof value !== "string" || !isHex(value)) {
       throw new Error(`allowedCalldata[${index}].value must be hex`);
@@ -127,7 +132,9 @@ function appendCalldataToScope<T extends Record<string, unknown>>(
   const allowedCalldata = parseAllowedCalldataScope(data);
   const exactCalldata = parseExactCalldataScope(data);
   if (allowedCalldata && exactCalldata) {
-    throw new Error("Cannot specify both allowedCalldata and exactCalldata on scope data");
+    throw new Error(
+      "Cannot specify both allowedCalldata and exactCalldata on scope data",
+    );
   }
   return {
     ...scope,
@@ -179,7 +186,10 @@ export function parseNativeStreamingData(data: Record<string, unknown>) {
 export function parseNativePeriodTransferData(data: Record<string, unknown>) {
   const durationRaw = data.periodDuration ?? data.period ?? data.duration;
   return {
-    periodAmount: toBigIntAmount(data.periodAmount ?? data.amount, "periodAmount"),
+    periodAmount: toBigIntAmount(
+      data.periodAmount ?? data.amount,
+      "periodAmount",
+    ),
     periodDuration: toNumberField(durationRaw, "periodDuration"),
     startDate: optionalStartUnix(data) ?? Math.floor(Date.now() / 1000),
     scopeCalldata: data,
@@ -238,10 +248,7 @@ function readHexAddressArray(
   });
 }
 
-function readSelectorArray(
-  data: Record<string, unknown>,
-  key: string,
-): Hex[] {
+function readSelectorArray(data: Record<string, unknown>, key: string): Hex[] {
   const raw = data[key] ?? data.methods;
   if (!Array.isArray(raw) || raw.length === 0) {
     throw new Error(`${key} must be a non-empty array`);
@@ -351,7 +358,9 @@ export function buildKitScopeConfig(
     case FUNCTION_CALL: {
       const parsed = parseFunctionCallData(data);
       if (parsed.allowedCalldata && parsed.exactCalldata) {
-        throw new Error("Cannot specify both allowedCalldata and exactCalldata");
+        throw new Error(
+          "Cannot specify both allowedCalldata and exactCalldata",
+        );
       }
       return {
         type: ScopeType.FunctionCall,
@@ -361,7 +370,9 @@ export function buildKitScopeConfig(
         ...(parsed.allowedCalldata?.length
           ? { allowedCalldata: parsed.allowedCalldata }
           : {}),
-        ...(parsed.exactCalldata ? { exactCalldata: parsed.exactCalldata } : {}),
+        ...(parsed.exactCalldata
+          ? { exactCalldata: parsed.exactCalldata }
+          : {}),
       };
     }
     default:
@@ -454,7 +465,9 @@ export function buildKitScopeAttenuatedPermission(
         ...(parsed.allowedCalldata?.length
           ? { allowedCalldata: parsed.allowedCalldata }
           : {}),
-        ...(parsed.exactCalldata ? { exactCalldata: parsed.exactCalldata } : {}),
+        ...(parsed.exactCalldata
+          ? { exactCalldata: parsed.exactCalldata }
+          : {}),
       };
       break;
     }

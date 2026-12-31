@@ -1,7 +1,4 @@
-import {
-  ChainUtils,
-  type EVMChainId,
-} from "@1shotapi/ows-types";
+import { ChainUtils, type EVMChainId } from "@1shotapi/ows-types";
 
 /** Lowercase host for SIWE origin comparison (strips port). */
 export function normalizeSiweHost(value: string): string {
@@ -30,7 +27,9 @@ export function siweDomainMatchesHost(
 ): boolean {
   const messageHost = normalizeSiweHost(domain);
   const requester = normalizeSiweHost(hostDomain);
-  return messageHost.length > 0 && requester.length > 0 && messageHost === requester;
+  return (
+    messageHost.length > 0 && requester.length > 0 && messageHost === requester
+  );
 }
 
 /** True when the SIWE URI points at the same host as `domain` (path/query ignored). */
