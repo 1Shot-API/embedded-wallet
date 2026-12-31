@@ -10,9 +10,7 @@ import type { AssetActivity } from "../../types/domain/AssetActivity";
 /**
  * Routes asset activity to the EVM (Blockscout) or Solana (Alchemy ATA) backend.
  */
-export class CompositeAssetActivityRepository
-  implements IAssetActivityRepository
-{
+export class CompositeAssetActivityRepository implements IAssetActivityRepository {
   constructor(
     private readonly evm: IAssetActivityRepository,
     private readonly solana: IAssetActivityRepository,

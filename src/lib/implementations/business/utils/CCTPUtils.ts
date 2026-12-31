@@ -157,11 +157,7 @@ const ROUTES: readonly ICctpRoute[] = [
   route(EChain.Sonic, ECircleDomainId.Sonic, EChainNetworkType.Mainnet),
   route(EChain.Unichain, ECircleDomainId.Unichain, EChainNetworkType.Mainnet),
   route(EChain.Solana, ECircleDomainId.Solana, EChainNetworkType.Mainnet),
-  route(
-    EChain.SolanaDevnet,
-    ECircleDomainId.Solana,
-    EChainNetworkType.Testnet,
-  ),
+  route(EChain.SolanaDevnet, ECircleDomainId.Solana, EChainNetworkType.Testnet),
 ];
 
 const BY_CHAIN = new Map(
@@ -234,10 +230,7 @@ export class CCTPUtils implements ICCTPUtils {
     };
   }
 
-  computeBurnFees(
-    amountAtoms: bigint,
-    fee: IIrisForwardingFee,
-  ): ICctpBurnFees {
+  computeBurnFees(amountAtoms: bigint, fee: IIrisForwardingFee): ICctpBurnFees {
     const forwardFee = BigInt(fee.forwardFee.med);
     const protocolFee =
       (amountAtoms * BigInt(Math.round(fee.minimumFee * 100))) / 1_000_000n;
@@ -307,9 +300,7 @@ export class CCTPUtils implements ICCTPUtils {
   encodeSolanaAtaSetupForwardHook(
     recipientOwner: SolanaAccountAddress,
   ): HexStringType {
-    const ownerBytes32 = ConversionUtils.solanaAccountToBytes32(
-      recipientOwner,
-    );
+    const ownerBytes32 = ConversionUtils.solanaAccountToBytes32(recipientOwner);
     return HexString(
       concatHex([
         stringToHex("cctp-forward", { size: 24 }),

@@ -1,4 +1,7 @@
-import { OwsUserRejectedError, type OWSAnalyticsEvent } from "@1shotapi/ows-types";
+import {
+  OwsUserRejectedError,
+  type OWSAnalyticsEvent,
+} from "@1shotapi/ows-types";
 
 export function isAnalyticsCancelled(error: unknown): boolean {
   return error instanceof OwsUserRejectedError;

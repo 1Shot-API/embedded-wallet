@@ -54,7 +54,9 @@ function waitForSidepanelPort(timeoutMs: number): Promise<boolean> {
   }
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
-      sidepanelReadyWaiters = sidepanelReadyWaiters.filter((w) => w !== onReady);
+      sidepanelReadyWaiters = sidepanelReadyWaiters.filter(
+        (w) => w !== onReady,
+      );
       resolve(false);
     }, timeoutMs);
     const onReady = () => {

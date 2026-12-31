@@ -345,10 +345,7 @@ async function persistDiffToDb(
     const prevCred = prev.credentials[id];
     const prevBlobId = prev.blobIds[id];
     const nextBlobId = next.blobIds[id];
-    if (
-      !recordEqual(prevCred, credential) ||
-      prevBlobId !== nextBlobId
-    ) {
+    if (!recordEqual(prevCred, credential) || prevBlobId !== nextBlobId) {
       const record: IVaultCredentialRecord = {
         ...credential,
         ...(nextBlobId ? { remoteBlobId: nextBlobId } : {}),
@@ -366,10 +363,7 @@ async function persistDiffToDb(
     const prevDel = prev.delegations[id];
     const prevBlobId = prev.blobIds[id];
     const nextBlobId = next.blobIds[id];
-    if (
-      !recordEqual(prevDel, delegation) ||
-      prevBlobId !== nextBlobId
-    ) {
+    if (!recordEqual(prevDel, delegation) || prevBlobId !== nextBlobId) {
       const record: IVaultDelegationRecord = {
         ...delegation,
         ...(nextBlobId ? { remoteBlobId: nextBlobId } : {}),
@@ -453,9 +447,7 @@ export function createIdbVaultStore(): IVaultStore {
 }
 
 /** In-memory vault store for tests / SSR. */
-export function createMemoryVaultStore(
-  initial?: IVaultSnapshot,
-): IVaultStore {
+export function createMemoryVaultStore(initial?: IVaultSnapshot): IVaultStore {
   let snapshot = initial ? cloneSnapshot(initial) : emptySnapshot();
   return {
     async loadAll(): Promise<IVaultSnapshot> {
@@ -480,4 +472,7 @@ export async function idbClearVaultStores(): Promise<void> {
   await clearVaultStores(db);
 }
 
-export { emptySnapshot as emptyVaultSnapshot, cloneSnapshot as cloneVaultSnapshot };
+export {
+  emptySnapshot as emptyVaultSnapshot,
+  cloneSnapshot as cloneVaultSnapshot,
+};

@@ -36,7 +36,9 @@ const SWAP = fixture("lookup-1inch-clipperSwap-base.json");
 const PERMIT = fixture("lookup-usdc-permit-optimism.json");
 
 const BASE = EVMChainId("0x2105");
-const ONEINCH = EVMContractAddress("0x111111125421cA6dc452d289314280a0f8842A65");
+const ONEINCH = EVMContractAddress(
+  "0x111111125421cA6dc452d289314280a0f8842A65",
+);
 const USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const USDC_OPTIMISM = "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85";
 const SIGNER = EVMAccountAddress("0x1111111111111111111111111111111111111111");
@@ -179,7 +181,9 @@ describe("ClearSigningService.describeTransaction", () => {
     );
     const approve = HexString(
       encodeFunctionData({
-        abi: [parseAbiItem("function approve(address spender, uint256 amount)")],
+        abi: [
+          parseAbiItem("function approve(address spender, uint256 amount)"),
+        ],
         args: [SPENDER, 2_000_000n],
       }),
     );

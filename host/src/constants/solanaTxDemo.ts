@@ -184,8 +184,7 @@ export async function standardSignTransactionDemo(params: {
 }): Promise<string> {
   const wallet = findOwsSolanaWallet();
   const feature = wallet.features[SolanaSignTransaction] as
-    | { signTransaction: (...inputs: unknown[]) => Promise<unknown> }
-    | undefined;
+    { signTransaction: (...inputs: unknown[]) => Promise<unknown> } | undefined;
   if (!feature?.signTransaction) {
     throw new Error("Wallet does not support solana:signTransaction");
   }

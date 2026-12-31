@@ -62,10 +62,7 @@ function readBigInt(data: Record<string, unknown>, key: string): bigint | null {
   return null;
 }
 
-function readStringArray(
-  data: Record<string, unknown>,
-  key: string,
-): string[] {
+function readStringArray(data: Record<string, unknown>, key: string): string[] {
   const v = data[key];
   if (!Array.isArray(v)) return [];
   return v.filter((x): x is string => typeof x === "string" && x !== "");
@@ -89,7 +86,10 @@ export function isAppendedCaveatValid(
   caveat: IAppendedCaveatConfiguration,
 ): boolean {
   if (typeof caveat !== "object" || caveat === null) return false;
-  if (typeof caveat.type !== "string" || !(caveat.type in CAVEAT_DISPLAY_NAME)) {
+  if (
+    typeof caveat.type !== "string" ||
+    !(caveat.type in CAVEAT_DISPLAY_NAME)
+  ) {
     return false;
   }
   if (
@@ -129,7 +129,9 @@ export function resolveAppendedCaveatRows(
         ...(startIndex !== null
           ? [{ label: "Calldata offset", value: String(startIndex) }]
           : []),
-        ...(value ? [{ label: "Pinned value", value: truncateMiddle(value) }] : []),
+        ...(value
+          ? [{ label: "Pinned value", value: truncateMiddle(value) }]
+          : []),
       ];
     }
     case "allowedTargets": {
@@ -168,18 +170,26 @@ export function resolveAppendedCaveatRows(
     case "limitedCalls": {
       const limit = readNumber(data, "limit");
       return [
-        { label: "Max redemptions", value: limit !== null ? String(limit) : "—" },
+        {
+          label: "Max redemptions",
+          value: limit !== null ? String(limit) : "—",
+        },
       ];
     }
     case "nonce": {
       const nonce = readString(data, "nonce");
       return [
-        { label: "Revocation nonce", value: nonce ? truncateMiddle(nonce) : "—" },
+        {
+          label: "Revocation nonce",
+          value: nonce ? truncateMiddle(nonce) : "—",
+        },
       ];
     }
     case "id": {
       const id = readBigInt(data, "id");
-      return [{ label: "One-time ID", value: id !== null ? id.toString() : "—" }];
+      return [
+        { label: "One-time ID", value: id !== null ? id.toString() : "—" },
+      ];
     }
     case CHAINLINK_PRICE_RULE: {
       try {
@@ -215,8 +225,7 @@ export function resolveAppendedCaveatRows(
             BigInt(parsed.triggerPrice),
             parsed.expectedDecimals,
           );
-          const cmp =
-            parsed.ruleKind === RULE_KIND_ABSOLUTE_GTE ? "≥" : "≤";
+          const cmp = parsed.ruleKind === RULE_KIND_ABSOLUTE_GTE ? "≥" : "≤";
           rows.push({
             label: "Trigger",
             value: `Price ${cmp} $${usd}`,

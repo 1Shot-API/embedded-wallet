@@ -41,7 +41,7 @@ function chain(
     useRelayer,
     "/logo.png",
     true,
-    UriString("https://rpc.example")  ,
+    UriString("https://rpc.example"),
     String(id),
     UriString("https://explorer.example"),
     dest,
@@ -235,7 +235,12 @@ describe("CCTPUtils", () => {
     const ethereum = chain(EChain.Ethereum, EChainNetworkType.Mainnet, true);
     const sepolia = chain(EChain.Sepolia, EChainNetworkType.Testnet, true);
     const bsc = chain(EChain.Bsc, EChainNetworkType.Mainnet, false);
-    const arcMainnet = chain(EChain.Arc, EChainNetworkType.Mainnet, false, false);
+    const arcMainnet = chain(
+      EChain.Arc,
+      EChainNetworkType.Mainnet,
+      false,
+      false,
+    );
 
     it("allows a same-network CCTP destination other than source", () => {
       assert.equal(cctp.isValidDestination(base, ethereum), true);

@@ -5,7 +5,6 @@ import type { TrackedAssetId } from "../lib/types/primitives";
 import { useStyle } from "../style/StyleProvider";
 import { useLiveTrackedBalance } from "../wallet/useLiveTrackedBalance";
 
-
 export interface IBalanceDisplayProps {
   trackedAssetId: TrackedAssetId;
   balance: bigint | null;

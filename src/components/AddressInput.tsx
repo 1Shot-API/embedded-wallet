@@ -16,9 +16,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type BarcodeDetectorLike = {
-  detect: (
-    source: ImageBitmapSource,
-  ) => Promise<Array<{ rawValue: string }>>;
+  detect: (source: ImageBitmapSource) => Promise<Array<{ rawValue: string }>>;
 };
 
 declare global {
@@ -30,10 +28,7 @@ declare global {
 }
 
 export type AddressInputValue =
-  | EVMAccountAddress
-  | SolanaAccountAddress
-  | BitcoinSegwitAccountAddress
-  | null;
+  EVMAccountAddress | SolanaAccountAddress | BitcoinSegwitAccountAddress | null;
 
 export interface IAddressInputProps<T extends EChainTechnology> {
   technology: T;

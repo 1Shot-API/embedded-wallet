@@ -52,12 +52,7 @@ export function AssetList({
         /* list already painted; refresh errors stay in console */
       });
     }
-  }, [
-    listTrackedAssets,
-    chainId,
-    copy.loadFailedError,
-    requestBalanceRefresh,
-  ]);
+  }, [listTrackedAssets, chainId, copy.loadFailedError, requestBalanceRefresh]);
 
   useEffect(() => {
     void reload();
@@ -74,16 +69,13 @@ export function AssetList({
       await requestBalanceRefresh(undefined, chainId);
       setRows(await listTrackedAssets(chainId));
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : copy.refreshFailedError,
-      );
+      setError(err instanceof Error ? err.message : copy.refreshFailedError);
     } finally {
       setRefreshing(false);
     }
   };
 
-  const networkLabel =
-    resolveChain(chainId)?.label ?? String(chainId);
+  const networkLabel = resolveChain(chainId)?.label ?? String(chainId);
 
   return (
     <div className="flex flex-col gap-3">
@@ -109,9 +101,7 @@ export function AssetList({
         </Button>
       </div>
 
-      {error ? (
-        <p className="text-destructive m-0 text-sm">{error}</p>
-      ) : null}
+      {error ? <p className="text-destructive m-0 text-sm">{error}</p> : null}
 
       {loading ? (
         <p className="text-muted-foreground m-0 text-sm">{copy.loadingBody}</p>

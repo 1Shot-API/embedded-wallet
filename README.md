@@ -29,19 +29,19 @@ confirm top-level `/?createHost=1` still shows normal onboarding.
 
 One passkey session derives the EVM account, the Solana address, and a native SegWit Bitcoin address. Hosts embed one iframe (`https://wallet.1shotapi.com/`). EVM uses EIP-1193 through `OWSProxy`. Solana and Bitcoin are namespaces on that session (`wallet.solana`, `wallet.bitcoin`).
 
-| Chain | Networks | In the wallet | Host API |
-|-------|----------|---------------|----------|
-| EVM | Arc, Ethereum, Base, and their testnets | Balances, send, Circle USDC onramp, CCTP, and EIP-7710 delegations. The 1Shot Relayer sponsors these transactions. | EIP-1193 via `OWSProxy` |
-| Solana | Mainnet and Devnet | SOL and SPL balances and sends, associated-token-account create and close, and USDC arriving through CCTP. Transactions submit through the wallet's Solana RPC. | `getAccountAddress`, `signMessage`, `signTransaction`, `signAndSendTransaction`, and Sign In With Solana |
-| Bitcoin | Mainnet and Testnet | Balance and send from one static native SegWit address. Sends run in the wallet UI. | `bitcoin.getAccountAddresses` (BIP-122, intention `payment`) |
+| Chain   | Networks                                | In the wallet                                                                                                                                                   | Host API                                                                                                 |
+| ------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| EVM     | Arc, Ethereum, Base, and their testnets | Balances, send, Circle USDC onramp, CCTP, and EIP-7710 delegations. The 1Shot Relayer sponsors these transactions.                                              | EIP-1193 via `OWSProxy`                                                                                  |
+| Solana  | Mainnet and Devnet                      | SOL and SPL balances and sends, associated-token-account create and close, and USDC arriving through CCTP. Transactions submit through the wallet's Solana RPC. | `getAccountAddress`, `signMessage`, `signTransaction`, `signAndSendTransaction`, and Sign In With Solana |
+| Bitcoin | Mainnet and Testnet                     | Balance and send from one static native SegWit address. Sends run in the wallet UI.                                                                             | `bitcoin.getAccountAddresses` (BIP-122, intention `payment`)                                             |
 
 ## Stack
 
-| Path | Content |
-|------|---------|
-| `/` | React Branding Layer (Vite bundle) |
-| `/signer/` | Static `@1shotapi/ows-signer` ES modules |
-| `/create/` | First-party Host page for Safari passkey create |
+| Path         | Content                                                                                                                                                    |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`          | React Branding Layer (Vite bundle)                                                                                                                         |
+| `/signer/`   | Static `@1shotapi/ows-signer` ES modules                                                                                                                   |
+| `/create/`   | First-party Host page for Safari passkey create                                                                                                            |
 | `extension/` | MV3 Chrome/Firefox extension (MetaMask-style host). **Shelved:** the wallet refuses extension embedders — see [`extension/README.md`](extension/README.md) |
 
 Production deliverable: a static **nginx** Docker image (no server-side runtime).
@@ -63,8 +63,8 @@ authorize arbitrary host origins. Top-level Branding uses an inline iframe.
 Override either way for local/ngrok CSP testing:
 
 ```js
-localStorage.setItem("circlePopup", "true")  // force popup
-localStorage.setItem("circlePopup", "false") // force iframe
+localStorage.setItem("circlePopup", "true"); // force popup
+localStorage.setItem("circlePopup", "false"); // force iframe
 ```
 
 ## Develop
@@ -76,12 +76,12 @@ npm run dev:host      # Test Host Layer (configure knobs + EIP-1193)
 npm run dev:extension # Browser extension (side panel + EIP-1193 shim)
 ```
 
-| Service | Local URL |
-|---------|-----------|
-| Branding (`/`) | http://localhost:5174/ |
+| Service              | Local URL                     |
+| -------------------- | ----------------------------- |
+| Branding (`/`)       | http://localhost:5174/        |
 | Signing (`/signer/`) | http://localhost:5174/signer/ |
-| Create (`/create/`) | http://localhost:5174/create/ |
-| Test host | http://localhost:5173 |
+| Create (`/create/`)  | http://localhost:5174/create/ |
+| Test host            | http://localhost:5173         |
 
 **Passkeys need HTTPS on every layer, including locally.** Browsers treat `http://localhost` as trusted for some passkey operations but not all of them, so a plain-HTTP setup can load and look fine and then fail at account creation or login. The error shown in the wallet does not mention HTTPS.
 
@@ -132,16 +132,16 @@ proxy.analytics.on((event) => {
 });
 ```
 
-| `name` | When | Notable fields |
-|--------|------|----------------|
-| `AccountCreated` / `AccountCreateFailed` / `AccountCreateCancelled` | Passkey create | `accountAddress`, `errorCode` |
-| `PersonalSign` / `…Failed` / `…Cancelled` | EIP-191 sign | `accountAddress`, `messageLength`, `durationMs` |
-| `TypedSign` / `…Failed` / `…Cancelled` | EIP-712 sign | `accountAddress`, `primaryType`, `durationMs` |
-| `TransactionSubmitted` / `…Failed` / `…Cancelled` | Send / host tx | `accountAddress`, `chainId`, `to`, `txHash`, `methodId`, `durationMs` |
-| `CredentialIssued` / `…Failed` / `…Cancelled` | OID4VCI accept | `issuerOrigin`, `durationMs` |
-| `CredentialPresented` / `…Failed` / `…Cancelled` | OID4VP present | `verifierOrigin`, `durationMs` |
-| `DelegationCreated` / `…Failed` / `…Cancelled` | EIP-7715 grant | `accountAddress`, `chainId`, `durationMs` |
-| `DelegationCancelled` / `…Failed` / `DelegationCancelAborted` | EIP-7715 revoke | `accountAddress`, `chainId`, `txHash`, `durationMs` |
+| `name`                                                              | When            | Notable fields                                                        |
+| ------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------- |
+| `AccountCreated` / `AccountCreateFailed` / `AccountCreateCancelled` | Passkey create  | `accountAddress`, `errorCode`                                         |
+| `PersonalSign` / `…Failed` / `…Cancelled`                           | EIP-191 sign    | `accountAddress`, `messageLength`, `durationMs`                       |
+| `TypedSign` / `…Failed` / `…Cancelled`                              | EIP-712 sign    | `accountAddress`, `primaryType`, `durationMs`                         |
+| `TransactionSubmitted` / `…Failed` / `…Cancelled`                   | Send / host tx  | `accountAddress`, `chainId`, `to`, `txHash`, `methodId`, `durationMs` |
+| `CredentialIssued` / `…Failed` / `…Cancelled`                       | OID4VCI accept  | `issuerOrigin`, `durationMs`                                          |
+| `CredentialPresented` / `…Failed` / `…Cancelled`                    | OID4VP present  | `verifierOrigin`, `durationMs`                                        |
+| `DelegationCreated` / `…Failed` / `…Cancelled`                      | EIP-7715 grant  | `accountAddress`, `chainId`, `durationMs`                             |
+| `DelegationCancelled` / `…Failed` / `DelegationCancelAborted`       | EIP-7715 revoke | `accountAddress`, `chainId`, `txHash`, `durationMs`                   |
 
 The same rich payload is also POSTed fire-and-forget to the 1Shot relayer
 `POST /wallet/product-events`. The local Host playground (`host/`) shows a live
@@ -188,13 +188,13 @@ docker run --rm -p 8080:80 oneshot-wallet
 
 ## Scripts
 
-| Script | Purpose |
-|--------|---------|
-| `dev` / `dev:local` | Dev server (± ngrok) |
-| `dev:host` | Test Host Layer |
-| `build` | Typecheck + Vite build + copy signer from `node_modules` |
-| `clean` | Remove `dist/` |
-| `lint` | `tsc --noEmit` |
+| Script              | Purpose                                                  |
+| ------------------- | -------------------------------------------------------- |
+| `dev` / `dev:local` | Dev server (± ngrok)                                     |
+| `dev:host`          | Test Host Layer                                          |
+| `build`             | Typecheck + Vite build + copy signer from `node_modules` |
+| `clean`             | Remove `dist/`                                           |
+| `lint`              | `tsc --noEmit`                                           |
 
 ## Refactor roadmap
 

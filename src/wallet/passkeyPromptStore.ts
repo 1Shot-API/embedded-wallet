@@ -26,25 +26,27 @@ function allocateId(): string {
  * Stack of in-flight passkey explanations. Nested ceremonies push/pop so the
  * visible copy always matches the innermost WebAuthn prompt.
  */
-export const usePasskeyPromptStore = create<IPasskeyPromptStore>((set, get) => ({
-  stack: [],
-  activeReason: null,
+export const usePasskeyPromptStore = create<IPasskeyPromptStore>(
+  (set, get) => ({
+    stack: [],
+    activeReason: null,
 
-  show: (reason) => {
-    const id = allocateId();
-    const stack = [...get().stack, { id, reason }];
-    set({
-      stack,
-      activeReason: stack[stack.length - 1]!.reason,
-    });
-    return id;
-  },
+    show: (reason) => {
+      const id = allocateId();
+      const stack = [...get().stack, { id, reason }];
+      set({
+        stack,
+        activeReason: stack[stack.length - 1]!.reason,
+      });
+      return id;
+    },
 
-  hide: (id) => {
-    const stack = get().stack.filter((entry) => entry.id !== id);
-    set({
-      stack,
-      activeReason: stack.length > 0 ? stack[stack.length - 1]!.reason : null,
-    });
-  },
-}));
+    hide: (id) => {
+      const stack = get().stack.filter((entry) => entry.id !== id);
+      set({
+        stack,
+        activeReason: stack.length > 0 ? stack[stack.length - 1]!.reason : null,
+      });
+    },
+  }),
+);

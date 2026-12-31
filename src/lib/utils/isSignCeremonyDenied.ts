@@ -6,7 +6,10 @@ import { OwsNotAllowedError, OwsSignDeniedError } from "@1shotapi/ows-types";
  * modals and relayer send error handling.
  */
 export function isSignCeremonyDenied(error: unknown): boolean {
-  if (error instanceof OwsSignDeniedError || error instanceof OwsNotAllowedError) {
+  if (
+    error instanceof OwsSignDeniedError ||
+    error instanceof OwsNotAllowedError
+  ) {
     return true;
   }
   if (!(error instanceof Error)) return false;

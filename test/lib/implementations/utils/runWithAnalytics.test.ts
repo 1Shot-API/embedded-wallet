@@ -39,7 +39,10 @@ describe("analyticsErrorCode", () => {
   it("falls back to signer reason when message is empty", () => {
     const error = namedError("OwsInvalidRequestError", "");
     (error as unknown as { reason: string }).reason = "invalidName";
-    assert.equal(analyticsErrorCode(error), "OwsInvalidRequestError: invalidName");
+    assert.equal(
+      analyticsErrorCode(error),
+      "OwsInvalidRequestError: invalidName",
+    );
   });
 
   it("handles DOMException-shaped objects", () => {
@@ -57,9 +60,7 @@ describe("analyticsErrorCode", () => {
   });
 
   it("truncates at the max length", () => {
-    const code = analyticsErrorCode(
-      namedError("SomeError", "y".repeat(500)),
-    );
+    const code = analyticsErrorCode(namedError("SomeError", "y".repeat(500)));
     assert.equal(code.length, ANALYTICS_ERROR_CODE_MAX_LENGTH);
   });
 

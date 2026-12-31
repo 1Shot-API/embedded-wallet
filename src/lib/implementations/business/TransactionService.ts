@@ -2,7 +2,8 @@ import {
   type EVMAccountAddress,
   type EVMChainId,
   type EVMContractAddress,
- HexString } from "@1shotapi/ows-types";
+  HexString,
+} from "@1shotapi/ows-types";
 
 import type {
   IPaymentQuote,

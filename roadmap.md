@@ -36,31 +36,31 @@ Relayer / credential fetch    →  TanStack Query (later phase)
 
 ### Shell (non-modal)
 
-| Surface | File | Notes |
-|---------|------|--------|
-| App shell | `src/App.tsx` | Loading / onboarding / main switch |
-| Embedded chrome | `src/components/WalletChrome.tsx` | Title + hide |
-| Onboarding | `src/components/OnboardingPanel.tsx` | Login vs create |
-| Main panel | `src/components/MainPanel.tsx` | Status, addresses, chain, actions |
-| Modal shell | `src/components/Modal.tsx` | Custom dialog — replace with shadcn Dialog |
-| Modal router | `src/components/ModalHost.tsx` | Switches on `activeModal.kind` |
-| Signer host | `src/components/SignerHost.tsx` | Keep minimal; no visual design |
+| Surface         | File                                 | Notes                                      |
+| --------------- | ------------------------------------ | ------------------------------------------ |
+| App shell       | `src/App.tsx`                        | Loading / onboarding / main switch         |
+| Embedded chrome | `src/components/WalletChrome.tsx`    | Title + hide                               |
+| Onboarding      | `src/components/OnboardingPanel.tsx` | Login vs create                            |
+| Main panel      | `src/components/MainPanel.tsx`       | Status, addresses, chain, actions          |
+| Modal shell     | `src/components/Modal.tsx`           | Custom dialog — replace with shadcn Dialog |
+| Modal router    | `src/components/ModalHost.tsx`       | Switches on `activeModal.kind`             |
+| Signer host     | `src/components/SignerHost.tsx`      | Keep minimal; no visual design             |
 
 ### Modals (`activeModal.kind`)
 
-| Kind | Component file | Purpose |
-|------|----------------|---------|
-| `walletSetup` | `SetupModals.tsx` → `WalletSetupModal` | Login / create / cancel |
-| `passkeyName` | `SetupModals.tsx` → `PasskeyNameModal` | Name for new passkey |
-| `connect` | `SetupModals.tsx` → `ConnectModal` | Account connect consent |
-| `personalSign` | `SignModals.tsx` → `PersonalSignModal` | EIP-191 consent |
-| `typedData` | `SignModals.tsx` → `TypedDataModal` | EIP-712 consent |
-| `credentialOffer` | `CredentialModals.tsx` → `CredentialOfferModal` | OID4VCI accept |
-| `credentialPresentation` | `CredentialModals.tsx` → `CredentialPresentationModal` | OID4VP disclose |
-| `credentialList` | _(removed)_ | Replaced by Credentials tab |
-| `credentials` | `CredentialsTab.tsx` + `CredentialDetailDialog.tsx` | Stored credentials table + detail |
-| `createBackup` | `BackupModals.tsx` → `CreateBackupModal` | Recovery create + overlay |
-| `restoreBackup` | `BackupModals.tsx` → `RestoreBackupModal` | Recovery restore + overlay |
+| Kind                     | Component file                                         | Purpose                           |
+| ------------------------ | ------------------------------------------------------ | --------------------------------- |
+| `walletSetup`            | `SetupModals.tsx` → `WalletSetupModal`                 | Login / create / cancel           |
+| `passkeyName`            | `SetupModals.tsx` → `PasskeyNameModal`                 | Name for new passkey              |
+| `connect`                | `SetupModals.tsx` → `ConnectModal`                     | Account connect consent           |
+| `personalSign`           | `SignModals.tsx` → `PersonalSignModal`                 | EIP-191 consent                   |
+| `typedData`              | `SignModals.tsx` → `TypedDataModal`                    | EIP-712 consent                   |
+| `credentialOffer`        | `CredentialModals.tsx` → `CredentialOfferModal`        | OID4VCI accept                    |
+| `credentialPresentation` | `CredentialModals.tsx` → `CredentialPresentationModal` | OID4VP disclose                   |
+| `credentialList`         | _(removed)_                                            | Replaced by Credentials tab       |
+| `credentials`            | `CredentialsTab.tsx` + `CredentialDetailDialog.tsx`    | Stored credentials table + detail |
+| `createBackup`           | `BackupModals.tsx` → `CreateBackupModal`               | Recovery create + overlay         |
+| `restoreBackup`          | `BackupModals.tsx` → `RestoreBackupModal`              | Recovery restore + overlay        |
 
 ---
 
@@ -191,15 +191,15 @@ Keep OID4 wiring in `registerCredentialsProvider` / WalletProvider; UI-only chan
 
 ## Suggested shadcn components (add as phases need them)
 
-| Component | Used by |
-|-----------|---------|
-| `button` | Shell, all modals (already present) |
-| `dialog` | Modal system |
-| `input` / `label` | passkey name, backup passphrase |
-| `textarea` | typed data / backup paste |
-| `select` | chain switch |
-| `separator` | Main panel sections |
-| `badge` / `scroll-area` | credential list (optional) |
+| Component               | Used by                             |
+| ----------------------- | ----------------------------------- |
+| `button`                | Shell, all modals (already present) |
+| `dialog`                | Modal system                        |
+| `input` / `label`       | passkey name, backup passphrase     |
+| `textarea`              | typed data / backup paste           |
+| `select`                | chain switch                        |
+| `separator`             | Main panel sections                 |
+| `badge` / `scroll-area` | credential list (optional)          |
 
 ---
 
@@ -212,14 +212,14 @@ Keep OID4 wiring in `registerCredentialsProvider` / WalletProvider; UI-only chan
 
 ## Progress
 
-| Phase | Status |
-|-------|--------|
-| 0 Foundations | done |
-| 1 Shell | pending |
-| 2 Modal system | pending |
-| 3 Setup modals | pending |
-| 4 Sign modals | pending |
+| Phase               | Status  |
+| ------------------- | ------- |
+| 0 Foundations       | done    |
+| 1 Shell             | pending |
+| 2 Modal system      | pending |
+| 3 Setup modals      | pending |
+| 4 Sign modals       | pending |
 | 5 Credential modals | pending |
-| 6 Backup modals | pending |
-| 7 Zustand | pending |
-| 8 Polish | pending |
+| 6 Backup modals     | pending |
+| 7 Zustand           | pending |
+| 8 Polish            | pending |

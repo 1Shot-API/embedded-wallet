@@ -16,10 +16,10 @@ export type ICreateHostEmbedContext = {
 };
 
 /** Pure check for tests — create-host shell requires iframe embed + query flag. */
-export function resolveCreateHostEmbed(context: ICreateHostEmbedContext): boolean {
-  return (
-    context.embedded && isCreateHostSearchParams(context.searchParams)
-  );
+export function resolveCreateHostEmbed(
+  context: ICreateHostEmbedContext,
+): boolean {
+  return context.embedded && isCreateHostSearchParams(context.searchParams);
 }
 
 export function isCreateHostEmbed(): boolean {

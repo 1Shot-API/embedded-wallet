@@ -1,4 +1,8 @@
-import { type COSEPublicKey, type CredentialId, OwsUserRejectedError } from "@1shotapi/ows-types";
+import {
+  type COSEPublicKey,
+  type CredentialId,
+  OwsUserRejectedError,
+} from "@1shotapi/ows-types";
 
 import {
   isAccountCreateHandoffMessage,
@@ -87,7 +91,10 @@ export async function createAccountViaFirstPartyTab(): Promise<IFirstPartyCreate
 
     const handleHandoff = (
       data: AccountCreateHandoffMessage,
-      meta: { via: "postMessage" | "broadcast"; sourceIsPopup?: boolean | string },
+      meta: {
+        via: "postMessage" | "broadcast";
+        sourceIsPopup?: boolean | string;
+      },
     ) => {
       console.info("[create-handoff] message received", {
         type: data.type,
@@ -173,9 +180,7 @@ export async function createAccountViaFirstPartyTab(): Promise<IFirstPartyCreate
         { handoff, graceMs: POPUP_CLOSED_GRACE_MS },
       );
       closedGraceId = setTimeout(() => {
-        finishReject(
-          new OwsUserRejectedError("Create account tab was closed"),
-        );
+        finishReject(new OwsUserRejectedError("Create account tab was closed"));
       }, POPUP_CLOSED_GRACE_MS);
     }, 500);
 

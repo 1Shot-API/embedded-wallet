@@ -159,9 +159,7 @@ export async function startWalletConnectBridge(
           if (current.toLowerCase() !== requestedHex.toLowerCase()) {
             await proxy.ethereum.request({
               method: "wallet_switchEthereumChain",
-              params: [
-                { chainId: EVMChainId(requestedHex as `0x${string}`) },
-              ],
+              params: [{ chainId: EVMChainId(requestedHex as `0x${string}`) }],
             });
             lastChainId = requestedHex;
           }

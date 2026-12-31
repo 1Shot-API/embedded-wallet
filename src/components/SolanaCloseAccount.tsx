@@ -139,9 +139,7 @@ export function SolanaCloseAccount({
         <Button
           type="button"
           size="sm"
-          disabled={
-            awaitingFinalFee ? false : busy || !payment.isReady(work)
-          }
+          disabled={awaitingFinalFee ? false : busy || !payment.isReady(work)}
           onClick={
             awaitingFinalFee
               ? payment.confirmFinalFee

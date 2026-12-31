@@ -131,7 +131,9 @@ export function PermissionGrantHostContextRows({
           src={chainLogoUrl}
           className="size-5 shrink-0 rounded-full object-cover"
         />
-        <span className="truncate text-sm font-medium">{chainDisplayLabel}</span>
+        <span className="truncate text-sm font-medium">
+          {chainDisplayLabel}
+        </span>
       </ConsentSummaryRow>
     </>
   );

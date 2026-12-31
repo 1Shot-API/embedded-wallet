@@ -53,14 +53,8 @@
           "label": "Owner",
           "format": "addressName",
           "params": {
-            "types": [
-              "eoa",
-              "wallet"
-            ],
-            "sources": [
-              "local",
-              "ens"
-            ]
+            "types": ["eoa", "wallet"],
+            "sources": ["local", "ens"]
           },
           "visible": "always"
         },

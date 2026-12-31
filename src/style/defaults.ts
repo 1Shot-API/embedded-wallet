@@ -46,8 +46,7 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       cancelLabel: "Cancel",
       loginLabel: "Login with passkey ->",
       createLabel: "Create account",
-      passkeyTimeoutError:
-        "Passkey confirmation timed out. Please try again.",
+      passkeyTimeoutError: "Passkey confirmation timed out. Please try again.",
       passkeyFailedError:
         "Could not complete passkey authentication. Please try again.",
     },
@@ -268,7 +267,8 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       cancelLabel: "Cancel",
       sendLabel: "Send",
       invalidAmountError: "Enter a valid amount.",
-      insufficientBalanceError: "Insufficient balance for amount plus network fee.",
+      insufficientBalanceError:
+        "Insufficient balance for amount plus network fee.",
       invalidAddressError: "Enter a valid address or ENS name.",
       sendFailedError: "Send failed.",
     },
@@ -276,7 +276,8 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       title: "Bridge USDC",
       body: "Send USDC to another network. Circle mints on the destination — you never pay native gas.",
       confirmTitle: "Confirm bridge",
-      confirmBody: "Review the quote, then confirm to burn USDC on the source network.",
+      confirmBody:
+        "Review the quote, then confirm to burn USDC on the source network.",
       amountLabel: "Amount",
       amountPlaceholder: "0.0",
       sourceChainLabel: "Source",
@@ -364,8 +365,7 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       submitFailedError: "Bridge failed.",
       timeoutError:
         "Destination mint is taking longer than expected. Retry to keep waiting.",
-      insufficientBalanceError:
-        "Insufficient USDC for amount and CCTP fees.",
+      insufficientBalanceError: "Insufficient USDC for amount and CCTP fees.",
       invalidAmountError: "Enter a valid amount.",
       noDestinationError: "Select a destination network.",
       viewOnExplorerLabel: "View on explorer",
@@ -389,7 +389,8 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       periodAmountPlaceholder: "0.0",
       periodDurationLabel: "Period duration (seconds)",
       periodDurationPlaceholder: "86400",
-      periodDurationHint: "How often the allowance resets (e.g. 86400 = 1 day).",
+      periodDurationHint:
+        "How often the allowance resets (e.g. 86400 = 1 day).",
       startLabel: "Start Time",
       endLabel: "End Time",
       memoLabel: "Memo",
@@ -447,7 +448,8 @@ export const DEFAULT_STYLE: IResolvedStyle = {
       periodAmountPlaceholder: "0.0",
       periodDurationLabel: "Period duration (seconds)",
       periodDurationPlaceholder: "86400",
-      periodDurationHint: "How often the input budget resets (e.g. 86400 = 1 day).",
+      periodDurationHint:
+        "How often the input budget resets (e.g. 86400 = 1 day).",
       startLabel: "Start Time",
       slippageLabel: "Max slippage",
       slippageHint: "Basis points; 50 = 0.5%. Must be less than 10000.",
@@ -601,8 +603,7 @@ export const DEFAULT_STYLE: IResolvedStyle = {
     credentialPresentation: {
       title: "Share credential?",
       body: "{verifierName} ({verifierId}) is requesting proof.",
-      credentialDetail:
-        "Credential: {credentialType} from {credentialIssuer}",
+      credentialDetail: "Credential: {credentialType} from {credentialIssuer}",
       claimsHeading: "Claims to disclose:",
       passkeyNote:
         "You may be asked to verify with your passkey after you continue.",

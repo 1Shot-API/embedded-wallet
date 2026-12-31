@@ -16,7 +16,9 @@ const FALLBACK: ExtensionSettings = {
   preferOneshot: false,
 };
 
-function normalize(value: Partial<ExtensionSettings> | undefined): ExtensionSettings {
+function normalize(
+  value: Partial<ExtensionSettings> | undefined,
+): ExtensionSettings {
   return {
     walletUrl: value?.walletUrl?.trim() || FALLBACK.walletUrl,
     allowlist: Array.isArray(value?.allowlist) ? value.allowlist : [],
@@ -26,7 +28,9 @@ function normalize(value: Partial<ExtensionSettings> | undefined): ExtensionSett
 
 export async function getSettings(): Promise<ExtensionSettings> {
   const result = await browser.storage.local.get(SETTINGS_KEY);
-  return normalize(result[SETTINGS_KEY] as Partial<ExtensionSettings> | undefined);
+  return normalize(
+    result[SETTINGS_KEY] as Partial<ExtensionSettings> | undefined,
+  );
 }
 
 export async function setSettings(

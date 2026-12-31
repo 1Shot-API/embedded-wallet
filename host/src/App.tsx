@@ -1,10 +1,14 @@
-import {
-  EWalletPresentationMode,
-  OWSProxy,
-} from "@1shotapi/ows-provider";
+import { EWalletPresentationMode, OWSProxy } from "@1shotapi/ows-provider";
 import type { IOWSAnalyticsEvent } from "@1shotapi/ows-types";
 import { getWallets } from "@wallet-standard/app";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { AnalyticsPanel } from "./components/AnalyticsPanel";
 import { AppHeader } from "./components/AppHeader";

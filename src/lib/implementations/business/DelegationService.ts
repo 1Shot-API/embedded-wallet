@@ -52,7 +52,6 @@ import {
   type ICancelDelegationsResult,
   type ICreateExecutionPermissionsParams,
   type IDelegationService,
-
   ERC20_STREAMING,
   ERC20_TOKEN_PERIODIC,
   ERC20_TRANSFER_AMOUNT,
@@ -63,7 +62,8 @@ import {
   NATIVE_PERIOD_TRANSFER,
   NATIVE_STREAMING,
   NATIVE_TRANSFER_AMOUNT,
-  OWNERSHIP_TRANSFER} from "../../interfaces/business/IDelegationService";
+  OWNERSHIP_TRANSFER,
+} from "../../interfaces/business/IDelegationService";
 import type { ITransactionWork } from "../../interfaces/business/ITransactionService";
 import type { ILiFiUtils } from "../../interfaces/business/utils/ILiFiUtils";
 import type { ITransactionUtils } from "../../interfaces/business/utils/ITransactionUtils";
@@ -76,7 +76,10 @@ import type {
   IStoredDelegation,
 } from "../../types/domain/StoredDelegation";
 import { EPasskeyPromptReason } from "../../types/enum/EPasskeyPromptReason";
-import { makeDelegationId, type DelegationId } from "../../types/primitives/DelegationId";
+import {
+  makeDelegationId,
+  type DelegationId,
+} from "../../types/primitives/DelegationId";
 
 import {
   buildKitScopeAttenuatedPermission,
@@ -482,8 +485,7 @@ export class DelegationService implements IDelegationService {
     hostDomain: DomainString,
   ): Promise<IExecutionPermissionResponse[]> {
     const hostKey = hostDomain.toLowerCase();
-    const summaries =
-      await this.delegationRepository.listDelegations();
+    const summaries = await this.delegationRepository.listDelegations();
     const responses: IExecutionPermissionResponse[] = [];
     for (const summary of summaries) {
       if (summary.hostDomain.toLowerCase() !== hostKey) {
@@ -507,9 +509,7 @@ export class DelegationService implements IDelegationService {
       const hash = HexString(hashDelegation(delegation));
       return this.delegationRepository.getDelegationByHash(hash);
     } catch {
-      return this.delegationRepository.getDelegationByHash(
-        permissionContext,
-      );
+      return this.delegationRepository.getDelegationByHash(permissionContext);
     }
   }
 
@@ -631,9 +631,7 @@ export class DelegationService implements IDelegationService {
         environment,
         getAddress(approve.tokenAddress),
         getAddress(approve.spender),
-        ConversionUtils.addressToBytes32Hex(
-          getAddress(approve.spender),
-        ) as Hex,
+        ConversionUtils.addressToBytes32Hex(getAddress(approve.spender)) as Hex,
         args.caveats,
       );
       return {
@@ -729,8 +727,7 @@ export class DelegationService implements IDelegationService {
     viemAccountArg?: LocalAccount,
   ) {
     const viemAccount =
-      viemAccountArg ??
-      (await this.transactionUtils.getViemAccount(eoa));
+      viemAccountArg ?? (await this.transactionUtils.getViemAccount(eoa));
     const publicClient = this.blockchain.getPublicClient(chainId);
     const smartAccount = await toMetaMaskSmartAccount({
       client: publicClient as never,
@@ -772,9 +769,7 @@ type LiFiApproveData = {
   spender: EVMAccountAddress;
 };
 
-function parseErc20PeriodData(
-  data: Record<string, unknown>,
-): Erc20PeriodData {
+function parseErc20PeriodData(data: Record<string, unknown>): Erc20PeriodData {
   const tokenRaw = data.tokenAddress ?? data.token;
   if (typeof tokenRaw !== "string") {
     throw new Error("erc20-token-periodic requires tokenAddress");
@@ -844,7 +839,9 @@ export function parseLiFiSwapData(
     slippageBps >= 10_000 ||
     !Number.isInteger(slippageBps)
   ) {
-    throw new Error("lifi-swap-periodic slippageBps must be an integer < 10000");
+    throw new Error(
+      "lifi-swap-periodic slippageBps must be an integer < 10000",
+    );
   }
   const periodDuration = Number(durationRaw);
   if (!Number.isFinite(periodDuration) || periodDuration < 1) {
@@ -877,10 +874,7 @@ export function parseLiFiApproveData(
   };
 }
 
-function requireAddress(
-  value: unknown,
-  field: string,
-): EVMAccountAddress {
+function requireAddress(value: unknown, field: string): EVMAccountAddress {
   if (typeof value !== "string") {
     throw new Error(`${field} is required`);
   }
@@ -898,7 +892,11 @@ function requireContractAddress(
 }
 
 function requireBytes32(value: unknown, field: string): Hex {
-  if (typeof value !== "string" || !isHex(value) || (value.length - 2) / 2 !== 32) {
+  if (
+    typeof value !== "string" ||
+    !isHex(value) ||
+    (value.length - 2) / 2 !== 32
+  ) {
     throw new Error(`${field} must be a 32-byte hex string`);
   }
   return value as Hex;
@@ -1012,7 +1010,9 @@ export function validateAppendedCaveats(
       typeof caveat.type !== "string" ||
       !APPENDED_CAVEAT_TYPE_SET.has(caveat.type)
     ) {
-      throw new Error(`Unsupported appended caveat type: ${String(caveat?.type)}`);
+      throw new Error(
+        `Unsupported appended caveat type: ${String(caveat?.type)}`,
+      );
     }
     if (
       typeof caveat.data !== "object" ||
@@ -1143,9 +1143,7 @@ function firstDelegationFromContext(permissionContext: HexString): Delegation {
   return decoded[0]!;
 }
 
-function grantPermissionsCeremony(
-  permissionTypes: string[],
-): CeremonyUiParams {
+function grantPermissionsCeremony(permissionTypes: string[]): CeremonyUiParams {
   const prompts = styleController.get().copy.passkeyPrompt;
   if (permissionTypes.length > 1) {
     return {
@@ -1169,7 +1167,7 @@ function grantPermissionsCeremony(
 
 function randomSalt32(): Hex {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return `0x${Array.from(bytes, (b) =>
-    b.toString(16).padStart(2, "0"),
-  ).join("")}` as Hex;
+  return `0x${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+    "",
+  )}` as Hex;
 }

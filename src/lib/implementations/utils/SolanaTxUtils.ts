@@ -1,7 +1,4 @@
-import {
-  Base64String,
-  SolanaAccountAddress,
-} from "@1shotapi/ows-types";
+import { Base64String, SolanaAccountAddress } from "@1shotapi/ows-types";
 import {
   address,
   getBase64EncodedWireTransaction,
@@ -88,8 +85,7 @@ export class SolanaTxUtils {
         }
 
         const data = ix.data ?? new Uint8Array();
-        const discriminator =
-          data.length >= 4 ? readU32Le(data, 0) : undefined;
+        const discriminator = data.length >= 4 ? readU32Le(data, 0) : undefined;
 
         if (
           program === SYSTEM_PROGRAM_ADDRESS &&
@@ -121,7 +117,7 @@ export class SolanaTxUtils {
 
         instructions.push({
           kind: "generic",
-          label: `Program ${shortAddress(program)} · ${(ix.accountIndices?.length ?? 0)} accounts`,
+          label: `Program ${shortAddress(program)} · ${ix.accountIndices?.length ?? 0} accounts`,
         });
       }
     }
@@ -214,11 +210,12 @@ function normalizeLegacyOrV0Instructions(
 
 function readU32Le(bytes: Uint8Array, offset: number): number {
   return (
-    bytes[offset]! |
-    (bytes[offset + 1]! << 8) |
-    (bytes[offset + 2]! << 16) |
-    (bytes[offset + 3]! << 24)
-  ) >>> 0;
+    (bytes[offset]! |
+      (bytes[offset + 1]! << 8) |
+      (bytes[offset + 2]! << 16) |
+      (bytes[offset + 3]! << 24)) >>>
+    0
+  );
 }
 
 function readU64Le(bytes: Uint8Array, offset: number): bigint {

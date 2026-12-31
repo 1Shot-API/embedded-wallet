@@ -128,10 +128,7 @@ export function registerAddAssetRpc(
             options.credentialRepository.clearRelayerAuthPrefetch();
             throw error;
           }
-          const toPersist = toPersistBase.withAta(
-            ataResult.ataAddress,
-            true,
-          );
+          const toPersist = toPersistBase.withAta(ataResult.ataAddress, true);
           await options.trackedAssetRepository.add(toPersist, solOwner);
           const listed = await options.trackedAssetRepository.list();
           useWalletSessionStore.getState().setTrackedAssetCount(listed.length);

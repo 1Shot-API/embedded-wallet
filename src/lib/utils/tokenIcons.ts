@@ -11,9 +11,14 @@ import musdIcon from "../../assets/images/tokens/mUSD-icon.svg";
 import paxgIcon from "../../assets/images/tokens/PAXG.svg";
 import pyusdIcon from "../../assets/images/tokens/PYUSD.svg";
 import usdtIcon from "../../assets/images/tokens/tetherUSD.svg";
-import type { KnownAssetAddress, KnownAssetChainId } from "../types/domain/KnownAsset";
-import { makeTrackedAssetId, type TrackedAssetId } from "../types/primitives/TrackedAssetId";
-
+import type {
+  KnownAssetAddress,
+  KnownAssetChainId,
+} from "../types/domain/KnownAsset";
+import {
+  makeTrackedAssetId,
+  type TrackedAssetId,
+} from "../types/primitives/TrackedAssetId";
 
 const ICON_BY_SYMBOL: Readonly<Record<string, string>> = {
   USDC: usdcIcon,

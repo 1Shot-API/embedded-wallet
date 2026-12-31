@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { IAppendedCaveatConfiguration } from "@1shotapi/ows-types";
-import type { Hex, SmartAccountsEnvironment } from "@metamask/smart-accounts-kit";
+import type {
+  Hex,
+  SmartAccountsEnvironment,
+} from "@metamask/smart-accounts-kit";
 
 import {
   APPENDED_CAVEAT_TYPES,
@@ -135,8 +138,15 @@ describe("buildAppendedCaveatBuilder", () => {
     assert.equal(built.length, 10);
     const enforcers = new Set(built.map((c) => c.enforcer));
     for (const addr of [
-      enforcer(1), enforcer(2), enforcer(3), enforcer(4),
-      enforcer(5), enforcer(6), enforcer(7), enforcer(8), enforcer(9),
+      enforcer(1),
+      enforcer(2),
+      enforcer(3),
+      enforcer(4),
+      enforcer(5),
+      enforcer(6),
+      enforcer(7),
+      enforcer(8),
+      enforcer(9),
     ]) {
       assert.ok(enforcers.has(addr), `missing enforcer ${addr}`);
     }
@@ -160,7 +170,10 @@ describe("buildAppendedCaveatBuilder", () => {
   });
 
   it("returns a builder with no caveats when input is empty/undefined", () => {
-    assert.deepEqual(buildAppendedCaveatBuilder(environment, undefined).build(), []);
+    assert.deepEqual(
+      buildAppendedCaveatBuilder(environment, undefined).build(),
+      [],
+    );
     assert.deepEqual(buildAppendedCaveatBuilder(environment, []).build(), []);
   });
 

@@ -34,9 +34,11 @@ import type { IOWSProvider } from "../../interfaces/utils/IOWSProvider";
 import type { ISolanaRelayTxBuilder } from "../../interfaces/utils/ISolanaRelayTxBuilder";
 import type { ITransactionUtils } from "../../interfaces/utils/ITransactionUtils";
 import { ESolanaRelayBlocker } from "../../types/enum/ESolanaRelayBlocker";
-import { SolanaRelayBlockedError, SolanaRelayTaskError } from "../../types/error";
+import {
+  SolanaRelayBlockedError,
+  SolanaRelayTaskError,
+} from "../../types/error";
 import type { SolanaTxUtils } from "../utils/SolanaTxUtils";
-
 
 const POLL_MS = 1000;
 const MAX_POLL_ATTEMPTS = 180;
@@ -159,7 +161,11 @@ export class SolanaRelayService implements ISolanaRelayService {
     const estimate = await this.relayerRepository.estimateSolanaTransaction(
       relayerUrl,
       work.chainId,
-      this.solanaTxUtils.buildWireTransaction(messageBytes, work.draft.owner, null),
+      this.solanaTxUtils.buildWireTransaction(
+        messageBytes,
+        work.draft.owner,
+        null,
+      ),
     );
     this.assertEstimate(estimate, option);
     return {
@@ -307,7 +313,11 @@ export class SolanaRelayService implements ISolanaRelayService {
     );
     const simulation = await this.solanaRpc.simulateTransaction(
       work.chainId,
-      this.solanaTxUtils.buildWireTransaction(messageBytes, work.draft.owner, null),
+      this.solanaTxUtils.buildWireTransaction(
+        messageBytes,
+        work.draft.owner,
+        null,
+      ),
     );
     if (simulation.err !== null) {
       throw new Error(
@@ -393,10 +403,7 @@ export class SolanaRelayService implements ISolanaRelayService {
           status.message ?? null,
         );
       }
-      if (
-        status.signature &&
-        (status.status === 200 || !waitForConfirmation)
-      ) {
+      if (status.signature && (status.status === 200 || !waitForConfirmation)) {
         return status.signature;
       }
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));

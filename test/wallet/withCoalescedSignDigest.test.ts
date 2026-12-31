@@ -12,14 +12,12 @@ function mockSigner(onCall?: (digests: Array<{ digestData: string }>) => void) {
     async signDigest(digests: Array<{ digestData: string }>) {
       callCount += 1;
       onCall?.(digests);
-      return digests.map(
-        (d, i): DigestSignedData => ({
-          digest: d.digestData as `0x${string}`,
-          signature: `0x${String(i).padStart(130, "0")}` as `0x${string}`,
-          scheme: "secp256k1-ecdsa-recoverable",
-          credentialId: null,
-        }),
-      );
+      return digests.map((d, i): DigestSignedData => ({
+        digest: d.digestData as `0x${string}`,
+        signature: `0x${String(i).padStart(130, "0")}` as `0x${string}`,
+        scheme: "secp256k1-ecdsa-recoverable",
+        credentialId: null,
+      }));
     },
   } as unknown as OWSSigner;
   return {
@@ -39,12 +37,15 @@ describe("withCoalescedSignDigest", () => {
   it("merges concurrent signDigest calls into one ceremony", async () => {
     const mock = mockSigner();
 
-    const [a, b, c] = await withCoalescedSignDigest(mock.signer, ceremony, () =>
-      Promise.all([
-        mock.signer.signDigest([{ digestData: "0x01" as `0x${string}` }]),
-        mock.signer.signDigest([{ digestData: "0x02" as `0x${string}` }]),
-        mock.signer.signDigest([{ digestData: "0x03" as `0x${string}` }]),
-      ]),
+    const [a, b, c] = await withCoalescedSignDigest(
+      mock.signer,
+      ceremony,
+      () =>
+        Promise.all([
+          mock.signer.signDigest([{ digestData: "0x01" as `0x${string}` }]),
+          mock.signer.signDigest([{ digestData: "0x02" as `0x${string}` }]),
+          mock.signer.signDigest([{ digestData: "0x03" as `0x${string}` }]),
+        ]),
       { minCalls: 3 },
     );
 
@@ -91,14 +92,12 @@ describe("withCoalescedSignDigest", () => {
           setTimeout(resolve, 20);
         });
         inFlight -= 1;
-        return digests.map(
-          (d, i): DigestSignedData => ({
-            digest: d.digestData as `0x${string}`,
-            signature: `0x${String(i).padStart(130, "0")}` as `0x${string}`,
-            scheme: "secp256k1-ecdsa-recoverable",
-            credentialId: null,
-          }),
-        );
+        return digests.map((d, i): DigestSignedData => ({
+          digest: d.digestData as `0x${string}`,
+          signature: `0x${String(i).padStart(130, "0")}` as `0x${string}`,
+          scheme: "secp256k1-ecdsa-recoverable",
+          credentialId: null,
+        }));
       },
     } as unknown as OWSSigner;
 
@@ -127,14 +126,12 @@ describe("withCoalescedSignDigest", () => {
     const signer = {
       async signDigest(digests: Array<{ digestData: string }>) {
         signCalls += 1;
-        return digests.map(
-          (d, i): DigestSignedData => ({
-            digest: d.digestData as `0x${string}`,
-            signature: `0x${String(i).padStart(130, "0")}` as `0x${string}`,
-            scheme: "secp256k1-ecdsa-recoverable",
-            credentialId: null,
-          }),
-        );
+        return digests.map((d, i): DigestSignedData => ({
+          digest: d.digestData as `0x${string}`,
+          signature: `0x${String(i).padStart(130, "0")}` as `0x${string}`,
+          scheme: "secp256k1-ecdsa-recoverable",
+          credentialId: null,
+        }));
       },
       async executeBatch(params: {
         digests?: Array<{ digestData: string }>;
@@ -143,14 +140,13 @@ describe("withCoalescedSignDigest", () => {
         batchCalls += 1;
         assert.equal(params.challenge, challenge);
         return {
-          results: (params.digests ?? []).map(
-            (d, i): DigestSignedData => ({
-              digest: d.digestData as `0x${string}`,
-              signature: `0xbatch${String(i).padStart(128, "0")}` as `0x${string}`,
-              scheme: "secp256k1-ecdsa-recoverable",
-              credentialId: null,
-            }),
-          ),
+          results: (params.digests ?? []).map((d, i): DigestSignedData => ({
+            digest: d.digestData as `0x${string}`,
+            signature:
+              `0xbatch${String(i).padStart(128, "0")}` as `0x${string}`,
+            scheme: "secp256k1-ecdsa-recoverable",
+            credentialId: null,
+          })),
           assertion: {
             authenticatorData: "0x01" as `0x${string}`,
             clientDataJSON: "{}" as never,

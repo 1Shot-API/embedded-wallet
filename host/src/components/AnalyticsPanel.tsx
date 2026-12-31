@@ -119,7 +119,8 @@ export function AnalyticsPanel({ events, onClear }: IAnalyticsPanelProps) {
                       {event.name}
                     </span>
                     <span className="text-muted-foreground truncate text-xs">
-                      {String(event.hostDomain)} · {formatEventTime(event.timestamp)}
+                      {String(event.hostDomain)} ·{" "}
+                      {formatEventTime(event.timestamp)}
                     </span>
                   </button>
                   {open ? (

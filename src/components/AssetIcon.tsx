@@ -46,11 +46,7 @@ export function AssetIcon({
   return (
     <SafeAssetImage
       src={iconUrl}
-      className={cn(
-        "shrink-0 rounded-full object-cover",
-        sizeClass,
-        className,
-      )}
+      className={cn("shrink-0 rounded-full object-cover", sizeClass, className)}
       fallback={
         <div
           className={cn(

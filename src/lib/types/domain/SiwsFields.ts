@@ -1,7 +1,4 @@
-import type {
-  SolanaAccountAddress,
-  SolanaChainId,
-} from "@1shotapi/ows-types";
+import type { SolanaAccountAddress, SolanaChainId } from "@1shotapi/ows-types";
 
 /** Normalized SIWS fields for the consent modal (after wallet defaults). */
 export interface ISiwsFields {

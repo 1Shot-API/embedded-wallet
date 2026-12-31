@@ -67,7 +67,11 @@ function selectLargestFirst(
         continue;
       }
       let changeSats = total - amountSats - feeSats;
-      if (outputCount === 2 && changeSats > 0n && changeSats < P2WPKH_DUST_SATS) {
+      if (
+        outputCount === 2 &&
+        changeSats > 0n &&
+        changeSats < P2WPKH_DUST_SATS
+      ) {
         feeSats += changeSats;
         changeSats = 0n;
       }
@@ -129,7 +133,9 @@ export class BitcoinService implements IBitcoinService {
     }
     BitcoinSigningUtils.assertAddress(params.to, params.chainId);
     if (BitcoinSigningUtils.sameAddress(params.to, params.from)) {
-      throw new OwsInvalidParamsError("Cannot send Bitcoin to the same address");
+      throw new OwsInvalidParamsError(
+        "Cannot send Bitcoin to the same address",
+      );
     }
     const changeAddress = params.changeAddress ?? params.from;
     BitcoinSigningUtils.assertAddress(changeAddress, params.chainId);

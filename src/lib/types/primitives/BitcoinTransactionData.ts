@@ -8,8 +8,11 @@ export type BitcoinTransactionData = Brand<string, "BitcoinTransactionData">;
 export const BitcoinTransactionData = make<BitcoinTransactionData>();
 
 /** Brand already-validated bare hex transaction bytes. */
-export function makeBitcoinTransactionData(hex: string): BitcoinTransactionData {
-  const clean = hex.startsWith("0x") || hex.startsWith("0X") ? hex.slice(2) : hex;
+export function makeBitcoinTransactionData(
+  hex: string,
+): BitcoinTransactionData {
+  const clean =
+    hex.startsWith("0x") || hex.startsWith("0X") ? hex.slice(2) : hex;
   if (clean.length === 0 || clean.length % 2 !== 0) {
     throw new Error("BitcoinTransactionData must be non-empty even-length hex");
   }

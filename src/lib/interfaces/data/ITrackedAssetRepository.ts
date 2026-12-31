@@ -21,27 +21,16 @@ export interface ITrackedAssetRepository {
    * Does **not** hit RPC — balances come from session cache only (else `null`).
    */
   list(chainId?: KnownAssetChainId): Promise<TrackedAsset[]>;
-  has(
-    chainId: KnownAssetChainId,
-    address: KnownAssetAddress,
-  ): Promise<boolean>;
-  add(
-    asset: NewTrackedAsset,
-    owner: AssetOwnerAddress,
-  ): Promise<TrackedAsset>;
-  remove(
-    chainId: KnownAssetChainId,
-    address: KnownAssetAddress,
-  ): Promise<void>;
+  has(chainId: KnownAssetChainId, address: KnownAssetAddress): Promise<boolean>;
+  add(asset: NewTrackedAsset, owner: AssetOwnerAddress): Promise<TrackedAsset>;
+  remove(chainId: KnownAssetChainId, address: KnownAssetAddress): Promise<void>;
   /**
    * Network balance fetch. Pass `id` for one asset, or `chainId` for every
    * tracked asset on that chain. One of the two is required.
    */
   getBalances(
     owner: AssetOwnerAddress,
-    options:
-      | { id: TrackedAssetId }
-      | { chainId: EVMChainId | SolanaChainId },
+    options: { id: TrackedAssetId } | { chainId: EVMChainId | SolanaChainId },
   ): Promise<TrackedAsset[]>;
   /**
    * Fires after a vault recover replaces the stored rows. Unlike the upload
@@ -57,6 +46,4 @@ export const ITrackedAssetRepositoryType = Symbol.for(
 
 /** @deprecated Prefer KnownAssetChainId — kept for call-site clarity. */
 export type TrackedAssetChainId = EVMChainId | SolanaChainId;
-export type TrackedAssetTokenAddress =
-  | EVMContractAddress
-  | SolanaMintAddress;
+export type TrackedAssetTokenAddress = EVMContractAddress | SolanaMintAddress;

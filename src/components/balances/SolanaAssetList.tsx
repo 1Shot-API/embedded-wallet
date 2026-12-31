@@ -9,8 +9,7 @@ import { AssetIcon } from "../AssetIcon";
 const SOL_DECIMALS = 9;
 
 export type SolanaListSelection =
-  | { kind: "native" }
-  | { kind: "spl"; asset: TrackedAsset };
+  { kind: "native" } | { kind: "spl"; asset: TrackedAsset };
 
 export interface ISolanaAssetListProps {
   balanceLamports: SolanaLamports | null;

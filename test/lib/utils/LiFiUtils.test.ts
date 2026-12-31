@@ -12,19 +12,16 @@ describe("LiFiUtils.resolveSwapEnforcer", () => {
 
   it("returns v3 proxy on Arc, Base, and Ethereum", () => {
     for (const chainId of [EChain.Arc, EChain.Base, EChain.Ethereum]) {
-      assert.equal(utils.resolveSwapEnforcer(chainId), LIFI_SWAP_ENFORCER_PROXY);
+      assert.equal(
+        utils.resolveSwapEnforcer(chainId),
+        LIFI_SWAP_ENFORCER_PROXY,
+      );
     }
   });
 
   it("matches chain id case-insensitively", () => {
-    assert.equal(
-      utils.resolveSwapEnforcer("0x2105"),
-      LIFI_SWAP_ENFORCER_PROXY,
-    );
-    assert.equal(
-      utils.resolveSwapEnforcer("0X2105"),
-      LIFI_SWAP_ENFORCER_PROXY,
-    );
+    assert.equal(utils.resolveSwapEnforcer("0x2105"), LIFI_SWAP_ENFORCER_PROXY);
+    assert.equal(utils.resolveSwapEnforcer("0X2105"), LIFI_SWAP_ENFORCER_PROXY);
   });
 
   it("returns null for unsupported chains", () => {

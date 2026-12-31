@@ -94,8 +94,7 @@ export function ActivateOfflinePermissionsModal({
   const canConfirm =
     submit.canConfirm && !insufficientBalance && balanceError === null;
 
-  const showActions =
-    submit.phase === "confirm" || submit.phase === "finalFee";
+  const showActions = submit.phase === "confirm" || submit.phase === "finalFee";
 
   return (
     <Modal

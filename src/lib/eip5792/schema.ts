@@ -28,7 +28,9 @@ const walletCallCapabilitySchema = z
   })
   .catchall(z.unknown());
 
-export type IParsedWalletCapability = z.infer<typeof walletCallCapabilitySchema>;
+export type IParsedWalletCapability = z.infer<
+  typeof walletCallCapabilitySchema
+>;
 
 const walletCallSchema = z.strictObject({
   to: EVMAccountAddressSchema,

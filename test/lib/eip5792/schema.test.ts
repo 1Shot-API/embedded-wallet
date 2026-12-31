@@ -73,10 +73,7 @@ describe("EIP-5792 params", () => {
       }),
       "paymasterService",
     );
-    assert.equal(
-      unsupportedCapabilityName({ dataSuffix: {} }),
-      "dataSuffix",
-    );
+    assert.equal(unsupportedCapabilityName({ dataSuffix: {} }), "dataSuffix");
   });
 
   it("canonicalizes a padded getCapabilities chain id", () => {

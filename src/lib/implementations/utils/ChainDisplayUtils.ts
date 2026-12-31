@@ -41,8 +41,7 @@ export class ChainDisplayUtils {
   static sortForDisplay<T extends IChainCatalogSortable>(
     chains: readonly T[],
   ): T[] {
-    const { testnets, mainnets } =
-      ChainDisplayUtils.groupByNetworkType(chains);
+    const { testnets, mainnets } = ChainDisplayUtils.groupByNetworkType(chains);
     return [...mainnets, ...testnets];
   }
 }

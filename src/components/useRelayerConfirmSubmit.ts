@@ -1,16 +1,19 @@
-import { OwsUserRejectedError, type EVMTransactionHash } from "@1shotapi/ows-types";
+import {
+  OwsUserRejectedError,
+  type EVMTransactionHash,
+} from "@1shotapi/ows-types";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { IPaymentQuote } from "../lib/interfaces/business";
-import type { IFinalRelayerFee, IRelayerSendUiCallbacks } from "../lib/types/domain/RelayerSendUi";
+import type {
+  IFinalRelayerFee,
+  IRelayerSendUiCallbacks,
+} from "../lib/types/domain/RelayerSendUi";
 import { isSignCeremonyDenied } from "../lib/utils/isSignCeremonyDenied";
 import type { IRelayerConfirmSendResult } from "../wallet/modalTypes";
 
 export type RelayerConfirmPhase =
-  | "confirm"
-  | "signing"
-  | "finalFee"
-  | "submitting";
+  "confirm" | "signing" | "finalFee" | "submitting";
 
 export type IUseRelayerConfirmSubmitOptions<TResult = EVMTransactionHash> = {
   execute: (
@@ -60,9 +63,7 @@ export function useRelayerConfirmSubmit<TResult = EVMTransactionHash>({
 
   useEffect(() => {
     return () => {
-      finalFeeGateRef.current?.reject(
-        new OwsUserRejectedError(rejectMessage),
-      );
+      finalFeeGateRef.current?.reject(new OwsUserRejectedError(rejectMessage));
     };
   }, [rejectMessage]);
 
@@ -152,6 +153,7 @@ export function useRelayerConfirmSubmit<TResult = EVMTransactionHash>({
     statusMessage,
     finalFeeNotice,
     feePickerPaused: phase !== "confirm" && phase !== "finalFee",
-    feePickerMode: phase === "finalFee" ? ("final" as const) : ("estimate" as const),
+    feePickerMode:
+      phase === "finalFee" ? ("final" as const) : ("estimate" as const),
   };
 }

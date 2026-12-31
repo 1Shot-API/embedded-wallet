@@ -901,14 +901,16 @@ export const styleCopyPatchSchema = z.strictObject({
   sendNativeToken: styleCopySendNativeTokenSchema.partial().optional(),
   cctpBridge: styleCopyCctpBridgeSchema.partial().optional(),
   solanaBridge: styleCopySolanaBridgeSchema.partial().optional(),
-  grantExecutionPermission:
-    styleCopyGrantExecutionPermissionSchema.partial().optional(),
+  grantExecutionPermission: styleCopyGrantExecutionPermissionSchema
+    .partial()
+    .optional(),
   grantKitScopeTerms: styleCopyGrantKitScopeTermsSchema
     .omit({ ownershipWarning: true })
     .partial()
     .optional(),
-  grantLiFiSwapPermission:
-    styleCopyGrantLiFiSwapPermissionSchema.partial().optional(),
+  grantLiFiSwapPermission: styleCopyGrantLiFiSwapPermissionSchema
+    .partial()
+    .optional(),
   grantLiFiApprovePermission: styleCopyGrantLiFiApprovePermissionSchema
     .omit({ warning: true })
     .partial()
@@ -917,14 +919,16 @@ export const styleCopyPatchSchema = z.strictObject({
     .omit({ skipOnchainAcknowledgement: true })
     .partial()
     .optional(),
-  activateOfflinePermissions:
-    styleCopyActivateOfflinePermissionsSchema.partial().optional(),
+  activateOfflinePermissions: styleCopyActivateOfflinePermissionsSchema
+    .partial()
+    .optional(),
   relayerSubmit: styleCopyRelayerSubmitSchema.partial().optional(),
   paymentFee: styleCopyPaymentFeeSchema.partial().optional(),
   passkeyPrompt: passkeyPromptPatchSchema.optional(),
   credentialOffer: styleCopyCredentialOfferSchema.partial().optional(),
-  credentialPresentation:
-    styleCopyCredentialPresentationSchema.partial().optional(),
+  credentialPresentation: styleCopyCredentialPresentationSchema
+    .partial()
+    .optional(),
   credentials: styleCopyCredentialsSchema.partial().optional(),
   delegations: styleCopyDelegationsSchema.partial().optional(),
   balances: styleCopyBalancesSchema
@@ -976,7 +980,9 @@ export type IStyleCopyAccount = z.infer<typeof styleCopyAccountSchema>;
 export type IStyleCopyConnect = z.infer<typeof styleCopyConnectSchema>;
 export type IStyleCopyWalletSetup = z.infer<typeof styleCopyWalletSetupSchema>;
 export type IStyleCopyPasskeyName = z.infer<typeof styleCopyPasskeyNameSchema>;
-export type IStyleCopyPersonalSign = z.infer<typeof styleCopyPersonalSignSchema>;
+export type IStyleCopyPersonalSign = z.infer<
+  typeof styleCopyPersonalSignSchema
+>;
 export type IStyleCopySolanaSign = z.infer<typeof styleCopySolanaSignSchema>;
 export type IStyleCopySolanaSignAndSend = z.infer<
   typeof styleCopySolanaSignAndSendSchema
@@ -1008,7 +1014,9 @@ export type IStyleCopySendNativeToken = z.infer<
   typeof styleCopySendNativeTokenSchema
 >;
 export type IStyleCopyCctpBridge = z.infer<typeof styleCopyCctpBridgeSchema>;
-export type IStyleCopySolanaBridge = z.infer<typeof styleCopySolanaBridgeSchema>;
+export type IStyleCopySolanaBridge = z.infer<
+  typeof styleCopySolanaBridgeSchema
+>;
 export type IStyleCopyGrantExecutionPermission = z.infer<
   typeof styleCopyGrantExecutionPermissionSchema
 >;

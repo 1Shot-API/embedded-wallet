@@ -121,10 +121,7 @@ export class SolanaTokenUtils {
         }
       }
     }
-    for (const row of [
-      ...tx.preTokenBalances,
-      ...tx.postTokenBalances,
-    ]) {
+    for (const row of [...tx.preTokenBalances, ...tx.postTokenBalances]) {
       if (row.mint !== mintKey) continue;
       if (row.accountAddress === ataKey) continue;
       if (row.owner && row.owner !== ownerKey) {

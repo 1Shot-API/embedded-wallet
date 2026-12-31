@@ -29,32 +29,18 @@ await mock.module(walletProvider, {
   },
 });
 
-const {
-  Erc20TransferPermissionTerms,
-  isErc20TransferPermissionValid,
-} = await import(
-  "@/components/modals/permissionGrantTerms/erc20TransferTerms.tsx"
-);
-const {
-  FunctionCallPermissionTerms,
-  isFunctionCallPermissionValid,
-} = await import(
-  "@/components/modals/permissionGrantTerms/functionCallTerms.tsx"
-);
-const {
-  OwnershipTransferPermissionTerms,
-  isOwnershipTransferPermissionValid,
-} = await import(
-  "@/components/modals/permissionGrantTerms/ownershipTransferTerms.tsx"
-);
+const { Erc20TransferPermissionTerms, isErc20TransferPermissionValid } =
+  await import("@/components/modals/permissionGrantTerms/erc20TransferTerms.tsx");
+const { FunctionCallPermissionTerms, isFunctionCallPermissionValid } =
+  await import("@/components/modals/permissionGrantTerms/functionCallTerms.tsx");
+const { OwnershipTransferPermissionTerms, isOwnershipTransferPermissionValid } =
+  await import("@/components/modals/permissionGrantTerms/ownershipTransferTerms.tsx");
 const token = "0x" + "a".repeat(40);
 const target = "0x" + "b".repeat(40);
 const contract = "0x" + "c".repeat(40);
 
 function wrapTerms(node: React.ReactNode): string {
-  return renderToStaticMarkup(
-    <StyleProvider>{node}</StyleProvider>,
-  );
+  return renderToStaticMarkup(<StyleProvider>{node}</StyleProvider>);
 }
 
 function baseRequest(

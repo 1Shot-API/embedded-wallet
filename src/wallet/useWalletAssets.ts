@@ -144,11 +144,7 @@ export function useWalletAssets({
       await refreshTrackedAssetCount();
       return tracked;
     },
-    [
-      knownAssetRepository,
-      refreshTrackedAssetCount,
-      trackedAssetRepository,
-    ],
+    [knownAssetRepository, refreshTrackedAssetCount, trackedAssetRepository],
   );
 
   /**
@@ -173,9 +169,7 @@ export function useWalletAssets({
         throw new Error("Solana address not available");
       }
       const listed = await trackedAssetRepository.list(chainId);
-      const existing = listed.find(
-        (asset) => asset.address === mint,
-      );
+      const existing = listed.find((asset) => asset.address === mint);
       if (existing?.ataAddress) {
         return existing;
       }
@@ -282,8 +276,7 @@ export function useWalletAssets({
       const owner = useWalletSessionStore.getState().evmAddress;
       const listed = await trackedAssetRepository.list(chainId);
       const existing = listed.find(
-        (asset) =>
-          asset.chainId === chainId && asset.address === address,
+        (asset) => asset.chainId === chainId && asset.address === address,
       );
       if (existing) return existing;
       const resolved = await knownAssetRepository.resolveForTracking(
@@ -295,11 +288,7 @@ export function useWalletAssets({
       await refreshTrackedAssetCount();
       return tracked;
     },
-    [
-      knownAssetRepository,
-      refreshTrackedAssetCount,
-      trackedAssetRepository,
-    ],
+    [knownAssetRepository, refreshTrackedAssetCount, trackedAssetRepository],
   );
 
   const requestBalanceRefresh = useCallback(

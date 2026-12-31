@@ -41,9 +41,7 @@ export function SwapNetworkPrompt({
             on <strong>{targetNetworkLabel}</strong> mainnet — switch networks
             to continue.
           </p>
-          {error ? (
-            <p className="mt-2 text-xs text-red-600">{error}</p>
-          ) : null}
+          {error ? <p className="mt-2 text-xs text-red-600">{error}</p> : null}
           <Button
             type="button"
             className="mt-3 bg-amber-700 text-white hover:bg-amber-800"

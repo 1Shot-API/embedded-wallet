@@ -1,7 +1,4 @@
-import {
-  EWalletPresentationMode,
-  OWSProxy,
-} from "@1shotapi/ows-provider";
+import { EWalletPresentationMode, OWSProxy } from "@1shotapi/ows-provider";
 
 import {
   readWalletConnectUriFromLocation,
@@ -27,11 +24,13 @@ function setStatus(message: string, isError = false): void {
 function registerServiceWorker(): void {
   if (!("serviceWorker" in navigator)) return;
   if (!window.location.pathname.startsWith("/mobile")) return;
-  void navigator.serviceWorker.register("/mobile/sw.js", {
-    scope: "/mobile/",
-  }).catch((error) => {
-    console.warn("[mobile] service worker registration failed", error);
-  });
+  void navigator.serviceWorker
+    .register("/mobile/sw.js", {
+      scope: "/mobile/",
+    })
+    .catch((error) => {
+      console.warn("[mobile] service worker registration failed", error);
+    });
 }
 
 async function pairFromInput(bridge: WalletConnectBridge): Promise<void> {
@@ -44,10 +43,7 @@ async function pairFromInput(bridge: WalletConnectBridge): Promise<void> {
   try {
     await bridge.pair(uri);
   } catch (error) {
-    setStatus(
-      error instanceof Error ? error.message : String(error),
-      true,
-    );
+    setStatus(error instanceof Error ? error.message : String(error), true);
   } finally {
     pairBtn.disabled = false;
   }
@@ -96,19 +92,13 @@ async function main(): Promise<void> {
     try {
       await bridge.pair(fromLocation);
     } catch (error) {
-      setStatus(
-        error instanceof Error ? error.message : String(error),
-        true,
-      );
+      setStatus(error instanceof Error ? error.message : String(error), true);
     }
   }
 }
 
 void main().catch((error) => {
   console.error("[mobile] boot failed", error);
-  setStatus(
-    error instanceof Error ? error.message : String(error),
-    true,
-  );
+  setStatus(error instanceof Error ? error.message : String(error), true);
   pairBtn.disabled = true;
 });

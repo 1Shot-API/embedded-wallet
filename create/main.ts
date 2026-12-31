@@ -1,9 +1,9 @@
+import { EWalletPresentationMode, OWSProxy } from "@1shotapi/ows-provider";
 import {
-  EWalletPresentationMode,
-  OWSProxy,
-} from "@1shotapi/ows-provider";
-import { type COSEPublicKey, type CredentialId, OwsUserRejectedError } from "@1shotapi/ows-types";
-
+  type COSEPublicKey,
+  type CredentialId,
+  OwsUserRejectedError,
+} from "@1shotapi/ows-types";
 
 import {
   OWS_ACCOUNT_CREATED,
@@ -195,7 +195,11 @@ async function main(): Promise<void> {
       error instanceof OwsUserRejectedError ||
       (error instanceof Error && error.name === "OwsUserRejectedError");
 
-    console.warn("[create] createAccount failed", { cancelled, message, error });
+    console.warn("[create] createAccount failed", {
+      cancelled,
+      message,
+      error,
+    });
 
     notifyWallet({
       type: cancelled
@@ -213,8 +217,7 @@ async function main(): Promise<void> {
 
 main().catch((error: unknown) => {
   console.error("[create] failed", error);
-  const message =
-    error instanceof Error ? error.message : "Failed to start";
+  const message = error instanceof Error ? error.message : "Failed to start";
   const handoff = readHandoff();
   if (handoff) {
     notifyWallet({

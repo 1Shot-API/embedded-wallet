@@ -724,7 +724,9 @@ export function WalletConfiguratorTextTabSigningSections({
             id="send-transaction-contract-creation-label"
             label="Contract creation label"
             value={form.sendTransactionContractCreationLabel}
-            onChange={(value) => patch("sendTransactionContractCreationLabel", value)}
+            onChange={(value) =>
+              patch("sendTransactionContractCreationLabel", value)
+            }
           />
           <TextField
             id="send-transaction-value-label"

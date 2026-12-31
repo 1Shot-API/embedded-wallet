@@ -30,7 +30,6 @@ import {
   type AsyncKvStore,
 } from "../../utils/idbStringStore";
 
-
 type StoredOptimistic = {
   hash: string;
   chainId: string;
@@ -73,9 +72,7 @@ export type AssetActivityRepositoryOptions = {
  * merged with local optimistic sends. Falls back to optimistic rows when the
  * indexer proxy fails.
  */
-export class BlockscoutAssetActivityRepository
-  implements IAssetActivityRepository
-{
+export class BlockscoutAssetActivityRepository implements IAssetActivityRepository {
   private readonly storage: AsyncKvStore;
   private readonly migratedKeys = new Set<string>();
 
@@ -104,10 +101,13 @@ export class BlockscoutAssetActivityRepository
     const evmOwner = EVMAccountAddress(String(owner) as `0x${string}`);
 
     const optimistic: AssetActivity[] = [];
-    for (const row of await this.readOptimistic(config.assetActivityStorageKey)) {
+    for (const row of await this.readOptimistic(
+      config.assetActivityStorageKey,
+    )) {
       if (
         row.chainId === String(asset.chainId) &&
-        row.tokenAddress.toLowerCase() === String(asset.address).toLowerCase() &&
+        row.tokenAddress.toLowerCase() ===
+          String(asset.address).toLowerCase() &&
         row.owner.toLowerCase() === String(owner).toLowerCase()
       ) {
         optimistic.push(this.optimisticToActivity(row, trackedAssetId));
@@ -146,9 +146,7 @@ export class BlockscoutAssetActivityRepository
     return merged.slice(0, limit);
   }
 
-  async recordSent(
-    params: IRecordSentActivityParams,
-  ): Promise<AssetActivity> {
+  async recordSent(params: IRecordSentActivityParams): Promise<AssetActivity> {
     if (!ChainUtils.isEVMChainId(params.chainId)) {
       throw new Error("Blockscout activity repository only records EVM sends");
     }
@@ -170,9 +168,7 @@ export class BlockscoutAssetActivityRepository
 
     const next = [
       stored,
-      ...(
-        await this.readOptimistic(config.assetActivityStorageKey)
-      ).filter(
+      ...(await this.readOptimistic(config.assetActivityStorageKey)).filter(
         (row) => row.hash.toLowerCase() !== stored.hash.toLowerCase(),
       ),
     ].slice(0, config.assetActivityMaxOptimistic);
@@ -345,7 +341,9 @@ export class BlockscoutAssetActivityRepository
     this.migratedKeys.add(storageKey);
   }
 
-  private async readOptimistic(storageKey: string): Promise<StoredOptimistic[]> {
+  private async readOptimistic(
+    storageKey: string,
+  ): Promise<StoredOptimistic[]> {
     await this.ensureMigrated(storageKey);
     try {
       const raw = await this.storage.getItem(storageKey);

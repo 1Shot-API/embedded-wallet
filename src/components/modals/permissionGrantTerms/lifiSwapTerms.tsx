@@ -51,7 +51,10 @@ export function isLiFiSwapPermissionValid(
 export function buildLiFiSwapGrantResult(
   executionRequest: IExecutionPermissionRequest,
 ): IGrantExecutionPermissionResult {
-  const permissionData = executionRequest.permission.data as Record<string, unknown>;
+  const permissionData = executionRequest.permission.data as Record<
+    string,
+    unknown
+  >;
   return {
     permission: {
       type: LIFI_SWAP_PERIODIC,
@@ -70,14 +73,14 @@ export function LiFiSwapPermissionTerms({
   const copy = useStyle().style.copy.grantLiFiSwapPermission;
   const { listTrackedAssets, resolveChain, getKnownAsset, liFiUtils } =
     useWallet();
-  const permissionData = executionRequest.permission.data as Record<string, unknown>;
+  const permissionData = executionRequest.permission.data as Record<
+    string,
+    unknown
+  >;
 
   const parsedSwap = useMemo(() => {
     try {
-      return parseLiFiSwapData(
-        permissionData,
-        liFiUtils.defaultSlippageBps,
-      );
+      return parseLiFiSwapData(permissionData, liFiUtils.defaultSlippageBps);
     } catch {
       return null;
     }
@@ -107,12 +110,7 @@ export function LiFiSwapPermissionTerms({
         setTokenSymbol(tracked.symbol);
         setTokenDecimals(tracked.decimals ?? 6);
         setTokenIconUrl(
-          resolveAssetIconUrl(
-            chainId,
-            token,
-            tracked.symbol,
-            tracked.iconUrl,
-          ),
+          resolveAssetIconUrl(chainId, token, tracked.symbol, tracked.iconUrl),
         );
         return;
       }
@@ -123,12 +121,7 @@ export function LiFiSwapPermissionTerms({
           setTokenSymbol(known.symbol);
           setTokenDecimals(known.decimals ?? 6);
           setTokenIconUrl(
-            resolveAssetIconUrl(
-              chainId,
-              token,
-              known.symbol,
-              known.iconUrl,
-            ),
+            resolveAssetIconUrl(chainId, token, known.symbol, known.iconUrl),
           );
         } else {
           setTokenIconUrl(undefined);
@@ -221,7 +214,9 @@ export function LiFiSwapPermissionTerms({
       </ConsentSummaryRow>
       {slippageDisplay ? (
         <ConsentSummaryRow label={copy.slippageLabel}>
-          <span className="truncate text-sm font-medium">{slippageDisplay}</span>
+          <span className="truncate text-sm font-medium">
+            {slippageDisplay}
+          </span>
         </ConsentSummaryRow>
       ) : null}
       <ConsentSummaryRow label={copy.outputAssetLabel}>

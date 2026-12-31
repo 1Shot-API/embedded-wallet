@@ -1,12 +1,5 @@
 import { EVMContractAddress } from "@1shotapi/ows-types";
-import {
-  concatHex,
-  getAddress,
-  isAddress,
-  pad,
-  toHex,
-  type Hex,
-} from "viem";
+import { concatHex, getAddress, isAddress, pad, toHex, type Hex } from "viem";
 
 /** Matches ChainlinkPriceRuleLib / CoinOperated CHAINLINK_PRICE_RULE_ENFORCER_ADDRESS. */
 export const CHAINLINK_PRICE_RULE_ENFORCER = EVMContractAddress(
@@ -160,8 +153,7 @@ export function parseChainlinkPriceRuleData(
     throw new Error("chainlink-price-rule.minGapSeconds must be >= 0");
   }
 
-  const isRelative =
-    ruleKind === RULE_KIND_DIP || ruleKind === RULE_KIND_RISE;
+  const isRelative = ruleKind === RULE_KIND_DIP || ruleKind === RULE_KIND_RISE;
   if (isRelative) {
     if (windowSeconds <= 0) {
       throw new Error(

@@ -24,13 +24,13 @@ describe("buildApprovedNamespaces", () => {
       address: ADDRESS,
     });
 
-    assert.deepEqual(approved.eip155.chains.sort(), ["eip155:1", "eip155:8453"]);
+    assert.deepEqual(approved.eip155.chains.sort(), [
+      "eip155:1",
+      "eip155:8453",
+    ]);
     assert.deepEqual(
       approved.eip155.accounts.sort(),
-      [
-        caip10Account(1, ADDRESS),
-        caip10Account(8453, ADDRESS),
-      ].sort(),
+      [caip10Account(1, ADDRESS), caip10Account(8453, ADDRESS)].sort(),
     );
     assert.deepEqual(
       [...approved.eip155.methods].sort(),
@@ -160,7 +160,10 @@ describe("buildApprovedNamespaces", () => {
       address: ADDRESS,
     });
 
-    assert.deepEqual(approved.eip155.chains.sort(), ["eip155:1", "eip155:8453"]);
+    assert.deepEqual(approved.eip155.chains.sort(), [
+      "eip155:1",
+      "eip155:8453",
+    ]);
     assert.deepEqual(
       [...approved.eip155.methods].sort(),
       ["eth_sendTransaction", "personal_sign"].sort(),

@@ -220,7 +220,9 @@ export class SolanaRelayTxBuilder implements ISolanaRelayTxBuilder {
       switch (kind) {
         case ComputeBudgetInstruction.SetComputeUnitLimit:
           if (limitIndex !== null) {
-            throw new SolanaRelayBlockedError(ESolanaRelayBlocker.ComputeBudget);
+            throw new SolanaRelayBlockedError(
+              ESolanaRelayBlocker.ComputeBudget,
+            );
           }
           limitIndex = index;
           computeUnitLimit =
@@ -228,7 +230,9 @@ export class SolanaRelayTxBuilder implements ISolanaRelayTxBuilder {
           break;
         case ComputeBudgetInstruction.SetComputeUnitPrice:
           if (priceIndex !== null) {
-            throw new SolanaRelayBlockedError(ESolanaRelayBlocker.ComputeBudget);
+            throw new SolanaRelayBlockedError(
+              ESolanaRelayBlocker.ComputeBudget,
+            );
           }
           priceIndex = index;
           computeUnitPrice = BigInt(

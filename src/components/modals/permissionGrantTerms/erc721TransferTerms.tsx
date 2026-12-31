@@ -22,10 +22,7 @@ export function isErc721TransferPermissionValid(
 export function buildErc721TransferGrantResult(
   executionRequest: IExecutionPermissionRequest,
 ) {
-  return buildKitScopePermissionGrantResult(
-    ERC721_TRANSFER,
-    executionRequest,
-  );
+  return buildKitScopePermissionGrantResult(ERC721_TRANSFER, executionRequest);
 }
 
 export function Erc721TransferPermissionTerms({

@@ -1,7 +1,4 @@
-import {
-  ChainUtils,
-  type OWSChainId,
-} from "@1shotapi/ows-types";
+import { ChainUtils, type OWSChainId } from "@1shotapi/ows-types";
 import type { OWSWallet } from "@1shotapi/ows-wallet-utils";
 
 import type { IChainRepository } from "../lib/interfaces/data/IChainRepository";
@@ -30,7 +27,10 @@ export function registerConfigureRpc(
         const catalogByLower = new Map(
           chainRepository
             .getCatalog()
-            .map((chain) => [String(chain.chainId).toLowerCase(), chain.chainId]),
+            .map((chain) => [
+              String(chain.chainId).toLowerCase(),
+              chain.chainId,
+            ]),
         );
         const valid: OWSChainId[] = [];
         for (const id of configureParams.features.allowedChains) {

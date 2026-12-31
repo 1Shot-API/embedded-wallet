@@ -93,10 +93,7 @@ describe("SIWEUtils.tryParseTypedData", () => {
     assert.equal(fields.chainId, "8453");
     assert.equal(fields.nonce, "abc123");
     assert.equal(fields.statement, "Sign in to Example");
-    assert.equal(
-      fields.address,
-      "0x0000000000000000000000000000000000000001",
-    );
+    assert.equal(fields.address, "0x0000000000000000000000000000000000000001");
   });
 
   it("detects SIWE by message fields when primaryType is Login", () => {
@@ -123,10 +120,7 @@ describe("SIWEUtils.tryParsePersonalMessage", () => {
     assert.equal(fields.chainId, "8453");
     assert.equal(fields.nonce, "abc123");
     assert.equal(fields.statement, "Sign in to Example");
-    assert.equal(
-      fields.address,
-      "0x0000000000000000000000000000000000000001",
-    );
+    assert.equal(fields.address, "0x0000000000000000000000000000000000000001");
     assert.deepEqual(fields.resources, [
       "https://example.com/my-web2-claim.json",
     ]);

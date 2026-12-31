@@ -99,9 +99,11 @@ function PaymentTokenRow({ token }: { token: IPaymentTokenOption }) {
         {copy.tokenChainLabel.replace("{chainLabel}", token.chainName)}
       </span>
       <span className="text-muted-foreground">
-        ({token.balance === null
+        (
+        {token.balance === null
           ? "—"
-          : formatUnits(token.balance, token.decimals)})
+          : formatUnits(token.balance, token.decimals)}
+        )
       </span>
     </span>
   );
@@ -370,7 +372,9 @@ export function PaymentFeePicker({
           >
             <SelectTrigger className="w-full">
               <SelectValue placeholder={copy.selectTokenPlaceholder}>
-                {selectedToken ? <PaymentTokenRow token={selectedToken} /> : null}
+                {selectedToken ? (
+                  <PaymentTokenRow token={selectedToken} />
+                ) : null}
               </SelectValue>
             </SelectTrigger>
             <SelectContent className="z-[10001]">

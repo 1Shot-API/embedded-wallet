@@ -25,7 +25,6 @@ import { AssetIdentityMark } from "./AssetIdentityMark";
 import { CopyableText } from "./CopyableText";
 import { Modal, type ModalAction } from "./Modal";
 
-
 export type IOnrampViewProps = IOnrampOpenRequest & {
   onClose: () => void;
 };
@@ -63,9 +62,8 @@ export function OnrampView({
   const [loading, setLoading] = useState(true);
   const [popupReady, setPopupReady] = useState(false);
   const [popupOpened, setPopupOpened] = useState(false);
-  const [catalogTokenAddress, setCatalogTokenAddress] = useState<
-    EVMContractAddress | null
-  >(null);
+  const [catalogTokenAddress, setCatalogTokenAddress] =
+    useState<EVMContractAddress | null>(null);
   const [catalogIconUrl, setCatalogIconUrl] = useState<string | undefined>();
 
   const effectiveEvmChainId = resolveEffectiveEvmChainId(
@@ -73,9 +71,7 @@ export function OnrampView({
     sessionChainId,
   );
   const tokenSymbol = (tokenSymbolProp?.trim() || "USDC").toUpperCase();
-  const chain = effectiveEvmChainId
-    ? resolveChain(effectiveEvmChainId)
-    : null;
+  const chain = effectiveEvmChainId ? resolveChain(effectiveEvmChainId) : null;
   const networkLabel = chain?.label ?? "your network";
   const body = copy.body
     .replaceAll("{token}", tokenSymbol)
@@ -248,7 +244,8 @@ export function OnrampView({
             const url = await circle.getSessionUrl();
             const sessionBody = buildSessionBody({
               destinationAddress,
-              chainId: chainIdProp ?? decimalChainIdFromEvm(effectiveEvmChainId),
+              chainId:
+                chainIdProp ?? decimalChainIdFromEvm(effectiveEvmChainId),
               amount,
               tokenSymbol,
             });

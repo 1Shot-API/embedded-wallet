@@ -48,9 +48,9 @@
 
       window.addEventListener("eip6963:announceProvider", (event) => {
         providers.push(event.detail);
-        out.textContent = "EIP-6963 providers:\n" + providers
-          .map((p) => `- ${p.info.name} (${p.info.rdns})`)
-          .join("\n");
+        out.textContent =
+          "EIP-6963 providers:\n" +
+          providers.map((p) => `- ${p.info.name} (${p.info.rdns})`).join("\n");
       });
       window.dispatchEvent(new Event("eip6963:requestProvider"));
 
@@ -64,7 +64,9 @@
 
       document.getElementById("connect").onclick = async () => {
         try {
-          const detail = providers.find((p) => p.info.rdns === "com.1shotapi.wallet");
+          const detail = providers.find(
+            (p) => p.info.rdns === "com.1shotapi.wallet",
+          );
           const eth = detail?.provider || window.ethereum;
           if (!eth) throw new Error("No provider — inject the extension first");
           const accounts = await eth.request({ method: "eth_requestAccounts" });

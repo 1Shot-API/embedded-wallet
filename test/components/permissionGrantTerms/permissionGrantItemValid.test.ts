@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { EVMAccountAddress, EVMChainId, type IExecutionPermissionRequest } from "@1shotapi/ows-types";
+import {
+  EVMAccountAddress,
+  EVMChainId,
+  type IExecutionPermissionRequest,
+} from "@1shotapi/ows-types";
 
 import { isPermissionGrantItemValid } from "@/components/modals/permissionGrantTerms/index.tsx";
 import { CHAINLINK_PRICE_RULE } from "@/lib/implementations/business/utils/ChainlinkPriceRuleUtils.ts";
@@ -13,7 +17,7 @@ import {
 
 const token = "0x" + "a".repeat(40);
 const diamond = "0x" + "b".repeat(40);
-const signer = EVMAccountAddress("0x" + "c".repeat(40) as `0x${string}`);
+const signer = EVMAccountAddress(("0x" + "c".repeat(40)) as `0x${string}`);
 const outputAssetId = "0x" + "1".repeat(64);
 const outputRecipient = "0x" + "2".repeat(64);
 

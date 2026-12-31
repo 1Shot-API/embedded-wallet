@@ -136,8 +136,7 @@ export class ClearSigningEnvironment implements IClearSigningEnvironment {
     return (
       this.chainRepository
         .getCatalog()
-        .find((entry) => String(entry.chainId).toLowerCase() === wanted) ??
-      null
+        .find((entry) => String(entry.chainId).toLowerCase() === wanted) ?? null
     );
   }
 }

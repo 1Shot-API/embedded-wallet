@@ -3,12 +3,7 @@ import {
   HexString,
   type EVMChainId,
 } from "@1shotapi/ows-types";
-import {
-  encodePacked,
-  getAddress,
-  isHex,
-  type Hex,
-} from "viem";
+import { encodePacked, getAddress, isHex, type Hex } from "viem";
 
 import type {
   ILiFiSwapTerms,
